@@ -319,7 +319,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         ours = uri.rpartition(MARK)[2] if MARK in uri else ""
         if "#" in ours:
             name, _, film = ours.partition("#")
-            found = [f for f in self._providers[name].find(norm(message.data.get("title")), self.lang) if f.id == film] if name in self._providers else []
+            found = [f for f in self._providers[name].find(norm(message.data.get("title") or message.data.get("track")), self.lang) if f.id == film] if name in self._providers else []
             if found:
                 self._start_film(found[0])
             return

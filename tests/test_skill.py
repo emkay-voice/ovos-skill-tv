@@ -91,7 +91,7 @@ def test_the_media_player_takes_the_addresses(skill):
 
 
 def test_a_film_by_name_plays_once_from_the_start(skill):
-    skill.on_play(Message("x", {"uri": "https://example.org/bbb.mp4#tv=films#bbb", "title": "Big Buck Bunny"}))
+    skill.on_play(Message("x", {"uri": "https://example.org/bbb.mp4#tv=films#bbb", "track": "Big Buck Bunny"}))     # as OCP calls it
     p = params(skill.pages[0])
     assert p["one"] and p["films"][0]["title"] == "Big Buck Bunny" and p["channels"][0]["plan"] == [[NOON, 0]]
     skill._now = lambda: NOON + 100

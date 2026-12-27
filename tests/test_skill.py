@@ -34,7 +34,7 @@ def test_channels_come_from_the_providers(skill):
 
 def test_everything_goes_through_the_media_player(skill):
     skill.handle_start(say("turn on the tv channels"))
-    assert skill.asked[0]["uri"] == "tv:films/cartoons" and skill.asked[0]["playback"] == PlaybackType.SKILL
+    assert skill.asked[0]["uri"].endswith("#tv=films/cartoons") and skill.asked[0]["playback"] == PlaybackType.SKILL
     assert skill._alone is None                                    # it answered, so nothing is started twice
     p = params(skill.pages[0])
     assert p["channel"] == "films/cartoons" and [c["kind"] for c in p["channels"]] == ["films", "films", "player", "stream"]
@@ -77,15 +77,21 @@ def search(skill, words, kind=MediaType.VIDEO):
 
 
 def test_what_the_media_player_finds(skill):
-    assert search(skill, "un tv", MediaType.GENERIC) == [("tv:live/un", 100)]
-    assert search(skill, "the movie Big Buck Bunny", MediaType.MOVIE) == [("tv:films#bbb", 100)]
+    assert search(skill, "un tv", MediaType.GENERIC) == [("https://player.example.org/?x=1#tv=live/un", 100)]
+    assert search(skill, "the movie Big Buck Bunny", MediaType.MOVIE) == [("https://example.org/bbb.mp4#tv=films#bbb", 100)]
     assert search(skill, "some jazz", MediaType.GENERIC) == [] and search(skill, "un tv", MediaType.MUSIC) == []
     ask(skill, "provider.turn", id="films")
     assert search(skill, "big buck bunny") == []
 
 
+def test_the_media_player_takes_the_addresses(skill):
+    """OCP drops what doesn't start like something that can be played."""
+    for words in ("un tv", "the cartoon channel", "big buck bunny"):
+        assert search(skill, words)[0][0].startswith("https://")
+
+
 def test_a_film_by_name_plays_once_from_the_start(skill):
-    skill.on_play(Message("x", {"uri": "tv:films#bbb", "title": "Big Buck Bunny"}))
+    skill.on_play(Message("x", {"uri": "https://example.org/bbb.mp4#tv=films#bbb", "title": "Big Buck Bunny"}))
     p = params(skill.pages[0])
     assert p["one"] and p["films"][0]["title"] == "Big Buck Bunny" and p["channels"][0]["plan"] == [[NOON, 0]]
     skill._now = lambda: NOON + 100
@@ -195,6 +201,6 @@ def test_a_list(skill):
 def test_the_control_panel(skill):
     items = ask(skill, "channels")["items"]
     assert items[3]["now"] == "A debate" and items[3]["sender"] == "The EU"
-    assert ask(skill, "show", id="live/eu") == {"shown": "live/eu"} and skill.asked[-1]["uri"] == "tv:live/eu"
+    assert ask(skill, "show", id="live/eu") == {"shown": "live/eu"} and skill.asked[-1]["uri"].endswith("#tv=live/eu")
     assert ask(skill, "hide") == {"hidden": True}
     assert [p["on"] for p in ask(skill, "providers")["items"]] == [True, True]

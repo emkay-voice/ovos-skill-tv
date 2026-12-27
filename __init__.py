@@ -61,6 +61,8 @@ NO_PLAYER = 3
 #: the listings are read again when they are older than this (seconds)
 STALE = 20 * 3600
 OWN = "own"
+#: the media player only takes real addresses, so ours stands behind one: "https://….mp4#tv=archive#film"
+MARK = "#tv="
 #: what someone talking to the assistant sounds like on the bus
 TALK = ("recognizer_loop:wakeword", "recognizer_loop:record_begin", "recognizer_loop:utterance", "speak")
 #: what one can ask OCP for that may be here
@@ -273,32 +275,37 @@ class TVSkill(OVOSCommonPlaybackSkill):
         return MediaEntry(uri=uri, title=title, artist=sender, match_confidence=sure, skill_id=self.skill_id, media_type=media,
                           playback=PlaybackType.SKILL, length=int(seconds * 1000), skill_icon=self.skill_icon)
 
+    @staticmethod
+    def _uri(channel, id_):
+        return f"{channel.url or channel.site or 'https://tv.invalid/'}{MARK}{id_}"
+
     @ocp_search()
     def search_tv(self, phrase, media_type):
         """"Play UN TV", "play Big Buck Bunny": only what is named, never "some music"."""
         if media_type not in MEDIA or self._local_only:
             return
         said, texts = norm(phrase), self._texts()
+        whole = said                              # "the cartoon channel" is a name, "the cartoon jack frost" is a film
         for extra in sorted(texts["film_words"], key=len, reverse=True):
             said = re.sub(rf"^{re.escape(extra)} (?=.)|(?<=.) {re.escape(extra)}$", "", said)
         lineup = self._lineup()
         best = {}
         for name, channel in self._names(lineup).items():
-            sure = SequenceMatcher(None, said, name).ratio() if len(name) > 3 else float(said == name)
+            sure = max(SequenceMatcher(None, x, name).ratio() if len(name) > 3 else float(x == name) for x in {said, whole})
             if sure >= 0.85 and sure > best.get(channel, 0):
                 best[channel] = sure
         for channel, sure in best.items():
-            yield self._entry(f"tv:{channel}", lineup[channel].name, lineup[channel].sender, round(sure * 100), media_type)
+            yield self._entry(self._uri(lineup[channel], channel), lineup[channel].name, lineup[channel].sender, round(sure * 100), media_type)
         for name, provider in self._providers.items():
             if name not in self._get("off"):
                 for film in provider.find(said, self.lang)[:5]:
-                    yield self._entry(f"tv:{name}#{film.id}", film.title, film.by or film.licence, 100 if norm(film.title) == said else 88,
+                    yield self._entry(f"{film.url}{MARK}{name}#{film.id}", film.title, film.by or film.licence, 100 if norm(film.title) == said else 88,
                                       media_type, (film.end or film.start) - film.start)
 
     def _ask_player(self, channel):
         """Voice, screen and panel go the same way as "play …": the media player starts it, and hands it to on_play."""
         lineup = self._lineup()
-        entry = self._entry(f"tv:{channel}", lineup[channel].name, lineup[channel].sender).as_dict
+        entry = self._entry(self._uri(lineup[channel], channel), lineup[channel].name, lineup[channel].sender).as_dict
         if self._alone:
             self._alone.cancel()
         self._alone = self._later(NO_PLAYER, lambda: self._start(channel))
@@ -309,13 +316,14 @@ class TVSkill(OVOSCommonPlaybackSkill):
         if self._alone:
             self._alone.cancel()
             self._alone = None
-        if "#" in uri:
-            name, _, film = uri[len("tv:"):].partition("#")
+        ours = uri.rpartition(MARK)[2] if MARK in uri else ""
+        if "#" in ours:
+            name, _, film = ours.partition("#")
             found = [f for f in self._providers[name].find(norm(message.data.get("title")), self.lang) if f.id == film] if name in self._providers else []
             if found:
                 self._start_film(found[0])
             return
-        self._start(uri[len("tv:"):] if uri.startswith("tv:") else self._channel)
+        self._start(ours or self._channel)
 
     def on_pause(self):
         with self._lock:

@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Fernseher",
+ "description": "Ein Fernseher für Kanäle von Anbietern, die du installierst oder selbst hinzufügst: einschalten, umschalten und fragen, was heute Abend läuft oder wann eine Sendung kommt.",
+ "examples": [
+  "was läuft heute abend im fernsehen",
+  "wann läuft die tagesschau",
+  "zeig die fernsehkanäle",
+  "nächster kanal",
+  "welche fernsehkanäle gibt es"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

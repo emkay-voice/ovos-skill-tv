@@ -1,0 +1,897 @@
+# Copyright 2026 emkay-voice
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""The television. It has no channels of its own: they come from providers (small packages, see provider.py) and from
+what the user adds. Everything plays through OVOS' media player (OCP), which hands it back here to be shown, so
+"play", "pause", "next" and "stop" are the same as for music. It also knows what is on ordinary television
+(listings.py). Say something, and the picture steps aside; afterwards it is back. See README.md.
+"""
+import datetime
+import html
+import json
+import re
+import threading
+import time
+from difflib import SequenceMatcher
+from pathlib import Path
+
+from ovos_bus_client.message import Message
+from ovos_bus_names import add_event_both, is_name
+from ovos_utils import classproperty
+from ovos_utils.ocp import MediaEntry, MediaType, PlaybackType, PlayerState
+from ovos_utils.process_utils import RuntimeRequirements
+from ovos_workshop.decorators import intent_handler
+from ovos_workshop.decorators.ocp import ocp_search
+from ovos_workshop.skills.common_play import OVOSCommonPlaybackSkill
+
+from . import listings, own
+from .provider import ENTRY_POINT, FILMS, PLAYER, STREAM, Channel, fits
+
+BUS = "ovos.tv."
+DEFAULTS = {
+    "off": [],              # providers the user has turned off
+    "providers": {},        # each provider's own settings
+    "own": [],              # the user's own channels: {"id", "name", "url"}
+    "announcer": True,      # says what the film is, when it starts
+    "country": "",          # for the listings; empty: where the device is
+    "listed": [],           # the channels to know the programmes of; empty: the country's largest
+    "xmltv": "",            # an XMLTV address of the user's own
+}
+#: the page gets what is on this far ahead, and a new page before it runs out (seconds)
+AHEAD, RENEW = 12 * 3600, 11 * 3600
+#: every film has its title card first (seconds). Providers leave room for it.
+CARD = 10
+#: after someone has spoken, the picture comes back when it has been quiet this long (seconds)
+QUIET = 8
+#: seconds in which the sentence that was just answered may still be heard as one
+ANSWERED = 20
+#: without a media player that answers, the television shows it itself (seconds)
+NO_PLAYER = 3
+#: the listings are read again when they are older than this (seconds)
+STALE = 20 * 3600
+OWN = "own"
+#: what someone talking to the assistant sounds like on the bus
+TALK = ("recognizer_loop:wakeword", "recognizer_loop:record_begin", "recognizer_loop:utterance", "speak")
+#: what one can ask OCP for that may be here
+MEDIA = [MediaType.GENERIC, MediaType.TV, MediaType.VIDEO, MediaType.MOVIE, MediaType.SHORT_FILM, MediaType.CARTOON,
+         MediaType.VIDEO_EPISODES, MediaType.DOCUMENTARY, MediaType.SILENT_MOVIE, MediaType.BLACK_WHITE_MOVIE]
+
+
+def norm(text):
+    return " ".join(re.findall(r"\w+", (text or "").lower().replace("'", "").replace("’", "")))
+
+
+def installed_providers():
+    from importlib.metadata import entry_points
+    return {e.name: e for e in entry_points(group=ENTRY_POINT)}
+
+
+class TVSkill(OVOSCommonPlaybackSkill):
+
+    @classproperty
+    def runtime_requirements(self):
+        return RuntimeRequirements(
+            internet_before_load=False, network_before_load=False,
+            requires_internet=True, requires_network=True,
+            no_internet_fallback=False, no_network_fallback=False)
+
+    def __init__(self, *args, **kwargs):
+        self._now = time.time                    # the tests use their own
+        self._on = False                         # the television is on
+        self._shown = False                      # ... and on the screen (not stepped aside)
+        self._paused_by_user = False
+        self._channel = None                     # the channel on, or last on: "provider/channel"
+        self._film = None                        # one film by its name: {"film": Programme, "start": when, "at": seconds or None}
+        self._speaking = False
+        self._answered = ([], 0)
+        self._local_only = False
+        self._back = self._renew = self._alone = None    # timers
+        self._lock = threading.RLock()
+        self._providers = {}                     # name -> provider
+        self._listed = None                      # what the listings said last
+        super().__init__(*args, skill_voc_filename="television", supported_media=MEDIA,
+                         playback_handler=self.on_play, pause_handler=self.on_pause, resume_handler=self.on_resume,
+                         next_handler=lambda: self._zap(1), prev_handler=lambda: self._zap(-1), **kwargs)
+
+    # -- providers and channels -----------------------------------------------------
+
+    def initialize(self):
+        for msg_type in TALK:
+            add_event_both(self, msg_type, self.handle_talk)      # and its ovos.* name, once
+        add_event_both(self, "recognizer_loop:audio_output_start", self.handle_speaking)
+        add_event_both(self, "recognizer_loop:audio_output_end", self.handle_spoken)
+        self.add_event("gui.page.show", self.handle_page)
+        self.add_event("ovos.common_play.play", self.handle_other_play)
+        for msg_type in ("ovos.local_only.changed", "ovos.local_only.status.response"):
+            self.add_event(msg_type, self.handle_local_only)
+        for msg_type in ("mycroft.skills.install.complete", "ovos.skills.install.complete", "ovos.pip.install.complete",
+                         "ovos.pip.uninstall.complete"):
+            self.add_event(msg_type, self.handle_installed)
+        for name, handler in (("channel", self.handle_screen_channel), ("subtitles", self.handle_screen_subtitles),
+                              ("starts", self.handle_screen_starts), ("ended", self.handle_screen_ended)):
+            self.gui.register_handler(name, handler)
+        for msg_type, handler in (("channels", self.panel_channels), ("show", self.panel_show), ("hide", self.panel_hide),
+                                  ("providers", self.panel_providers), ("provider.turn", self.panel_turn),
+                                  ("own.list", self.panel_own), ("own.add", self.panel_own_add), ("own.remove", self.panel_own_remove),
+                                  ("listed", self.panel_listed), ("listed.turn", self.panel_listed_turn),
+                                  ("listed.settings", self.panel_listed_settings), ("listed.save", self.panel_listed_save)):
+            self.add_event(BUS + msg_type, handler)
+        self._load_providers()
+        self._teach()
+        self.bus.emit(Message("ovos.local_only.status"))
+
+    def _load_providers(self):
+        """The providers installed now; those here already stay as they are."""
+        have = installed_providers()
+        for name in [n for n in self._providers if n not in have]:
+            self._providers.pop(name).shutdown()
+        for name, entry in have.items():
+            if name in self._providers:
+                continue
+            try:
+                kept = dict(self._get("providers").get(name) or {})
+                self._providers[name] = entry.load()(bus=self.bus, settings=kept, changed=self._changed,
+                                                     save=lambda n=name, k=kept: self._keep(n, k))
+            except Exception as e:  # noqa: BLE001 - one bad provider must not take the television with it
+                self.log.error(f"provider {name} can't be loaded: {e}")
+
+    def _keep(self, name, settings):
+        self._set("providers", {**self._get("providers"), name: dict(settings)})
+
+    def _changed(self):
+        """There are other channels than before."""
+        self._teach()
+        if self._on and self._shown and not self._film:
+            self._put_up()
+
+    def handle_installed(self, message):
+        before = set(self._providers)
+        self._load_providers()
+        if set(self._providers) != before:
+            self._changed()
+
+    def shutdown(self):
+        for timer in (self._back, self._renew, self._alone):
+            if timer:
+                timer.cancel()
+        for provider in self._providers.values():
+            provider.shutdown()
+
+    def _get(self, key):
+        return self.settings.get(key, DEFAULTS[key])
+
+    def _set(self, key, value):
+        self.settings[key] = value
+        self.settings.store()
+
+    def _country(self):
+        """Where the device is, as "DK". Not known: the language's own country."""
+        city = (self.location or {}).get("city") or {}
+        code = ((city.get("state") or city.get("region") or {}).get("country") or {}).get("code") or ""
+        return (code or self.lang.split("-")[-1]).upper()
+
+    def _lineup(self):
+        """{"provider/channel": Channel}, in order: what can be seen here. The user's own come last."""
+        out = {}
+        for name, provider in self._providers.items():
+            if name in self._get("off"):
+                continue
+            try:
+                for channel in provider.channels(self.lang, self._country()):
+                    wrong = fits(channel)
+                    if wrong:
+                        self.log.warning(f"channel {channel.id!r} of {name} is left out: {wrong}")
+                    else:
+                        out[f"{name}/{channel.id}"] = channel
+            except Exception as e:  # noqa: BLE001
+                self.log.error(f"provider {name} has no channels now: {e}")
+        for o in self._get("own"):
+            out[f"{OWN}/{o['id']}"] = Channel(o["id"], o["name"], STREAM, self._texts()["screen"]["own"],
+                                              "added by the user, who judges it", [norm(o["name"])], o["url"])
+        return out
+
+    def _programmes(self, channel, start, end):
+        name, _, id_ = channel.partition("/")
+        if name == OWN or self._local_only:      # a provider may have to ask the net
+            return []
+        try:
+            return self._providers[name].programmes(id_, start, end, self.lang)
+        except Exception as e:  # noqa: BLE001
+            self.log.warning(f"no programme from {name}: {e}")
+            return []
+
+    # -- texts -----------------------------------------------------------------------
+
+    def _texts(self, lang=None):
+        folder = Path(__file__).parent / "locale" / (lang or self.lang)
+        return json.loads(((folder if folder.is_dir() else folder.parent / "en-US") / "tv.json").read_text(encoding="utf-8"))
+
+    def _say(self, key, **values):
+        self.speak(self._texts()["say"][key].format(**values))
+
+    def _names(self, lineup):
+        """{what one can say: channel}"""
+        out = {}
+        for channel, c in lineup.items():
+            for name in [*c.says, norm(c.name)]:
+                out.setdefault(name.lower(), channel)
+        return out
+
+    def _teach(self):
+        """The sentences with a channel's name in them. The names come from the providers and the listings, so these
+        can't stand in a file of the skill's: they are written when the channels are known."""
+        watch = [n for n in self._names(self._lineup()) if n]
+        listed = [norm(n) for n in self._wanted()]
+        lang, folder = self.lang, Path(self.file_system.path)
+        try:
+            lines = json.loads((Path(__file__).parent / "locale" / lang / "sentences.json").read_text(encoding="utf-8"))
+        except OSError:
+            return
+        for name, names, handler in (("watch", watch, self.handle_watch), ("on", listed + watch, self.handle_on)):
+            names = list(dict.fromkeys(names))
+            text = "\n".join(line.replace("{N}", "(" + "|".join(names) + ")") for line in lines[name]) if names else ""
+            file = folder / f"{lang}.{name}.intent"
+            if not names or file.is_file() and file.read_text(encoding="utf-8") == text and name in self._taught:
+                continue
+            file.write_text(text + "\n", encoding="utf-8")
+            topic = self._topic(f"{name}.intent")
+            if name in self._taught:
+                self.intent_service.remove_intent(f"{name}.intent")
+            self.intent_service.register_padatious_intent(topic, str(file), lang)
+            if name not in self._taught:
+                self._taught.add(name)
+                self.add_event(topic, handler, "mycroft.skill.handler", activation=True, is_intent=True)
+
+    @property
+    def _taught(self):
+        if not hasattr(self, "_taught_"):
+            self._taught_ = set()
+        return self._taught_
+
+    def _topic(self, intent):
+        topic = f"{self.skill_id}:{intent}"
+        try:
+            from ovos_workshop.skills.ovos import canonical_intent_topic
+            return canonical_intent_topic(topic)
+        except ImportError:
+            return topic
+
+    # -- through OCP -------------------------------------------------------------------
+
+    def _entry(self, uri, title, sender="", sure=100, media=MediaType.TV, seconds=0):
+        return MediaEntry(uri=uri, title=title, artist=sender, match_confidence=sure, skill_id=self.skill_id, media_type=media,
+                          playback=PlaybackType.SKILL, length=int(seconds * 1000), skill_icon=self.skill_icon)
+
+    @ocp_search()
+    def search_tv(self, phrase, media_type):
+        """"Play UN TV", "play Big Buck Bunny": only what is named, never "some music"."""
+        if media_type not in MEDIA or self._local_only:
+            return
+        said, texts = norm(phrase), self._texts()
+        for extra in sorted(texts["film_words"], key=len, reverse=True):
+            said = re.sub(rf"^{re.escape(extra)} (?=.)|(?<=.) {re.escape(extra)}$", "", said)
+        lineup = self._lineup()
+        best = {}
+        for name, channel in self._names(lineup).items():
+            sure = SequenceMatcher(None, said, name).ratio() if len(name) > 3 else float(said == name)
+            if sure >= 0.85 and sure > best.get(channel, 0):
+                best[channel] = sure
+        for channel, sure in best.items():
+            yield self._entry(f"tv:{channel}", lineup[channel].name, lineup[channel].sender, round(sure * 100), media_type)
+        for name, provider in self._providers.items():
+            if name not in self._get("off"):
+                for film in provider.find(said, self.lang)[:5]:
+                    yield self._entry(f"tv:{name}#{film.id}", film.title, film.by or film.licence, 100 if norm(film.title) == said else 88,
+                                      media_type, (film.end or film.start) - film.start)
+
+    def _ask_player(self, channel):
+        """Voice, screen and panel go the same way as "play …": the media player starts it, and hands it to on_play."""
+        lineup = self._lineup()
+        entry = self._entry(f"tv:{channel}", lineup[channel].name, lineup[channel].sender).as_dict
+        if self._alone:
+            self._alone.cancel()
+        self._alone = self._later(NO_PLAYER, lambda: self._start(channel))
+        self.play_media(entry)
+
+    def on_play(self, message):
+        uri = message.data.get("uri") or (message.data.get("media") or {}).get("uri") or ""
+        if self._alone:
+            self._alone.cancel()
+            self._alone = None
+        if "#" in uri:
+            name, _, film = uri[len("tv:"):].partition("#")
+            found = [f for f in self._providers[name].find(norm(message.data.get("title")), self.lang) if f.id == film] if name in self._providers else []
+            if found:
+                self._start_film(found[0])
+            return
+        self._start(uri[len("tv:"):] if uri.startswith("tv:") else self._channel)
+
+    def on_pause(self):
+        with self._lock:
+            if not self._on:
+                return False
+            self._paused_by_user = True
+            self._hide()
+            self._cancel_back()
+        return True
+
+    def on_resume(self):
+        with self._lock:
+            if not self._on:
+                return False
+            self._paused_by_user = False
+            self._put_up()
+        return True
+
+    def handle_other_play(self, message):
+        """The media player starts something else: one thing at a time."""
+        media = message.data.get("media") or {}
+        if self._on and media.get("skill_id") != self.skill_id:
+            self._turn_off(tell_player=False)
+
+    # -- the television ------------------------------------------------------------------
+
+    def _later(self, seconds, fn):
+        timer = threading.Timer(seconds, fn)
+        timer.daemon = True
+        timer.start()
+        return timer
+
+    def _ready(self, lineup):
+        if self._local_only:
+            self._say("local_only")
+        elif not lineup:
+            self._say("no_channels")
+        else:
+            return True
+        return False
+
+    def _start(self, channel):
+        lineup = self._lineup()
+        if not self._ready(lineup):
+            return
+        with self._lock:
+            self._film = None
+            self._channel = channel if channel in lineup else self._channel if self._channel in lineup else next(iter(lineup))
+            self._on, self._paused_by_user = True, False
+            self._put_up()
+        self.bus.emit(Message(BUS + "shown", {"channel": self._channel}))
+
+    def _start_film(self, film):
+        if self._local_only:
+            self._say("local_only")
+            return
+        with self._lock:
+            self._film = {"film": film, "start": self._now(), "at": None}
+            self._on, self._paused_by_user = True, False
+            self._put_up()
+        self.bus.emit(Message(BUS + "shown", {"film": film.title}))
+
+    def _put_up(self):
+        self._cancel_back()
+        self._shown = True
+        lineup = self._lineup()
+        if not self._film and lineup[self._channel].kind == PLAYER:
+            # the station's own player, as it is: nothing of ours in it or on top of it
+            self.gui.show_url(lineup[self._channel].url, override_idle=True)
+            return
+        if self._film and self._film["at"] is not None:            # it was paused: on from there
+            self._film.update(start=self._now() - self._film["at"], at=None)
+        self.gui.show_html(page("tv.html", self._params(lineup)), override_idle=True)
+        if self._renew:
+            self._renew.cancel()
+        self._renew = self._later(RENEW, self._new_page)
+
+    def _hide(self):
+        if self._film and self._film["at"] is None:
+            self._film["at"] = max(0, self._now() - self._film["start"])
+        if self._shown:
+            self._shown = False
+            self.gui.release()
+
+    def _new_page(self):
+        with self._lock:
+            if self._shown and not self._film:
+                self._put_up()
+
+    def _params(self, lineup):
+        """Everything the page needs to run by itself for AHEAD seconds."""
+        texts, films, number, channels, now = self._texts(), [], {}, [], self._now()
+
+        def film(f):
+            if f.id not in number:
+                number[f.id] = len(films)
+                films.append({"title": f.title, "by": f.by, "year": f.year, "licence": f.licence, "url": f.url,
+                              "subtitles": f.subtitles or None, "mute": f.mute, "seconds": (f.end or 0) - f.start})
+            return number[f.id]
+
+        if self._film:
+            f = self._film["film"]
+            channels = [{"id": "", "number": "", "name": "", "kind": FILMS, "sender": "", "plan": [[self._film["start"], film(f)]]}]
+        else:
+            for place, (id_, c) in enumerate(lineup.items(), 1):
+                rows = self._programmes(id_, now, now + AHEAD)
+                plan = [[p.start, film(p)] for p in rows] if c.kind == FILMS else [[p.start, p.end, p.title] for p in rows]
+                channels.append({"id": id_, "number": place, "name": c.name, "kind": c.kind, "sender": c.sender, "plan": plan,
+                                 "url": c.url if c.kind == STREAM else "", "languages": c.any_language})
+        return {"channels": channels, "films": films, "channel": self._channel, "one": bool(self._film), "card": CARD,
+                "text": texts["screen"], "lang": self.lang, "subtitles": bool(self.settings.get("subtitles", True)),
+                "hour12": self._hour12()}
+
+    def _turn_off(self, tell_player=True):
+        with self._lock:
+            if not self._on:
+                return False
+            self._on = self._speaking = self._paused_by_user = False
+            self._cancel_back()
+            if self._renew:
+                self._renew.cancel()
+            self._hide()
+            self._film = None
+        if tell_player:
+            self.bus.emit(Message("ovos.common_play.player.state", {"state": PlayerState.STOPPED}))
+        self.bus.emit(Message(BUS + "hidden", {}))
+        return True
+
+    def _cancel_back(self):
+        if self._back:
+            self._back.cancel()
+            self._back = None
+
+    def _zap(self, step):
+        lineup = list(self._lineup())
+        if not self._ready(lineup):
+            return
+        place = lineup.index(self._channel) if self._channel in lineup else -step
+        channel = lineup[(place + step) % len(lineup)]
+        if self._on:                             # the media player has the television already
+            self._start(channel)
+        else:
+            self._ask_player(channel)
+
+    # -- stepping aside --------------------------------------------------------------------
+
+    def _aside(self, seconds=QUIET):
+        """Off the screen, and so silent, while someone talks with the assistant. It comes back by itself: a channel
+        has moved on meanwhile, as on any television; a film asked for by name waits."""
+        with self._lock:
+            if not self._on or self._paused_by_user:
+                return
+            self._hide()
+            self._cancel_back()
+            self._back = self._later(seconds, self._come_back)
+
+    def _come_back(self):
+        with self._lock:
+            if not self._on or self._shown or self._paused_by_user:
+                return
+            if self._speaking:
+                self._back = self._later(QUIET, self._come_back)
+                return
+            self._put_up()
+
+    def _answering(self, message):
+        """The sentence we are doing something about. Emkay in a browser has one thread, so there we hear it as a
+        sentence only when we are done, and it must not take the picture off the screen again."""
+        self._answered = ([u.lower() for u in message.data.get("utterances") or [message.data.get("utterance") or ""]],
+                          time.monotonic() + ANSWERED)
+
+    def _is_answered(self, message):
+        said, until = self._answered
+        self._answered = ([], 0)
+        return time.monotonic() < until and [u.lower() for u in message.data.get("utterances") or []] == said
+
+    def handle_talk(self, message):
+        if is_name(message.msg_type, "speak") and message.context.get("skill_id") == self.skill_id and self._shown:
+            return                                # our own words over our own picture
+        if is_name(message.msg_type, "recognizer_loop:utterance") and self._is_answered(message):
+            return
+        self._aside()
+
+    def handle_speaking(self, message):
+        self._speaking = True
+
+    def handle_spoken(self, message):
+        self._speaking = False
+        if self._on and not self._shown:
+            self._aside()
+
+    def handle_page(self, message):
+        """Another skill's page. One that keeps the screen (a game, a workout) turns the television off; any other is
+        waited for. The media player's own page is no reason: it is playing us."""
+        who = message.data.get("__from")
+        if who == self.skill_id or str(who).startswith("ovos.common_play"):
+            return
+        keep = message.data.get("__idle")
+        if keep is True:
+            with self._lock:
+                self._shown = False               # the screen is the other skill's now
+            self._turn_off()
+        else:
+            self._aside(max(keep, QUIET) if isinstance(keep, (int, float)) else QUIET)
+
+    def handle_local_only(self, message):
+        """Emkay's "local only": nothing may leave the device, so no television."""
+        self._local_only = bool(message.data.get("enabled"))
+        if self._local_only:
+            self._turn_off()
+
+    # -- from the screen ----------------------------------------------------------------------
+
+    def handle_screen_channel(self, message):
+        """Somebody changed the channel on the screen. The page shows most itself; a station's own player is ours to put up."""
+        channel, lineup = (message.data or {}).get("channel"), self._lineup()
+        if channel in lineup:
+            self._channel = channel
+            if lineup[channel].kind == PLAYER:
+                self._start(channel)
+
+    def handle_screen_subtitles(self, message):
+        self.settings["subtitles"] = bool((message.data or {}).get("on"))
+        self.settings.store()
+
+    def handle_screen_starts(self, message):
+        """A film's title card came up: the announcer says what it is, as on television."""
+        d = message.data or {}
+        if not self._get("announcer") or not self._shown or not d.get("title"):
+            return
+        say = self._texts()["say"]
+        text = say["announce"].format(title=d["title"])
+        if d.get("year"):
+            text = say["announce_year"].format(title=d["title"], year=d["year"])
+        self.speak(text)
+
+    def handle_screen_ended(self, message):
+        """The film asked for by name is over."""
+        if self._film:
+            self._turn_off()
+
+    # -- what you can say ------------------------------------------------------------------------
+
+    def _named(self, message, names):
+        """The longest of `names` the sentence has in it."""
+        said = f" {norm(message.data.get('utterance'))} "
+        found = [n for n in names if f" {norm(n)} " in said]
+        return max(found, key=len) if found else None
+
+    def handle_watch(self, message):
+        """"Show UN TV"."""
+        self._answering(message)
+        names = self._names(lineup := self._lineup())
+        name = self._named(message, names)
+        if self._ready(lineup):
+            self._ask_player(names[name] if name else self._channel if self._channel in lineup else next(iter(lineup)))
+
+    @intent_handler("start.intent")
+    def handle_start(self, message):
+        """"Turn on the TV channels"."""
+        self._answering(message)
+        lineup = self._lineup()
+        if self._ready(lineup):
+            self._ask_player(self._channel if self._channel in lineup else next(iter(lineup)))
+
+    @intent_handler("next.intent")
+    def handle_next(self, message):
+        self._answering(message)
+        self._zap(1)
+
+    @intent_handler("previous.intent")
+    def handle_previous(self, message):
+        self._answering(message)
+        self._zap(-1)
+
+    @intent_handler("list.intent")
+    def handle_list(self, message):
+        names, texts = [c.name for c in self._lineup().values()], self._texts()
+        if not names:
+            self._say("no_channels")
+            return
+        self._say("list", list=self._and(names, texts))
+
+    @staticmethod
+    def _and(names, texts):
+        return names[0] if len(names) == 1 else ", ".join(names[:-1]) + f" {texts['say']['and']} " + names[-1]
+
+    def can_stop(self, message=None) -> bool:
+        """ovos-workshop asks before it stops a skill: only while the television is on."""
+        return self._on
+
+    def stop(self):
+        return self._turn_off()
+
+    # -- what is on television --------------------------------------------------------------------
+
+    def _hour12(self):
+        return self.config_core.get("time_format", "full") == "half"
+
+    def _zone(self):
+        try:
+            from zoneinfo import ZoneInfo
+            return ZoneInfo(((self.location or {}).get("timezone") or {}).get("code") or "UTC")
+        except Exception:  # noqa: BLE001 - no time zones on the device
+            return datetime.timezone.utc
+
+    def _clock(self, when):
+        t = datetime.datetime.fromtimestamp(when, self._zone())
+        return t.strftime("%I:%M %p").lstrip("0") if self._hour12() else t.strftime("%H:%M")
+
+    def _listing_country(self):
+        return self._get("country") or self._country()
+
+    def _wanted(self):
+        return self._get("listed") or listings.FIRST.get(self._listing_country(), [])
+
+    @staticmethod
+    def _fetch(address):
+        import requests
+        answer = requests.get(address, timeout=60)
+        answer.raise_for_status()
+        return answer.content
+
+    def _listing(self):
+        """{channel: programmes}, read again when it is old or for other channels; None: not to be had."""
+        asked = [self._listing_country(), self._get("xmltv"), self._wanted()]
+        file = Path(self.file_system.path) / "listings.json"
+        if self._listed is None and file.is_file():
+            try:
+                self._listed = json.loads(file.read_text(encoding="utf-8"))
+            except ValueError:
+                pass
+        have = self._listed if self._listed and self._listed["asked"] == asked else None
+        if have and self._now() - have["made"] < STALE:
+            return have["programmes"]
+        if not self._local_only and listings.addresses(asked[0], asked[1], datetime.date.today()):
+            try:
+                today = datetime.datetime.fromtimestamp(self._now(), datetime.timezone.utc).date()
+                got = listings.fetch(*asked[:2], asked[2], today, self._fetch)
+                self._listed = {"asked": asked, "made": self._now(), **got}
+                file.write_text(json.dumps(self._listed, ensure_ascii=False), encoding="utf-8")
+                return got["programmes"]
+            except Exception as e:  # noqa: BLE001 - offline, or no answer
+                self.log.warning(f"no TV listings: {e}")
+        return have["programmes"] if have else None
+
+    def _window(self, utterance):
+        """(from, to, spoken day or "") that "tonight", "tomorrow" or "on Friday" is; nothing said: now."""
+        words, said = self._texts()["days"], f" {norm(utterance)} "
+        has = lambda names: any(f" {norm(n)} " in said for n in names)  # noqa: E731
+        now = datetime.datetime.fromtimestamp(self._now(), self._zone())
+        evening = has(words["tonight"]) or has(words["evening"])
+        day, name = None, ""
+        if has(words["tomorrow"]):
+            day, name = now.date() + datetime.timedelta(days=1), words["tomorrow"][0]
+        for i, names in enumerate(words["weekdays"]):
+            if has(names):
+                day, name = now.date() + datetime.timedelta(days=(i - now.weekday()) % 7), names[0]
+        if day is None and not evening:
+            return now.timestamp(), now.timestamp() + 1, ""
+        at = lambda d, h: datetime.datetime.combine(d, datetime.time(h), self._zone()).timestamp()  # noqa: E731
+        if evening or day != now.date() or not name:
+            start = max(at(day or now.date(), 20), now.timestamp() if day in (None, now.date()) else 0)
+            return start, max(start + 1, at(day or now.date(), 22)), name or words["tonight"][0]
+        return now.timestamp(), now.timestamp() + 1, ""
+
+    def _programme(self, message, only=None):
+        """Say what is on, and show it all."""
+        programmes = self._listing()
+        if programmes is None:
+            self._say("no_listings")
+            return
+        start, end, day = self._window(message.data.get("utterance"))
+        texts, rows, now = self._texts(), [], self._now()
+        for name in ([only] if only else self._wanted()):
+            shown = next((p for n, p in programmes.items() if listings.key(n) == listings.key(name)), [])
+            found = listings.on_between(shown, start, end if day or not only else start + 4 * 3600)
+            if found:
+                rows.append((name, found))
+        if not rows:
+            self._say("nothing_on")
+            return
+        say = texts["say"]
+        if only:
+            parts = [say["at"].format(time=self._clock(r[0]), title=r[2]) if r[0] > now else say["is_on"].format(channel=only, title=r[2])
+                     for r in rows[0][1][:3]]
+        else:
+            parts = [say["is_on"].format(channel=n, title=f[0][2]) if f[0][0] <= now else
+                     say["channel_at"].format(channel=n, time=self._clock(f[0][0]), title=f[0][2]) for n, f in rows[:4]]
+        self._show_programme(day[:1].upper() + day[1:] if day else texts["screen"]["now"], rows, start)
+        self.speak(" ".join(([day[:1].upper() + day[1:] + "."] if day else []) + parts))
+
+    def _show_programme(self, heading, rows, start):
+        if self._on:                              # the television is on: words are enough
+            return
+        body = "".join(f"<section><h2>{html.escape(n)}</h2>" + "".join(
+            f"<p{' class=on' if r[0] <= start else ''}><b>{self._clock(r[0])}</b> {html.escape(r[2])}"
+            + (f" <i>{html.escape(r[3])}</i>" if r[3] else "") + "</p>" for r in found[:4]) + "</section>" for n, found in rows)
+        source = "" if self._get("xmltv") else listings.CREDIT[listings.SOURCES[self._listing_country()][0]]
+        self.gui.show_html(page("guide.html", None).replace("<!--HEADING-->", html.escape(heading)).replace("<!--ROWS-->", body)
+                           .replace("<!--SOURCE-->", html.escape(source)), override_idle=60)
+
+    @intent_handler("now.intent")
+    def handle_now(self, message):
+        """"What is on TV tonight?" """
+        self._answering(message)
+        self._programme(message)
+
+    def handle_on(self, message):
+        """"What is on DR1 tonight?": a channel of the listings, or one that can be seen here."""
+        self._answering(message)
+        listed = {norm(n): n for n in self._wanted()}
+        name = self._named(message, listed)
+        if name:
+            self._programme(message, listed[name])
+            return
+        names = self._names(lineup := self._lineup())
+        name = self._named(message, names)
+        if not name:
+            self._programme(message)
+            return
+        channel, now, say = names[name], self._now(), self._texts()["say"]
+        rows = self._programmes(channel, now, now + AHEAD)
+        on = next((p for p in rows if p.start <= now and (p.end or now + 1) > now), None)
+        after = next((p for p in rows if p.start > now), None)
+        parts = [say["is_on"].format(channel=lineup[channel].name, title=on.title)] if on else []
+        parts += [say["at"].format(time=self._clock(after.start), title=after.title)] if after else []
+        self.speak(" ".join(parts) or say["nothing_on"])
+
+    @intent_handler("when.intent")
+    def handle_when(self, message):
+        """"When is Barnaby on Friday?" """
+        self._answering(message)
+        words, texts = norm(message.data.get("programme")), self._texts()
+        days = texts["days"]
+        for extra in sorted((norm(x) for x in [*days["tonight"], *days["evening"], *days["tomorrow"], *days["trailing"],
+                                               *[w for d in days["weekdays"] for w in d]]), key=len, reverse=True):
+            words = re.sub(rf"(?<=.) {re.escape(extra)}$", "", words)
+        programmes = self._listing()
+        if programmes is None:
+            self._say("no_listings")
+            return
+        hits = listings.search(programmes, words, self._now())
+        start, end, day = self._window(message.data.get("utterance"))
+        if day:                                   # that whole day
+            date = datetime.datetime.fromtimestamp(start, self._zone()).date()
+            hits = [h for h in hits if datetime.datetime.fromtimestamp(h[0][0], self._zone()).date() == date]
+        if not hits:
+            self._say("not_found", title=words)
+            return
+        parts, today = [], datetime.datetime.fromtimestamp(self._now(), self._zone()).date()
+        for r, channel in hits[:2]:
+            date = datetime.datetime.fromtimestamp(r[0], self._zone()).date()
+            name = {0: "", 1: days["tomorrow"][0]}.get((date - today).days, days["weekdays"][date.weekday()][0])
+            parts.append(texts["say"]["when"].format(title=r[2], channel=channel, time=f"{name} {self._clock(r[0])}".strip()))
+        self.speak(" ".join(parts))
+
+    # -- the control panel ----------------------------------------------------------------------------
+
+    def panel_channels(self, message):
+        """Every channel, who sends it, and what is on now."""
+        items, now = [], self._now()
+        for id_, c in self._lineup().items():
+            on = next((p for p in self._programmes(id_, now, now + 1) if p.start <= now), None)
+            items.append({"id": id_, "name": c.name, "now": on.title if on else "–", "sender": c.sender})
+        self.bus.emit(message.response({"items": items, "shown": self._channel if self._on else None}))
+
+    def panel_show(self, message):
+        channel = (message.data or {}).get("id")
+        if channel not in self._lineup():
+            self.bus.emit(message.response({"error": "unknown channel"}))
+            return
+        self._ask_player(channel)
+        self.bus.emit(message.response({"shown": channel}))
+
+    def panel_hide(self, message):
+        self.bus.emit(message.response({"hidden": self._turn_off()}))
+
+    def panel_providers(self, message):
+        self.bus.emit(message.response({"items": [{"id": n, "name": getattr(p, "title", "") or n, "on": n not in self._get("off")}
+                                                  for n, p in self._providers.items()]}))
+
+    def panel_turn(self, message):
+        name, off = (message.data or {}).get("id"), list(self._get("off"))
+        off = [n for n in off if n != name] if name in off else off + [name]
+        self._set("off", off)
+        self._changed_channels()
+        self.bus.emit(message.response({"on": name not in off}))
+
+    def _changed_channels(self):
+        if self._on and not self._film and self._channel not in self._lineup():
+            self._turn_off()
+        self._changed()
+
+    def panel_own(self, message):
+        self.bus.emit(message.response({"items": [{"id": o["id"], "name": o["name"], "url": o["url"]} for o in self._get("own")]}))
+
+    def panel_own_add(self, message):
+        """One stream or a list of them. The user says themselves that they may watch them this way."""
+        self.bus.emit(message.response(self._add_own(message.data or {})))
+
+    def _add_own(self, data):
+        address, name = (data.get("link") or "").strip(), " ".join((data.get("name") or "").split())[:80]
+        if not re.match(r"^https://[^\s\"'<>]+$", address):
+            return {"error": "tv.own_bad"}
+        if data.get("sure") is not True:
+            return {"error": "tv.own_must"}
+        found = [{"name": name, "url": address}] if own.good(address) and name else []
+        if not found:                             # no name, or not a stream by its address: a list?
+            if self._local_only:
+                return {"error": "tv.own_failed"}
+            try:
+                text = self._fetch(address).decode("utf-8", "replace")
+            except Exception as e:  # noqa: BLE001
+                self.log.warning(f"no answer from the list: {type(e).__name__}")     # its address may hold a password
+                return {"error": "tv.own_failed"}
+            if own.is_list(text):
+                found, _ = own.read_list(text)
+                if not found:
+                    return {"error": "tv.own_none"}
+            else:
+                return {"error": "tv.own_name" if own.good(address) else "tv.own_bad"}
+        have = list(self._get("own"))
+        for f in found:
+            if f["url"] not in [h["url"] for h in have]:
+                have.append({"id": own.slug(f["name"], {h["id"] for h in have}), **f})
+        added = len(have) - len(self._get("own"))
+        self._set("own", have)
+        self._changed()
+        return {"added": added}
+
+    def panel_own_remove(self, message):
+        gone = (message.data or {}).get("id")
+        left = [o for o in self._get("own") if o["id"] != gone]
+        self.bus.emit(message.response({"removed": len(left) < len(self._get("own"))}))
+        self._set("own", left)
+        self._changed_channels()
+
+    def panel_listed(self, message):
+        """The channels the listings know, those chosen first."""
+        self._listing()
+        names = (self._listed or {}).get("names") or []
+        chosen = {listings.key(n) for n in self._wanted()}
+        items = [{"id": n, "name": n, "on": listings.key(n) in chosen} for n in dict.fromkeys([*self._wanted(), *names])
+                 if n in names or listings.key(n) not in {listings.key(x) for x in names}]
+        self.bus.emit(message.response({"items": sorted(items, key=lambda i: not i["on"])}))
+
+    def panel_listed_turn(self, message):
+        name, chosen = (message.data or {}).get("id"), list(self._wanted())
+        on = listings.key(name) not in {listings.key(c) for c in chosen}
+        self._set("listed", chosen + [name] if on else [c for c in chosen if listings.key(c) != listings.key(name)])
+        self._teach()
+        self.bus.emit(message.response({"on": on}))
+
+    def panel_listed_settings(self, message):
+        self.bus.emit(message.response({"country": self._get("country"), "xmltv": self._get("xmltv"), "announcer": self._get("announcer")}))
+
+    def panel_listed_save(self, message):
+        d = message.data or {}
+        country, address = str(d.get("country") or "").upper(), str(d.get("xmltv") or "").strip()
+        if country and country not in listings.SOURCES or address and not address.startswith("https://"):
+            self.bus.emit(message.response({"error": "tv.xmltv_bad"}))
+            return
+        if country != self._get("country"):
+            self._set("listed", [])
+        self._set("country", country)
+        self._set("xmltv", address)
+        self._set("announcer", d.get("announcer") is not False)
+        self._teach()
+        self.bus.emit(message.response({"saved": True}))
+
+
+def page(name, params):
+    text = (Path(__file__).parent / name).read_text(encoding="utf-8")
+    if params is None:
+        return text
+    # "</" would end the script the parameters stand in
+    head, rest = text.split("/*PARAMS*/", 1)
+    return head + json.dumps(params, ensure_ascii=False).replace("</", "<\\/") + rest.split("/*END*/", 1)[1]

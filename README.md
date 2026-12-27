@@ -1,0 +1,100 @@
+# <img src='https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png' card_color='#1565C0' width='50' height='50' style='vertical-align:bottom'/> TV
+
+A television without channels, and a TV guide you can ask. The channels come from *providers* you install, or from
+addresses you add yourself. Made for [Emkay](https://emkay.ai), works on any OpenVoiceOS with a screen that shows web pages.
+
+This is an alpha.
+
+## Examples
+
+- "Turn on the TV channels", "next channel", "previous channel"
+- "Show UN TV", "switch to the space channel"
+- "Play Big Buck Bunny" – one film from the start, when a provider has it
+- "Which TV channels are there?"
+- "What is on TV?", "what is on TV tonight?", "what is on DR1 tomorrow?"
+- "When is Barnaby on TV?", "when is Barnaby on Friday?"
+- "Pause", "continue", "stop"
+
+## Copyright
+
+This skill does not come with any streams. It is the television, not the programmes:
+
+- **A provider** says for each channel who sends it and why it may be shown. A channel that doesn't is left out.
+- **What you add yourself** is yours to judge. You need to have the right to watch it that way – the page asks you to say so.
+  Not everything with an address is free to use: many lists on the net hold channels that were never meant to be passed
+  on. We don't link to such lists.
+- **Ordinary television**, like DR or the BBC, is in the TV guide but can't be watched here, unless the station offers it.
+
+## Providers
+
+| | |
+|---|---|
+| [ovos-tv-provider-archive](https://github.com/emkay-voice/ovos-tv-provider-archive) | old films and cartoons from the Internet Archive, chosen by hand and free to show |
+| [ovos-tv-provider-public](https://github.com/emkay-voice/ovos-tv-provider-public) | the United Nations' and the European Union's own television |
+
+Install one, and its channels are there at once. Turn a provider off again in the control panel. To make one:
+[docs/providers.md](https://github.com/emkay-voice/ovos-skill-tv/blob/main/docs/providers.md).
+
+## Your own channels
+
+In the control panel (Television → your own channels): the address of one stream (HLS, `https://….m3u8`) and a name, or
+the address of a list (M3U) from your own television provider. A browser can only play a stream whose station allows
+other pages to read it; if one stays black, that is mostly why. The addresses stay in the skill's settings on the device.
+
+## The TV guide
+
+What is on ordinary television is read from a public list for your country when you ask, kept on the device for the
+channels you have chosen, and read again after 20 hours. Nothing is passed on.
+
+| Where | From |
+|---|---|
+| Denmark, Norway, Sweden | [smartstream-app/tv](https://github.com/smartstream-app/tv) (XMLTV) |
+| most of Western Europe, the Americas, Australia, New Zealand … | [worldwide-tv-logos/epg](https://github.com/worldwide-tv-logos/epg) |
+| anywhere | an XMLTV address of your own, for instance from your television provider |
+
+Neither of the two lists says under which licence it may be used, and both are made by volunteers: they can have
+mistakes, or stop. The country is where the device is, or the one you choose in the control panel, where you also
+choose the channels. For the start there are some of the country's largest.
+
+## How it works
+
+**Through the media player.** Everything plays through OVOS' own media player (OCP), so "pause", "next" and "stop" work as
+they do for music, and only one thing plays at a time. OCP hands the picture back to this skill to show
+(`PlaybackType.SKILL`), and that goes for a station's own player too.
+
+**It steps aside when you talk.** Say the wake word and the picture leaves the screen and goes quiet, so you can hear and be
+heard. A few seconds after the conversation it is back. A channel has gone on meanwhile; a film you asked for has waited.
+
+**Three kinds of channel**: *films* that follow each other by the clock, a *stream*, and a station's *own player*, which is shown
+exactly as the station made it, with nothing on top. On that one, change channel by voice.
+
+**The announcer** says what a film is when it starts. Turn it off in the control panel.
+
+## Privacy
+
+The picture comes straight from the station to the screen, so the station sees the device's internet address. The TV
+guide's list is fetched from its own site, which sees that a device in your country asks, but not for which channels. Nothing is
+fetched until you ask. When Emkay keeps to the device ("local only"), the television stays off.
+
+## Languages
+
+Catalan, Danish, Dutch, English, French, Galician, German, Italian, Norwegian (bokmål), Portuguese (Brazil and Portugal),
+Spanish, Swedish and Basque. Everything except English and Danish is machine translated and not checked by native
+speakers – corrections are very welcome.
+
+## Category
+
+**Entertainment**
+
+## Tags
+
+#television #tvguide #epg #xmltv #video #emkay
+
+## Questions and ideas
+
+Ask, share an idea or show what you made in [Store & Skills](https://github.com/orgs/emkay-voice/discussions/categories/store-skills) in Emkay's discussions – reading needs no account. Something that doesn't work goes in this repo's [issues](https://github.com/emkay-voice/ovos-skill-tv/issues).
+
+## License
+
+Apache-2.0. Made by [emkay-voice](https://github.com/emkay-voice), maintained by Andreas Lorensen. That is the skill; the
+programmes belong to those who made them.

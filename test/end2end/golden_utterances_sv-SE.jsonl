@@ -1,0 +1,16 @@
+{"utterance": "vilka tv kanaler finns det", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "vilka tv kanaler har du", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "räkna upp tv kanalerna", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "nästa kanal", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "byt till nästa kanal", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "byt kanal", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "vad är det på tv", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "vad är det på teve", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "vad går på tv", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "föregående kanal", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "byt till föregående kanal", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "gå tillbaka en kanal", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "sätt på tv kanalerna", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "starta tv kanalerna", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "visa tv kanalerna", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "när går rapport på tv", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

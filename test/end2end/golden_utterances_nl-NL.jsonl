@@ -1,0 +1,16 @@
+{"utterance": "welke tv zenders zijn er", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "welke tv zenders heb je", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "noem de tv zenders", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "volgende zender", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "ga naar de volgende zender", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "verander van zender", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "wat is er op tv", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "wat is er op televisie", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "wat komt er op tv", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "vorige zender", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "ga naar de vorige zender", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "een zender terug", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "zet de tv zenders", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "start de tv zenders", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "toon de tv zenders", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "wanneer is het journaal op tv", "lang": "nl-NL", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

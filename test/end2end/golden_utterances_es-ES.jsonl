@@ -1,0 +1,16 @@
+{"utterance": "qué canales de televisión hay", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "qué canales de televisión tienes", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "di los canales de televisión", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "siguiente canal", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "pasa al siguiente canal", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "cambia de canal", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "qué hay en la tv", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "qué hay en la tele", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "qué hay en la televisión", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "canal anterior", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "vuelve al canal anterior", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "un canal atrás", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "pon los canales de tv", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "enciende los canales de televisión", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "muestra los canales de tv", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "cuándo ponen el telediario", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

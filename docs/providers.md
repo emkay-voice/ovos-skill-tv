@@ -1,0 +1,42 @@
+# Making a provider
+
+A provider is a Python package with an entry point in `ovos.tv.provider`. Call it `ovos-tv-provider-<name>`, so the
+control panel finds its page, if it has one.
+
+```toml
+[project.entry-points."ovos.tv.provider"]
+village = "ovos_tv_provider_village:VillageProvider"
+```
+
+```python
+from ovos_skill_tv.provider import STREAM, Channel, Programme, TVProvider
+
+
+class VillageProvider(TVProvider):
+    name = "village"             # the same as the entry point
+    title = "Our village"        # shown in the control panel
+
+    def channels(self, lang, country):
+        return [Channel(id="square", name="The square", kind=STREAM, says=["the square", "square tv"],
+                        url="https://tv.example.org/square.m3u8", site="https://tv.example.org",
+                        sender="The village television", why="Our own channel, free for everybody to show")]
+
+    def programmes(self, channel, start, end, lang):
+        return [Programme(start=start, end=end, title="The market")]
+```
+
+- **`sender` and `why` are required.** A channel without them is left out. Write who sends it, and on what ground it may be
+  shown outside the station's own page: a licence, terms that allow it, the station's own offer to embed it.
+- **`says`** is what one can call the channel, in the language asked for, in small letters. They become sentences like
+  "show the square".
+- **Times** are seconds since 1970 (UTC). `end` may be `None` when it isn't known.
+
+| `kind` | What it is | Needs |
+|---|---|---|
+| `FILMS` | films after each other by the clock | `programmes` with `url` (H.264 MP4), `id` and `end`, without holes; leave 10 seconds (`CARD`) for the title card before each |
+| `STREAM` | a live stream | `url` to an HLS playlist other pages may read (CORS) |
+| `PLAYER` | the station's own player | `url` to the page the station offers for embedding |
+
+`find(words, lang)` gives films by name, so "play …" finds them. Give back only what was really named.
+`settings` is a dict that is kept; call `save()` after a change, and `changed()` when there are other channels than before.
+The whole contract is in [provider.py](../provider.py).

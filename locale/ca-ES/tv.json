@@ -1,0 +1,76 @@
+{
+ "say": {
+  "announce": "Ara: {title}.",
+  "announce_year": "Ara: {title}, de {year}.",
+  "is_on": "A {channel} fan {title}.",
+  "at": "A les {time}: {title}.",
+  "channel_at": "{channel} a les {time}: {title}.",
+  "when": "{title} s'emet a {channel}, {time}.",
+  "not_found": "No trobo {title} la setmana vinent.",
+  "nothing_on": "No sé de res que s'emeti aleshores.",
+  "no_listings": "Ara no puc obtenir la programació.",
+  "no_channels": "La televisió encara no té canals. Pots afegir un proveïdor o un canal propi al tauler de control.",
+  "list": "Aquests són els canals: {list}.",
+  "and": "i",
+  "local_only": "Ara no surto d'aquest dispositiu, i la tele en directe ve d'internet."
+ },
+ "screen": {
+  "next": "Canal següent",
+  "prev": "Canal anterior",
+  "sound": "Toca per sentir-ho",
+  "subs": "Subtítols",
+  "mute": "Treu el so",
+  "guide": "Ara en emissió",
+  "listen": "Parla'm",
+  "cant": "Aquest canal no està disponible ara mateix.",
+  "upnext": "Després",
+  "own": "Afegida per tu",
+  "now": "Ara"
+ },
+ "days": {
+  "tonight": [
+   "aquesta nit",
+   "aquest vespre"
+  ],
+  "evening": [
+   "nit",
+   "vespre"
+  ],
+  "tomorrow": [
+   "demà"
+  ],
+  "weekdays": [
+   [
+    "dilluns"
+   ],
+   [
+    "dimarts"
+   ],
+   [
+    "dimecres"
+   ],
+   [
+    "dijous"
+   ],
+   [
+    "divendres"
+   ],
+   [
+    "dissabte"
+   ],
+   [
+    "diumenge"
+   ]
+  ],
+  "trailing": [
+   "a la tele"
+  ]
+ },
+ "film_words": [
+  "la pel·lícula",
+  "pel·lícula",
+  "els dibuixos",
+  "el canal",
+  "a la tele"
+ ]
+}

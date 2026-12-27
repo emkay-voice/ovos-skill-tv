@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Televisión",
+ "description": "Una televisión para canales de proveedores que instalas o que añades tú: enciéndela, cambia de canal y pregunta qué ponen esta noche o cuándo ponen un programa.",
+ "examples": [
+  "qué ponen en la tele esta noche",
+  "cuándo ponen el telediario",
+  "pon los canales de televisión",
+  "siguiente canal",
+  "qué canales de televisión hay"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

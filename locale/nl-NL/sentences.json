@@ -1,0 +1,13 @@
+{
+ "watch": [
+  "(toon|bekijk|speel|open) {N}",
+  "(schakel|ga) naar {N}",
+  "zet {N} op"
+ ],
+ "on": [
+  "wat is er op {N}",
+  "wat komt er op {N}",
+  "wat is er (vanavond|morgen|op maandag|maandag|op dinsdag|dinsdag|op woensdag|woensdag|op donderdag|donderdag|op vrijdag|vrijdag|op zaterdag|zaterdag|op zondag|zondag) op {N}",
+  "wat komt er (vanavond|morgen|op maandag|maandag|op dinsdag|dinsdag|op woensdag|woensdag|op donderdag|donderdag|op vrijdag|vrijdag|op zaterdag|zaterdag|op zondag|zondag) op {N}"
+ ]
+}

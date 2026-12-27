@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Fjernsyn",
+ "description": "Et fjernsyn til kanaler fra udbydere, du installerer eller selv tilføjer: tænd det, skift kanal, og spørg, hvad der er i tv i aften, eller hvornår et program vises.",
+ "examples": [
+  "hvad er der i tv i aften",
+  "hvornår vises tv avisen",
+  "tænd tv kanalerne",
+  "næste kanal",
+  "hvilke tv kanaler er der"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

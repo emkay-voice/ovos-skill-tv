@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Fjernsyn",
+ "description": "Et fjernsyn for kanaler fra leverandører du installerer eller selv legger til: slå det på, bytt kanal, og spør hva som går på tv i kveld eller når et program vises.",
+ "examples": [
+  "hva går på tv i kveld",
+  "når går dagsrevyen på tv",
+  "slå på tv kanalene",
+  "neste kanal",
+  "hvilke tv kanaler er det"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

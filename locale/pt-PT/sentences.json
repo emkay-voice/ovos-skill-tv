@@ -1,0 +1,13 @@
+{
+ "watch": [
+  "(põe|mostra|abre|toca) {N}",
+  "(muda|vai) para {N}",
+  "quero ver {N}"
+ ],
+ "on": [
+  "o que está a dar em {N}",
+  "o que há em {N}",
+  "o que está a dar em {N} (esta noite|hoje à noite|amanhã|na segunda feira|na terça feira|na quarta feira|na quinta feira|na sexta feira|no sábado|no domingo)",
+  "o que há em {N} (esta noite|hoje à noite|amanhã|na segunda feira|na terça feira|na quarta feira|na quinta feira|na sexta feira|no sábado|no domingo)"
+ ]
+}

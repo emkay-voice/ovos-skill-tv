@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Televisão",
+ "description": "Uma televisão para canais de fornecedores que instalas ou acrescentas: liga-a, muda de canal e pergunta o que passa esta noite ou quando passa um programa.",
+ "examples": [
+  "o que está a dar na televisão esta noite",
+  "quando passa o telejornal",
+  "liga os canais de televisão",
+  "próximo canal",
+  "que canais de televisão há"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

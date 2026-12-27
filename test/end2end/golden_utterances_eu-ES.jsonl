@@ -1,0 +1,16 @@
+{"utterance": "zein telebista kate daude", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "zein telebista kate dituzu", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "esan telebista kateak", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "hurrengo kanala", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "jarri hurrengo kanala", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "aldatu kanala", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "zer dago telebistan", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "zer ematen dute telebistan", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "zer dago telebistan gaur gauean", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "aurreko kanala", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "jarri aurreko kanala", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "kanal bat atzera", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "piztu telebista kateak", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "jarri telebista kateak", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "erakutsi telebista kateak", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "noiz ematen dute gaur egun", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

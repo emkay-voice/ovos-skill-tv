@@ -1,0 +1,78 @@
+{
+ "say": {
+  "announce": "Now: {title}.",
+  "announce_year": "Now: {title}, from {year}.",
+  "is_on": "{channel} is showing {title}.",
+  "at": "At {time}: {title}.",
+  "channel_at": "{channel} at {time}: {title}.",
+  "when": "{title} is on {channel}, {time}.",
+  "not_found": "I can't find {title} in the coming week.",
+  "nothing_on": "I don't know of anything on then.",
+  "no_listings": "I can't get the TV listings right now.",
+  "no_channels": "The television has no channels yet. You can add a provider or a channel of your own in the control panel.",
+  "list": "These channels are on: {list}.",
+  "and": "and",
+  "local_only": "I am keeping to this device right now, and live TV comes from the internet."
+ },
+ "screen": {
+  "next": "Next channel",
+  "prev": "Previous channel",
+  "sound": "Tap for sound",
+  "subs": "Subtitles",
+  "mute": "Sound off",
+  "guide": "What's on",
+  "listen": "Talk to me",
+  "cant": "This channel can't be fetched right now.",
+  "upnext": "Next",
+  "own": "Added by you",
+  "now": "On now"
+ },
+ "days": {
+  "tonight": [
+   "tonight"
+  ],
+  "evening": [
+   "this evening",
+   "evening"
+  ],
+  "tomorrow": [
+   "tomorrow"
+  ],
+  "weekdays": [
+   [
+    "monday"
+   ],
+   [
+    "tuesday"
+   ],
+   [
+    "wednesday"
+   ],
+   [
+    "thursday"
+   ],
+   [
+    "friday"
+   ],
+   [
+    "saturday"
+   ],
+   [
+    "sunday"
+   ]
+  ],
+  "trailing": [
+   "on"
+  ]
+ },
+ "film_words": [
+  "the film",
+  "film",
+  "the movie",
+  "movie",
+  "the cartoon",
+  "cartoon",
+  "the channel",
+  "on tv"
+ ]
+}

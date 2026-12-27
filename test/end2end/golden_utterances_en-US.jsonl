@@ -1,0 +1,16 @@
+{"utterance": "which tv channels are there", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "what tv channels do you have", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "list the tv channels", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "next channel", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "go to the next channel", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "change the channel", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "next.intent", "machine_generated": true}
+{"utterance": "what is on tv", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "what is on television", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "what's on tv", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "now.intent", "machine_generated": true}
+{"utterance": "previous channel", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "go to the previous channel", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "go back a channel", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "turn on the tv channels", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "start the tv channels", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "show the tv channels", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "when is the news on tv", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

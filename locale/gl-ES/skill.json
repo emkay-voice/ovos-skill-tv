@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Televisión",
+ "description": "Unha televisión para canles de provedores que instalas ou que engades ti: acéndea, cambia de canle e pregunta que botan esta noite ou cando botan un programa.",
+ "examples": [
+  "que botan na tele esta noite",
+  "cando botan o telexornal",
+  "acende as canles da tele",
+  "seguinte canle",
+  "que canles de televisión hai"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

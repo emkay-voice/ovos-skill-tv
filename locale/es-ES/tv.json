@@ -1,0 +1,75 @@
+{
+ "say": {
+  "announce": "Ahora: {title}.",
+  "announce_year": "Ahora: {title}, de {year}.",
+  "is_on": "En {channel} ponen {title}.",
+  "at": "A las {time}: {title}.",
+  "channel_at": "{channel} a las {time}: {title}.",
+  "when": "{title} se emite en {channel}, {time}.",
+  "not_found": "No encuentro {title} en la próxima semana.",
+  "nothing_on": "No sé de nada que se emita entonces.",
+  "no_listings": "Ahora mismo no puedo obtener la programación.",
+  "no_channels": "La televisión aún no tiene canales. Puedes añadir un proveedor o un canal propio en el panel de control.",
+  "list": "Estos son los canales: {list}.",
+  "and": "y",
+  "local_only": "Ahora no salgo de este dispositivo, y la tele en directo viene de internet."
+ },
+ "screen": {
+  "next": "Canal siguiente",
+  "prev": "Canal anterior",
+  "sound": "Toca para oír",
+  "subs": "Subtítulos",
+  "mute": "Quitar el sonido",
+  "guide": "Ahora en emisión",
+  "listen": "Háblame",
+  "cant": "Este canal no está disponible ahora mismo.",
+  "upnext": "Después",
+  "own": "Añadida por ti",
+  "now": "Ahora"
+ },
+ "days": {
+  "tonight": [
+   "esta noche"
+  ],
+  "evening": [
+   "noche"
+  ],
+  "tomorrow": [
+   "mañana"
+  ],
+  "weekdays": [
+   [
+    "lunes"
+   ],
+   [
+    "martes"
+   ],
+   [
+    "miércoles"
+   ],
+   [
+    "jueves"
+   ],
+   [
+    "viernes"
+   ],
+   [
+    "sábado"
+   ],
+   [
+    "domingo"
+   ]
+  ],
+  "trailing": [
+   "el",
+   "en la tele"
+  ]
+ },
+ "film_words": [
+  "la película",
+  "película",
+  "los dibujos",
+  "el canal",
+  "en la tele"
+ ]
+}

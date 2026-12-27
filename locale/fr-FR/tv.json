@@ -1,0 +1,74 @@
+{
+ "say": {
+  "announce": "Maintenant : {title}.",
+  "announce_year": "Maintenant : {title}, de {year}.",
+  "is_on": "Sur {channel}, il y a {title}.",
+  "at": "À {time} : {title}.",
+  "channel_at": "{channel} à {time} : {title}.",
+  "when": "{title} passe sur {channel}, {time}.",
+  "not_found": "Je ne trouve pas {title} dans la semaine à venir.",
+  "nothing_on": "Je ne connais rien qui passe à ce moment-là.",
+  "no_listings": "Je ne peux pas obtenir le programme télé pour le moment.",
+  "no_channels": "La télévision n'a pas encore de chaînes. Tu peux ajouter un fournisseur ou ta propre chaîne dans le panneau de contrôle.",
+  "list": "Voici les chaînes : {list}.",
+  "and": "et",
+  "local_only": "Je reste sur cet appareil pour le moment, et la télé en direct vient d'internet."
+ },
+ "screen": {
+  "next": "Chaîne suivante",
+  "prev": "Chaîne précédente",
+  "sound": "Touche pour le son",
+  "subs": "Sous-titres",
+  "mute": "Couper le son",
+  "guide": "En ce moment",
+  "listen": "Parle-moi",
+  "cant": "Cette chaîne n'est pas accessible pour le moment.",
+  "upnext": "Ensuite",
+  "own": "Ajouté par toi",
+  "now": "En ce moment"
+ },
+ "days": {
+  "tonight": [
+   "ce soir"
+  ],
+  "evening": [
+   "soir"
+  ],
+  "tomorrow": [
+   "demain"
+  ],
+  "weekdays": [
+   [
+    "lundi"
+   ],
+   [
+    "mardi"
+   ],
+   [
+    "mercredi"
+   ],
+   [
+    "jeudi"
+   ],
+   [
+    "vendredi"
+   ],
+   [
+    "samedi"
+   ],
+   [
+    "dimanche"
+   ]
+  ],
+  "trailing": [
+   "à la télé"
+  ]
+ },
+ "film_words": [
+  "le film",
+  "film",
+  "le dessin animé",
+  "la chaîne",
+  "à la télé"
+ ]
+}

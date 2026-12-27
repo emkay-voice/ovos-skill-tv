@@ -1,0 +1,77 @@
+{
+ "say": {
+  "announce": "Nu: {title}.",
+  "announce_year": "Nu: {title}, från {year}.",
+  "is_on": "{channel} visar {title}.",
+  "at": "Klockan {time}: {title}.",
+  "channel_at": "{channel} klockan {time}: {title}.",
+  "when": "{title} visas på {channel}, {time}.",
+  "not_found": "Jag hittar inte {title} den kommande veckan.",
+  "nothing_on": "Jag känner inte till något som sänds då.",
+  "no_listings": "Jag kan inte hämta tv-tablån just nu.",
+  "no_channels": "Teven har inga kanaler än. Du kan lägga till en leverantör eller en egen kanal i kontrollpanelen.",
+  "list": "De här kanalerna sänder: {list}.",
+  "and": "och",
+  "local_only": "Jag håller mig till den här enheten just nu, och live tv kommer från nätet."
+ },
+ "screen": {
+  "next": "Nästa kanal",
+  "prev": "Föregående kanal",
+  "sound": "Tryck för ljud",
+  "subs": "Undertexter",
+  "mute": "Ljud av",
+  "guide": "Det här visas nu",
+  "listen": "Prata med mig",
+  "cant": "Kanalen kan inte hämtas just nu.",
+  "upnext": "Sedan",
+  "own": "Tillagd av dig",
+  "now": "Just nu"
+ },
+ "days": {
+  "tonight": [
+   "i kväll",
+   "ikväll"
+  ],
+  "evening": [
+   "kväll"
+  ],
+  "tomorrow": [
+   "i morgon",
+   "imorgon"
+  ],
+  "weekdays": [
+   [
+    "måndag"
+   ],
+   [
+    "tisdag"
+   ],
+   [
+    "onsdag"
+   ],
+   [
+    "torsdag"
+   ],
+   [
+    "fredag"
+   ],
+   [
+    "lördag"
+   ],
+   [
+    "söndag"
+   ]
+  ],
+  "trailing": [
+   "på",
+   "på tv"
+  ]
+ },
+ "film_words": [
+  "filmen",
+  "film",
+  "den tecknade filmen",
+  "kanalen",
+  "på tv"
+ ]
+}

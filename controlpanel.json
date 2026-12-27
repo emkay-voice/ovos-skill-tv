@@ -1,0 +1,365 @@
+{
+ "controlpanel": 1,
+ "id": "tv",
+ "title": "tv.title",
+ "group": "screen",
+ "icon": "controlpanel.svg",
+ "bus": "ovos.tv.",
+ "blocks": [
+  {
+   "type": "text",
+   "text": "tv.intro"
+  },
+  {
+   "type": "list",
+   "heading": "tv.channels",
+   "query": "ovos.tv.channels",
+   "key": "id",
+   "title": "{name}",
+   "text": "{sender}",
+   "meta": "tv.now",
+   "refresh": 30,
+   "actions": [
+    {
+     "label": "tv.watch",
+     "send": "ovos.tv.show",
+     "done": "tv.shown"
+    }
+   ]
+  },
+  {
+   "type": "actions",
+   "actions": [
+    {
+     "label": "tv.off",
+     "send": "ovos.tv.hide"
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "tv.providers",
+   "query": "ovos.tv.providers",
+   "key": "id",
+   "title": "{name}",
+   "actions": [
+    {
+     "label": "tv.turn_off",
+     "send": "ovos.tv.provider.turn",
+     "when": "on"
+    },
+    {
+     "label": "tv.turn_on",
+     "send": "ovos.tv.provider.turn",
+     "when": "!on"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "heading": "tv.own",
+   "text": "tv.own_intro"
+  },
+  {
+   "type": "form",
+   "save": {
+    "send": "ovos.tv.own.add",
+    "label": "tv.own_add"
+   },
+   "fields": [
+    {
+     "name": "name",
+     "label": "tv.own_name_field",
+     "type": "text",
+     "max_length": 80
+    },
+    {
+     "name": "link",
+     "label": "tv.own_link",
+     "type": "url",
+     "required": true,
+     "hint": "tv.own_link_hint"
+    },
+    {
+     "name": "sure",
+     "label": "tv.own_sure",
+     "type": "checkbox",
+     "default": false
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "query": "ovos.tv.own.list",
+   "key": "id",
+   "title": "{name}",
+   "actions": [
+    {
+     "label": "tv.own_remove",
+     "send": "ovos.tv.own.remove"
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "heading": "tv.listings",
+   "text": "tv.listings_intro"
+  },
+  {
+   "type": "form",
+   "query": "ovos.tv.listed.settings",
+   "save": {
+    "send": "ovos.tv.listed.save"
+   },
+   "fields": [
+    {
+     "name": "country",
+     "label": "tv.country",
+     "type": "select",
+     "default": "",
+     "options": [
+      {
+       "value": "",
+       "label": "tv.country_auto"
+      },
+      {
+       "value": "AR",
+       "label": {
+        "key": "tv.c_ar",
+        "en": "Argentina"
+       }
+      },
+      {
+       "value": "AU",
+       "label": {
+        "key": "tv.c_au",
+        "en": "Australia"
+       }
+      },
+      {
+       "value": "BE",
+       "label": {
+        "key": "tv.c_be",
+        "en": "België / Belgique"
+       }
+      },
+      {
+       "value": "BR",
+       "label": {
+        "key": "tv.c_br",
+        "en": "Brasil"
+       }
+      },
+      {
+       "value": "CA",
+       "label": {
+        "key": "tv.c_ca",
+        "en": "Canada"
+       }
+      },
+      {
+       "value": "CL",
+       "label": {
+        "key": "tv.c_cl",
+        "en": "Chile"
+       }
+      },
+      {
+       "value": "CO",
+       "label": {
+        "key": "tv.c_co",
+        "en": "Colombia"
+       }
+      },
+      {
+       "value": "DK",
+       "label": {
+        "key": "tv.c_dk",
+        "en": "Danmark"
+       }
+      },
+      {
+       "value": "DE",
+       "label": {
+        "key": "tv.c_de",
+        "en": "Deutschland"
+       }
+      },
+      {
+       "value": "EC",
+       "label": {
+        "key": "tv.c_ec",
+        "en": "Ecuador"
+       }
+      },
+      {
+       "value": "ES",
+       "label": {
+        "key": "tv.c_es",
+        "en": "España"
+       }
+      },
+      {
+       "value": "FR",
+       "label": {
+        "key": "tv.c_fr",
+        "en": "France"
+       }
+      },
+      {
+       "value": "IE",
+       "label": {
+        "key": "tv.c_ie",
+        "en": "Ireland"
+       }
+      },
+      {
+       "value": "IT",
+       "label": {
+        "key": "tv.c_it",
+        "en": "Italia"
+       }
+      },
+      {
+       "value": "LU",
+       "label": {
+        "key": "tv.c_lu",
+        "en": "Luxembourg"
+       }
+      },
+      {
+       "value": "MX",
+       "label": {
+        "key": "tv.c_mx",
+        "en": "México"
+       }
+      },
+      {
+       "value": "NL",
+       "label": {
+        "key": "tv.c_nl",
+        "en": "Nederland"
+       }
+      },
+      {
+       "value": "NZ",
+       "label": {
+        "key": "tv.c_nz",
+        "en": "New Zealand"
+       }
+      },
+      {
+       "value": "NO",
+       "label": {
+        "key": "tv.c_no",
+        "en": "Norge"
+       }
+      },
+      {
+       "value": "PE",
+       "label": {
+        "key": "tv.c_pe",
+        "en": "Perú"
+       }
+      },
+      {
+       "value": "PL",
+       "label": {
+        "key": "tv.c_pl",
+        "en": "Polska"
+       }
+      },
+      {
+       "value": "PT",
+       "label": {
+        "key": "tv.c_pt",
+        "en": "Portugal"
+       }
+      },
+      {
+       "value": "QA",
+       "label": {
+        "key": "tv.c_qa",
+        "en": "Qatar"
+       }
+      },
+      {
+       "value": "CH",
+       "label": {
+        "key": "tv.c_ch",
+        "en": "Schweiz / Suisse"
+       }
+      },
+      {
+       "value": "SE",
+       "label": {
+        "key": "tv.c_se",
+        "en": "Sverige"
+       }
+      },
+      {
+       "value": "GB",
+       "label": {
+        "key": "tv.c_gb",
+        "en": "United Kingdom"
+       }
+      },
+      {
+       "value": "US",
+       "label": {
+        "key": "tv.c_us",
+        "en": "United States"
+       }
+      },
+      {
+       "value": "UY",
+       "label": {
+        "key": "tv.c_uy",
+        "en": "Uruguay"
+       }
+      },
+      {
+       "value": "AT",
+       "label": {
+        "key": "tv.c_at",
+        "en": "Österreich"
+       }
+      }
+     ]
+    },
+    {
+     "name": "xmltv",
+     "label": "tv.xmltv",
+     "type": "url",
+     "hint": "tv.xmltv_hint"
+    },
+    {
+     "name": "announcer",
+     "label": "tv.announcer",
+     "type": "checkbox",
+     "default": true
+    }
+   ]
+  },
+  {
+   "type": "list",
+   "heading": "tv.listed",
+   "query": "ovos.tv.listed",
+   "key": "id",
+   "title": "{name}",
+   "search": true,
+   "actions": [
+    {
+     "label": "tv.take_out",
+     "send": "ovos.tv.listed.turn",
+     "when": "on"
+    },
+    {
+     "label": "tv.put_in",
+     "send": "ovos.tv.listed.turn",
+     "when": "!on"
+    }
+   ]
+  }
+ ]
+}

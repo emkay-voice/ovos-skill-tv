@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Television",
+ "description": "A television for channels from providers you install or add yourself: turn it on, change channel, and ask what is on tonight or when a programme is on.",
+ "examples": [
+  "what is on tv tonight",
+  "when is the news on tv",
+  "turn on the tv channels",
+  "next channel",
+  "which tv channels are there"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

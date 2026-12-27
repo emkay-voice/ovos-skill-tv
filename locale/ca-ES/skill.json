@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Televisió",
+ "description": "Una televisió per a canals de proveïdors que instal·les o que hi afegeixes: engega-la, canvia de canal i pregunta què fan aquesta nit o quan fan un programa.",
+ "examples": [
+  "què fan a la tele aquesta nit",
+  "quan fan el telenotícies",
+  "engega els canals de tele",
+  "canal següent",
+  "quins canals de televisió hi ha"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

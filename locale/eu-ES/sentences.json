@@ -1,0 +1,13 @@
+{
+ "watch": [
+  "(jarri|erakutsi|ireki|piztu) {N}",
+  "aldatu {N}",
+  "{N} ikusi nahi dut"
+ ],
+ "on": [
+  "zer dago {N} katean",
+  "zer ematen dute {N} katean",
+  "zer dago {N} katean (gaur gauean|bihar|astelehenean|asteartean|asteazkenean|ostegunean|ostiralean|larunbatean|igandean)",
+  "zer ematen dute {N} katean (gaur gauean|bihar|astelehenean|asteartean|asteazkenean|ostegunean|ostiralean|larunbatean|igandean)"
+ ]
+}

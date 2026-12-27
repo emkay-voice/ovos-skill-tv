@@ -1,0 +1,78 @@
+{
+ "say": {
+  "announce": "Nu: {title}.",
+  "announce_year": "Nu: {title}, fra {year}.",
+  "is_on": "{channel} viser {title}.",
+  "at": "Klokken {time}: {title}.",
+  "channel_at": "{channel} klokken {time}: {title}.",
+  "when": "{title} vises på {channel}, {time}.",
+  "not_found": "Jeg kan ikke finde {title} den kommende uge.",
+  "nothing_on": "Jeg kender ikke noget, der sendes på det tidspunkt.",
+  "no_listings": "Jeg kan ikke hente tv-programmet lige nu.",
+  "no_channels": "Fjernsynet har ingen kanaler endnu. Du kan tilføje en udbyder eller din egen kanal i kontrolpanelet.",
+  "list": "Der er de her kanaler: {list}.",
+  "and": "og",
+  "local_only": "Jeg holder mig til denne enhed lige nu, og live tv kommer fra nettet."
+ },
+ "screen": {
+  "next": "Næste kanal",
+  "prev": "Forrige kanal",
+  "sound": "Tryk for lyd",
+  "subs": "Undertekster",
+  "mute": "Lyd fra",
+  "guide": "Det sender vi nu",
+  "listen": "Tal til mig",
+  "cant": "Kanalen kan ikke hentes lige nu.",
+  "upnext": "Bagefter",
+  "own": "Tilføjet af dig",
+  "now": "Lige nu"
+ },
+ "days": {
+  "tonight": [
+   "i aften"
+  ],
+  "evening": [
+   "aften"
+  ],
+  "tomorrow": [
+   "i morgen"
+  ],
+  "weekdays": [
+   [
+    "mandag"
+   ],
+   [
+    "tirsdag"
+   ],
+   [
+    "onsdag"
+   ],
+   [
+    "torsdag"
+   ],
+   [
+    "fredag"
+   ],
+   [
+    "lørdag"
+   ],
+   [
+    "søndag"
+   ]
+  ],
+  "trailing": [
+   "på",
+   "i tv",
+   "i fjernsynet"
+  ]
+ },
+ "film_words": [
+  "filmen",
+  "film",
+  "tegnefilmen",
+  "tegnefilm",
+  "kanalen",
+  "i tv",
+  "i fjernsynet"
+ ]
+}

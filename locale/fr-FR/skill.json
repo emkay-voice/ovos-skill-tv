@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Télévision",
+ "description": "Une télévision pour les chaînes de fournisseurs que tu installes ou que tu ajoutes : allume-la, change de chaîne et demande ce qui passe ce soir ou quand passe une émission.",
+ "examples": [
+  "que passe à la télé ce soir",
+  "quand passe le journal à la télé",
+  "allume les chaînes de télé",
+  "chaîne suivante",
+  "quelles chaînes de télé y a-t-il"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

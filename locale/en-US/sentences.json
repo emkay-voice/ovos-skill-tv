@@ -1,0 +1,12 @@
+{
+ "watch": [
+  "(show|watch|play|open|put on) {N}",
+  "(switch|change|go) to {N}"
+ ],
+ "on": [
+  "what is on {N}",
+  "what's on {N}",
+  "what is on {N} (tonight|tomorrow|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday)",
+  "what's on {N} (tonight|tomorrow|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday)"
+ ]
+}

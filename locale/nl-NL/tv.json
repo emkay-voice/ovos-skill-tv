@@ -1,0 +1,75 @@
+{
+ "say": {
+  "announce": "Nu: {title}.",
+  "announce_year": "Nu: {title}, uit {year}.",
+  "is_on": "Op {channel} is {title}.",
+  "at": "Om {time}: {title}.",
+  "channel_at": "{channel} om {time}: {title}.",
+  "when": "{title} is op {channel}, {time}.",
+  "not_found": "Ik kan {title} de komende week niet vinden.",
+  "nothing_on": "Ik weet niets wat er dan te zien is.",
+  "no_listings": "Ik kan de tv-gids nu niet ophalen.",
+  "no_channels": "De televisie heeft nog geen zenders. Je kunt in het bedieningspaneel een aanbieder of een eigen zender toevoegen.",
+  "list": "Deze zenders zijn er: {list}.",
+  "and": "en",
+  "local_only": "Ik blijf nu op dit apparaat, en live tv komt van internet."
+ },
+ "screen": {
+  "next": "Volgende zender",
+  "prev": "Vorige zender",
+  "sound": "Tik voor geluid",
+  "subs": "Ondertiteling",
+  "mute": "Geluid uit",
+  "guide": "Nu te zien",
+  "listen": "Praat met mij",
+  "cant": "Deze zender is nu niet te bereiken.",
+  "upnext": "Daarna",
+  "own": "Door jou toegevoegd",
+  "now": "Nu te zien"
+ },
+ "days": {
+  "tonight": [
+   "vanavond"
+  ],
+  "evening": [
+   "avond"
+  ],
+  "tomorrow": [
+   "morgen"
+  ],
+  "weekdays": [
+   [
+    "maandag"
+   ],
+   [
+    "dinsdag"
+   ],
+   [
+    "woensdag"
+   ],
+   [
+    "donderdag"
+   ],
+   [
+    "vrijdag"
+   ],
+   [
+    "zaterdag"
+   ],
+   [
+    "zondag"
+   ]
+  ],
+  "trailing": [
+   "op tv",
+   "op"
+  ]
+ },
+ "film_words": [
+  "de film",
+  "film",
+  "de tekenfilm",
+  "de zender",
+  "op tv"
+ ]
+}

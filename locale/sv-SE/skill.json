@@ -1,0 +1,24 @@
+{
+ "skill_id": "ovos-skill-tv.emkay-voice",
+ "source": "https://github.com/emkay-voice/ovos-skill-tv",
+ "package_name": "ovos-skill-tv",
+ "pip_spec": "ovos-skill-tv",
+ "license": "Apache-2.0",
+ "author": "emkay-voice",
+ "name": "Teve",
+ "description": "En teve för kanaler från leverantörer du installerar eller själv lägger till: sätt på den, byt kanal och fråga vad som går på tv i kväll eller när ett program visas.",
+ "examples": [
+  "vad går på tv i kväll",
+  "när går rapport på tv",
+  "sätt på tv kanalerna",
+  "nästa kanal",
+  "vilka tv kanaler finns det"
+ ],
+ "tags": [
+  "emkay",
+  "television",
+  "tv guide",
+  "video"
+ ],
+ "icon": "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+}

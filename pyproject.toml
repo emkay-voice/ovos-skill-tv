@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ovos-skill-tv"
+version = "0.1.0a1"
+description = "A television for OpenVoiceOS: channels from providers you install or add yourself, played through OCP, and a TV guide you can ask. It comes with no channels. Made for Emkay, works on any OpenVoiceOS."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+authors = [{name = "emkay-voice"}]
+maintainers = [{name = "Andreas Lorensen"}]
+requires-python = ">=3.10"
+keywords = ["ovos", "openvoiceos", "skill", "voice", "assistant", "television", "tv guide", "epg", "xmltv", "iptv", "video", "emkay"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: Apache Software License",
+    "Intended Audience :: End Users/Desktop",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+    "ovos-workshop>=8.0.0,<10.0.0",
+    "ovos-utils>=0.0.38",
+    "ovos-bus-names>=0.1.0a1",
+    "requests",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/emkay-voice/ovos-skill-tv"
+Issues = "https://github.com/emkay-voice/ovos-skill-tv/issues"
+Emkay = "https://github.com/emkay-voice/emkay"
+Icon = "https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png"
+
+[project.entry-points."opm.skill"]
+"ovos-skill-tv.emkay-voice" = "ovos_skill_tv:TVSkill"
+
+[tool.setuptools]
+packages = ["ovos_skill_tv"]
+
+[tool.setuptools.package-dir]
+ovos_skill_tv = ""
+
+[tool.setuptools.package-data]
+ovos_skill_tv = ["locale/**/*", "*.html", "*.json", "*.png", "*.svg"]

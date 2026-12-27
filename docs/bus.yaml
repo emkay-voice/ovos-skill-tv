@@ -1,0 +1,129 @@
+# The bus messages this repo sends and hears – read by the Emkay technical manual
+# (emkay.ai/technical-manual), format: github.com/emkay-voice/design/blob/main/guide/bus.md
+
+emits:
+  ovos.tv.shown:
+    when: the television was turned on, or changed channel by voice or from the control panel
+    data:
+      channel: provider/channel, like archive/cartoons
+      film: or the title of one film asked for by name
+  ovos.tv.hidden:
+    when: the television was turned off (not when it only steps aside while someone talks)
+  ovos.common_play.player.state:
+    when: the television was turned off by itself – tells the media player it has stopped
+    data:
+      state: stopped
+  ovos.local_only.status:
+    when: the skill starts – asks whether the device keeps to itself
+listens:
+  ovos.tv.channels:
+    does: 'control panel: the channels, who sends each, and what is on now'
+    group: read
+    reply: '{items: [{id, name, now, sender}], shown: the channel on, or null}'
+  ovos.tv.show:
+    does: 'control panel: turns the television on at a channel, through the media player'
+    group: control
+    data:
+      id: provider/channel
+    reply: '{shown} or {error}'
+  ovos.tv.hide:
+    does: 'control panel: turns the television off'
+    group: control
+    reply: '{hidden}'
+  ovos.tv.providers:
+    does: 'control panel: the providers installed'
+    group: read
+    reply: '{items: [{id, name, on}]}'
+  ovos.tv.provider.turn:
+    does: 'control panel: turns a provider on or off'
+    group: admin
+    data:
+      id: the provider
+    reply: '{on}'
+  ovos.tv.own.list:
+    does: 'control panel: the channels the user has added'
+    group: read
+    reply: '{items: [{id, name, url}]}'
+  ovos.tv.own.add:
+    does: 'control panel: adds a stream, or a list of channels (M3U), once the user says they may watch it this way'
+    group: admin
+    data:
+      link: an https address
+      name: 'for one stream: what to call it'
+      sure: true – the user has checked
+    reply: '{added: how many} or {error: a label of the page}'
+  ovos.tv.own.remove:
+    does: 'control panel: takes a channel of the user''s out again'
+    group: admin
+    data:
+      id: the channel
+    reply: '{removed}'
+  ovos.tv.listed:
+    does: 'control panel: the channels of the TV listings, those chosen first'
+    group: read
+    reply: '{items: [{id, name, on}]}'
+  ovos.tv.listed.turn:
+    does: 'control panel: puts a channel in the listings, or takes it out'
+    group: admin
+    data:
+      id: the channel's name
+    reply: '{on}'
+  ovos.tv.listed.settings:
+    does: 'control panel: the settings of the listings and the announcer'
+    group: read
+    reply: '{country, xmltv, announcer}'
+  ovos.tv.listed.save:
+    does: 'control panel: saves them'
+    group: admin
+    data:
+      country: DK, or empty for where the device is
+      xmltv: the address of an XMLTV file of the user's own, or empty
+      announcer: true or false
+    reply: '{saved} or {error: a label of the page}'
+  ovos-skill-tv.emkay-voice.channel:
+    does: somebody changed the channel on the screen
+    data:
+      channel: provider/channel
+  ovos-skill-tv.emkay-voice.subtitles:
+    does: somebody turned the subtitles on or off on the screen – kept as the setting
+    data:
+      'on': true or false
+  ovos-skill-tv.emkay-voice.starts:
+    does: a film's title card came up on the screen – the announcer says what it is
+    data:
+      title: the film
+      year: when it is from
+  ovos-skill-tv.emkay-voice.ended:
+    does: the one film asked for by name is over – the television turns off
+  ovos.common_play.play:
+    does: the media player starts something else – the television turns off
+  gui.page.show:
+    does: another skill shows a page – one that keeps the screen turns the television off, any other is waited for
+  ovos.local_only.changed:
+    does: turns the television off while the device keeps to itself
+    data:
+      enabled: true or false
+  ovos.local_only.status.response:
+    does: the same, as the answer when the skill starts
+    data:
+      enabled: true or false
+  mycroft.skills.install.complete:
+    does: looks for providers that were installed or removed
+  ovos.skills.install.complete:
+    does: looks for providers that were installed or removed
+  ovos.pip.install.complete:
+    does: looks for providers that were installed or removed
+  ovos.pip.uninstall.complete:
+    does: looks for providers that were installed or removed
+  recognizer_loop:record_begin:
+    does: someone talks to the assistant – the television steps aside
+  recognizer_loop:utterance:
+    does: someone talks to the assistant – the television steps aside
+  recognizer_loop:wakeword:
+    does: someone talks to the assistant – the television steps aside
+  recognizer_loop:audio_output_start:
+    does: the assistant speaks – the television stays away meanwhile
+  recognizer_loop:audio_output_end:
+    does: the assistant is done speaking – the television comes back a little later
+  speak:
+    does: the assistant says something – the television steps aside

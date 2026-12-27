@@ -1,0 +1,14 @@
+{
+ "watch": [
+  "(vis|se|spil|åbn|tænd for) {N}",
+  "(skift|gå) til {N}",
+  "sæt {N} på"
+ ],
+ "on": [
+  "hvad er der på {N}",
+  "hvad kommer der på {N}",
+  "hvad viser {N}",
+  "hvad er der på {N} (i aften|i morgen|på mandag|på tirsdag|på onsdag|på torsdag|på fredag|på lørdag|på søndag)",
+  "hvad kommer der på {N} (i aften|i morgen|på mandag|på tirsdag|på onsdag|på torsdag|på fredag|på lørdag|på søndag)"
+ ]
+}

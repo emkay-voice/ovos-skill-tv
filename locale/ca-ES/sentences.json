@@ -1,0 +1,13 @@
+{
+ "watch": [
+  "(posa|mostra|obre|reprodueix) {N}",
+  "(canvia|ves) a {N}",
+  "vull veure {N}"
+ ],
+ "on": [
+  "què hi ha a {N}",
+  "què fan a {N}",
+  "què hi ha a {N} (aquesta nit|aquest vespre|demà|dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge)",
+  "què fan a {N} (aquesta nit|aquest vespre|demà|dilluns|dimarts|dimecres|dijous|divendres|dissabte|diumenge)"
+ ]
+}

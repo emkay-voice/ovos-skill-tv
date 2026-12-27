@@ -1,0 +1,75 @@
+{
+ "say": {
+  "announce": "Jetzt: {title}.",
+  "announce_year": "Jetzt: {title}, aus dem Jahr {year}.",
+  "is_on": "Auf {channel} läuft {title}.",
+  "at": "Um {time}: {title}.",
+  "channel_at": "{channel} um {time}: {title}.",
+  "when": "{title} läuft auf {channel}, {time}.",
+  "not_found": "Ich finde {title} in der kommenden Woche nicht.",
+  "nothing_on": "Ich kenne nichts, was dann läuft.",
+  "no_listings": "Ich kann das Fernsehprogramm gerade nicht abrufen.",
+  "no_channels": "Der Fernseher hat noch keine Kanäle. Du kannst im Kontrollzentrum einen Anbieter oder einen eigenen Kanal hinzufügen.",
+  "list": "Diese Kanäle laufen: {list}.",
+  "and": "und",
+  "local_only": "Ich bleibe gerade auf diesem Gerät, und Live-TV kommt aus dem Internet."
+ },
+ "screen": {
+  "next": "Nächster Kanal",
+  "prev": "Vorheriger Kanal",
+  "sound": "Tippen für Ton",
+  "subs": "Untertitel",
+  "mute": "Ton aus",
+  "guide": "Das läuft jetzt",
+  "listen": "Sprich mit mir",
+  "cant": "Dieser Kanal ist gerade nicht erreichbar.",
+  "upnext": "Danach",
+  "own": "Von dir hinzugefügt",
+  "now": "Jetzt"
+ },
+ "days": {
+  "tonight": [
+   "heute abend"
+  ],
+  "evening": [
+   "abend"
+  ],
+  "tomorrow": [
+   "morgen"
+  ],
+  "weekdays": [
+   [
+    "montag"
+   ],
+   [
+    "dienstag"
+   ],
+   [
+    "mittwoch"
+   ],
+   [
+    "donnerstag"
+   ],
+   [
+    "freitag"
+   ],
+   [
+    "samstag"
+   ],
+   [
+    "sonntag"
+   ]
+  ],
+  "trailing": [
+   "am",
+   "im fernsehen"
+  ]
+ },
+ "film_words": [
+  "den film",
+  "film",
+  "den zeichentrickfilm",
+  "den kanal",
+  "im fernsehen"
+ ]
+}

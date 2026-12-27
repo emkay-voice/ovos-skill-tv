@@ -1,0 +1,75 @@
+{
+ "say": {
+  "announce": "Agora: {title}.",
+  "announce_year": "Agora: {title}, de {year}.",
+  "is_on": "En {channel} botan {title}.",
+  "at": "Ás {time}: {title}.",
+  "channel_at": "{channel} ás {time}: {title}.",
+  "when": "{title} emítese en {channel}, {time}.",
+  "not_found": "Non atopo {title} na vindeira semana.",
+  "nothing_on": "Non sei de nada que se emita entón.",
+  "no_listings": "Agora non podo obter a programación.",
+  "no_channels": "A televisión aínda non ten canles. Podes engadir un provedor ou unha canle propia no panel de control.",
+  "list": "Estas son as canles: {list}.",
+  "and": "e",
+  "local_only": "Agora non saio deste dispositivo, e a tele en directo vén de internet."
+ },
+ "screen": {
+  "next": "Canle seguinte",
+  "prev": "Canle anterior",
+  "sound": "Toca para oír",
+  "subs": "Subtítulos",
+  "mute": "Quitar o son",
+  "guide": "Agora en emisión",
+  "listen": "Fálame",
+  "cant": "Esta canle non está dispoñible agora mesmo.",
+  "upnext": "Despois",
+  "own": "Engadida por ti",
+  "now": "Agora"
+ },
+ "days": {
+  "tonight": [
+   "esta noite"
+  ],
+  "evening": [
+   "noite"
+  ],
+  "tomorrow": [
+   "mañá"
+  ],
+  "weekdays": [
+   [
+    "luns"
+   ],
+   [
+    "martes"
+   ],
+   [
+    "mércores"
+   ],
+   [
+    "xoves"
+   ],
+   [
+    "venres"
+   ],
+   [
+    "sábado"
+   ],
+   [
+    "domingo"
+   ]
+  ],
+  "trailing": [
+   "o",
+   "na tele"
+  ]
+ },
+ "film_words": [
+  "a película",
+  "película",
+  "os debuxos",
+  "a canle",
+  "na tele"
+ ]
+}

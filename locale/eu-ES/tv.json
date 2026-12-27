@@ -1,0 +1,74 @@
+{
+ "say": {
+  "announce": "Orain: {title}.",
+  "announce_year": "Orain: {title}, {year} urtekoa.",
+  "is_on": "{channel} katean {title} dago.",
+  "at": "{time}: {title}.",
+  "channel_at": "{channel}, {time}: {title}.",
+  "when": "{title} {channel} katean emango dute, {time}.",
+  "not_found": "Ez dut {title} aurkitzen datorren astean.",
+  "nothing_on": "Ez dakit ezer orduan ematen dutenik.",
+  "no_listings": "Orain ezin dut telebistako programazioa lortu.",
+  "no_channels": "Telebistak ez du kanalik oraindik. Hornitzaile bat edo zure kanal bat gehi dezakezu kontrol panelean.",
+  "list": "Hauek dira kanalak: {list}.",
+  "and": "eta",
+  "local_only": "Orain gailu honetan geratzen naiz, eta zuzeneko telebista internetetik dator."
+ },
+ "screen": {
+  "next": "Hurrengo kanala",
+  "prev": "Aurreko kanala",
+  "sound": "Ukitu soinurako",
+  "subs": "Azpitituluak",
+  "mute": "Kendu soinua",
+  "guide": "Orain ematen",
+  "listen": "Hitz egin niri",
+  "cant": "Kanal hau ezin da oraintxe ekarri.",
+  "upnext": "Gero",
+  "own": "Zuk gehitua",
+  "now": "Orain"
+ },
+ "days": {
+  "tonight": [
+   "gaur gauean"
+  ],
+  "evening": [
+   "gauean"
+  ],
+  "tomorrow": [
+   "bihar"
+  ],
+  "weekdays": [
+   [
+    "astelehenean"
+   ],
+   [
+    "asteartean"
+   ],
+   [
+    "asteazkenean"
+   ],
+   [
+    "ostegunean"
+   ],
+   [
+    "ostiralean"
+   ],
+   [
+    "larunbatean"
+   ],
+   [
+    "igandean"
+   ]
+  ],
+  "trailing": [
+   "telebistan"
+  ]
+ },
+ "film_words": [
+  "filma",
+  "filmea",
+  "marrazki bizidunak",
+  "kanala",
+  "telebistan"
+ ]
+}

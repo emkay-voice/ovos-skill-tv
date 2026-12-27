@@ -35,6 +35,7 @@ This skill does not come with any streams. It is the television, not the program
 | [ovos-tv-provider-archive](https://github.com/emkay-voice/ovos-tv-provider-archive) | old films and cartoons from the Internet Archive, chosen by hand and free to show |
 | [ovos-tv-provider-public](https://github.com/emkay-voice/ovos-tv-provider-public) | the United Nations' and the European Union's own television |
 | [ovos-tv-provider-dr](https://github.com/emkay-voice/ovos-tv-provider-dr) | DR1, DR2 and DR Ramasjang, live, in Denmark; you turn it on yourself |
+| [ovos-tv-provider-dk-regions](https://github.com/emkay-voice/ovos-tv-provider-dk-regions) | TV 2 Fyn, TV2 Bornholm, Kosmopol, tvSyd and TV2 Østjylland, live, in Denmark; you turn it on yourself |
 | [ovos-tv-provider-youtube](https://github.com/emkay-voice/ovos-tv-provider-youtube) | YouTube channels you follow, in YouTube's own player |
 | [ovos-tv-provider-peertube](https://github.com/emkay-voice/ovos-tv-provider-peertube) | channels and playlists you follow on any PeerTube server, in the server's own player |
 | [ovos-tv-provider-twitch](https://github.com/emkay-voice/ovos-tv-provider-twitch) | Twitch channels you follow, live, in Twitch's own player; you turn it on yourself |

@@ -25,7 +25,15 @@
   "cant": "Kanalen kan inte hämtas just nu.",
   "upnext": "Sedan",
   "own": "Tillagd av dig",
-  "now": "Just nu"
+  "now": "Just nu",
+  "best": "Värt att se"
+ },
+ "kinds": {
+  "film": "film",
+  "sport": "sport",
+  "series": "serie",
+  "show": "show",
+  "documentary": "dokumentär"
  },
  "days": {
   "tonight": [

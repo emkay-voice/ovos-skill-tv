@@ -35,7 +35,7 @@ from ovos_workshop.decorators import intent_handler
 from ovos_workshop.decorators.ocp import ocp_search
 from ovos_workshop.skills.common_play import OVOSCommonPlaybackSkill
 
-from . import listings, own
+from . import highlights, listings, own
 from .provider import ENTRY_POINT, FILMS, PLAYER, STREAM, Channel, fits
 
 BUS = "ovos.tv."
@@ -63,6 +63,8 @@ STALE = 20 * 3600
 #: a film is announced once within this time (seconds)
 SAID = 300
 OWN = "own"
+#: the rows of listings.py as they are now; older ones on the device are read again
+ROWS = 2
 #: the media player only takes real addresses, so ours stands behind one: "https://….mp4#tv=archive#film"
 MARK = "#tv="
 #: what someone talking to the assistant sounds like on the bus
@@ -656,7 +658,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
 
     def _listing(self):
         """{channel: programmes}, read again when it is old or for other channels; None: not to be had."""
-        asked = [self._listing_country(), self._get("xmltv"), self._wanted()]
+        asked = [ROWS, self._listing_country(), self._get("xmltv"), self._wanted()]
         file = Path(self.file_system.path) / "listings.json"
         if self._listed is None and file.is_file():
             try:
@@ -666,10 +668,10 @@ class TVSkill(OVOSCommonPlaybackSkill):
         have = self._listed if self._listed and self._listed["asked"] == asked else None
         if have and self._now() - have["made"] < STALE:
             return have["programmes"]
-        if not self._local_only and listings.addresses(asked[0], asked[1], datetime.date.today()):
+        if not self._local_only and listings.addresses(asked[1], asked[2], datetime.date.today()):
             try:
                 today = datetime.datetime.fromtimestamp(self._now(), datetime.timezone.utc).date()
-                got = listings.fetch(*asked[:2], asked[2], today, self._fetch)
+                got = listings.fetch(*asked[1:], today, self._fetch)
                 self._listed = {"asked": asked, "made": self._now(), **got}
                 file.write_text(json.dumps(self._listed, ensure_ascii=False), encoding="utf-8")
                 return got["programmes"]
@@ -693,44 +695,62 @@ class TVSkill(OVOSCommonPlaybackSkill):
             return now.timestamp(), now.timestamp() + 1, ""
         at = lambda d, h: datetime.datetime.combine(d, datetime.time(h), self._zone()).timestamp()  # noqa: E731
         if evening or day != now.date() or not name:
-            start = max(at(day or now.date(), 20), now.timestamp() if day in (None, now.date()) else 0)
-            return start, max(start + 1, at(day or now.date(), 22)), name or words["tonight"][0]
+            start = max(at(day or now.date(), 19), now.timestamp() if day in (None, now.date()) else 0)
+            return start, max(start + 3600, at(day or now.date(), 23) + 1800), name or words["tonight"][0]
         return now.timestamp(), now.timestamp() + 1, ""
 
-    def _programme(self, message, only=None):
-        """Say what is on, and show it all."""
+    def _programme(self, message, only=None, kind=None):
+        """Say what is worth seeing (highlights.py), and show it with everything else that is on. `only`: one channel;
+        `kind`: films or sport."""
         programmes = self._listing()
         if programmes is None:
             self._say("no_listings")
             return
         start, end, day = self._window(message.data.get("utterance"))
-        texts, rows, now = self._texts(), [], self._now()
-        for name in ([only] if only else self._wanted()):
-            shown = next((p for n, p in programmes.items() if listings.key(n) == listings.key(name)), [])
-            found = listings.on_between(shown, start, end if day or not only else start + 4 * 3600)
-            if found:
-                rows.append((name, found))
-        if not rows:
+        if kind and not day:                      # "is there a film on TV?" means the rest of the day
+            end = start + 9 * 3600
+        texts, now = self._texts(), self._now()
+        by_key = {listings.key(n): rows for n, rows in programmes.items()}
+        channels = {n: by_key.get(listings.key(n)) or [] for n in ([only] if only else self._wanted())}
+        ahead = end if day or kind or not only else start + 4 * 3600
+        rows = [(n, found) for n, shown in channels.items() if (found := listings.on_between(shown, start, ahead))]
+        if kind:
+            told = highlights.best(channels, list(channels), start - 1800, end, kind)
+        elif only:
+            told = [(only, r) for r in ([r for r in rows[0][1] if r[4] != highlights.NEWS] or rows[0][1])[:3]] if rows else []
+        elif day:
+            told = highlights.best(channels, list(channels), start, end)
+        else:                                     # on now: the best of it, but news too if there is little else
+            value = {n: highlights.worth(f[0], highlights.often(channels[n])[f[0][2]], i) for i, (n, f) in enumerate(rows)}
+            told = [(n, f[0]) for n, f in sorted(rows, key=lambda x: -value[x[0]])[:4]]
+        if not told and not kind:
+            told = [(n, f[0]) for n, f in rows[:3]]
+        if not told:
             self._say("nothing_on")
             return
-        say = texts["say"]
-        if only:
-            parts = [say["at"].format(time=self._clock(r[0]), title=r[2]) if r[0] > now else say["is_on"].format(channel=only, title=r[2])
-                     for r in rows[0][1][:3]]
-        else:
-            parts = [say["is_on"].format(channel=n, title=f[0][2]) if f[0][0] <= now else
-                     say["channel_at"].format(channel=n, time=self._clock(f[0][0]), title=f[0][2]) for n, f in rows[:4]]
-        self._show_programme(day[:1].upper() + day[1:] if day else texts["screen"]["now"], rows, start)
+        say, parts = texts["say"], []
+        for channel, r in told:
+            title = r[2] + (f", {texts['kinds'][r[4]]}" if not kind and r[4] in texts["kinds"] else "")
+            parts.append(say["is_on"].format(channel=channel, title=title) if r[0] <= now else
+                         say["at"].format(time=self._clock(r[0]), title=title) if only else
+                         say["channel_at"].format(channel=channel, time=self._clock(r[0]), title=title))
+        self._show_programme(day[:1].upper() + day[1:] if day else texts["screen"]["now"], rows, told if not only else [], now, texts)
         self.speak(" ".join(([day[:1].upper() + day[1:] + "."] if day else []) + parts))
 
-    def _show_programme(self, heading, rows, start):
+    def _show_programme(self, heading, rows, told, now, texts):
+        """The whole evening on the screen: what is worth seeing first, then channel by channel, the news in grey."""
         if self._on:                              # the television is on: words are enough
             return
-        body = "".join(f"<section><h2>{html.escape(n)}</h2>" + "".join(
-            f"<p{' class=on' if r[0] <= start else ''}><b>{self._clock(r[0])}</b> {html.escape(r[2])}"
-            + (f" <i>{html.escape(r[3])}</i>" if r[3] else "") + "</p>" for r in found[:4]) + "</section>" for n, found in rows)
+
+        def line(r, channel=""):
+            more = ", ".join(x for x in (channel, texts["kinds"].get(r[4], "") if channel else "", r[6], r[3]) if x)
+            style = "on" if r[0] <= now else "news" if r[4] == highlights.NEWS else ""
+            return (f"<p{f' class={style}' if style and not channel else ''}><b>{self._clock(r[0])}</b> {html.escape(r[2])}"
+                    + (f" <i>{html.escape(more)}</i>" if more else "") + "</p>")
+        body = "".join(f"<section><h2>{html.escape(n)}</h2>" + "".join(line(r) for r in found[:7]) + "</section>" for n, found in rows)
+        best = f"<section class=best><h2>{html.escape(texts['screen']['best'])}</h2>" + "".join(line(r, n) for n, r in told) + "</section>" if told else ""
         source = "" if self._get("xmltv") else listings.CREDIT[listings.SOURCES[self._listing_country()][0]]
-        self.gui.show_html(page("guide.html", None).replace("<!--HEADING-->", html.escape(heading)).replace("<!--ROWS-->", body)
+        self.gui.show_html(page("guide.html", None).replace("<!--HEADING-->", html.escape(heading)).replace("<!--ROWS-->", best + body)
                            .replace("<!--SOURCE-->", html.escape(source)), override_idle=60)
 
     @intent_handler("now.intent")
@@ -738,6 +758,17 @@ class TVSkill(OVOSCommonPlaybackSkill):
         """"What is on TV tonight?" """
         self._answering(message)
         self._programme(message)
+
+    @intent_handler("films.intent")
+    def handle_films(self, message):
+        """"Which films are on TV on Friday?" """
+        self._answering(message)
+        self._programme(message, kind=highlights.FILM)
+
+    @intent_handler("sport.intent")
+    def handle_sport(self, message):
+        self._answering(message)
+        self._programme(message, kind=highlights.SPORT)
 
     def handle_on(self, message):
         """"What is on DR1 tonight?": a channel of the listings, or one that can be seen here."""

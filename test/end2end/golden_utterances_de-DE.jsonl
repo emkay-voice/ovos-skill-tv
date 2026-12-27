@@ -1,3 +1,6 @@
+{"utterance": "welche filme laufen im fernsehen", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "films.intent", "machine_generated": true}
+{"utterance": "läuft ein film im fernsehen", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "films.intent", "machine_generated": true}
+{"utterance": "welche filme laufen heute abend im fernsehen", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "films.intent", "machine_generated": true}
 {"utterance": "welche fernsehkanäle gibt es", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
 {"utterance": "welche fernsehkanäle hast du", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
 {"utterance": "nenne die fernsehkanäle", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
@@ -10,6 +13,9 @@
 {"utterance": "vorheriger kanal", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
 {"utterance": "schalte zum vorherigen kanal", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
 {"utterance": "einen kanal zurück", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "läuft sport im fernsehen", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "sport.intent", "machine_generated": true}
+{"utterance": "welcher sport läuft im fernsehen", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "sport.intent", "machine_generated": true}
+{"utterance": "läuft heute abend sport im fernsehen", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "sport.intent", "machine_generated": true}
 {"utterance": "schalte die fernsehkanäle an", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "mach die fernsehkanäle an", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "zeig die fernsehkanäle", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}

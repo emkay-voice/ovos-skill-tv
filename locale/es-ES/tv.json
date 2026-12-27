@@ -25,7 +25,15 @@
   "cant": "Este canal no está disponible ahora mismo.",
   "upnext": "Después",
   "own": "Añadida por ti",
-  "now": "Ahora"
+  "now": "Ahora",
+  "best": "Lo mejor"
+ },
+ "kinds": {
+  "film": "película",
+  "sport": "deporte",
+  "series": "serie",
+  "show": "programa",
+  "documentary": "documental"
  },
  "days": {
   "tonight": [

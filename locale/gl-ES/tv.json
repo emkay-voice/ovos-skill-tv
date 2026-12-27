@@ -25,7 +25,15 @@
   "cant": "Esta canle non está dispoñible agora mesmo.",
   "upnext": "Despois",
   "own": "Engadida por ti",
-  "now": "Agora"
+  "now": "Agora",
+  "best": "O mellor"
+ },
+ "kinds": {
+  "film": "película",
+  "sport": "deporte",
+  "series": "serie",
+  "show": "programa",
+  "documentary": "documental"
  },
  "days": {
   "tonight": [

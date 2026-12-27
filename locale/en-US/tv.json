@@ -25,7 +25,15 @@
   "cant": "This channel can't be fetched right now.",
   "upnext": "Next",
   "own": "Added by you",
-  "now": "On now"
+  "now": "On now",
+  "best": "Worth watching"
+ },
+ "kinds": {
+  "film": "film",
+  "sport": "sport",
+  "series": "series",
+  "show": "show",
+  "documentary": "documentary"
  },
  "days": {
   "tonight": [

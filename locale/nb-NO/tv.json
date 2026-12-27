@@ -25,7 +25,15 @@
   "cant": "Kanalen kan ikke hentes akkurat nå.",
   "upnext": "Etterpå",
   "own": "Lagt til av deg",
-  "now": "Akkurat nå"
+  "now": "Akkurat nå",
+  "best": "Verdt å se"
+ },
+ "kinds": {
+  "film": "film",
+  "sport": "sport",
+  "series": "serie",
+  "show": "show",
+  "documentary": "dokumentar"
  },
  "days": {
   "tonight": [

@@ -25,7 +25,15 @@
   "cant": "Deze zender is nu niet te bereiken.",
   "upnext": "Daarna",
   "own": "Door jou toegevoegd",
-  "now": "Nu te zien"
+  "now": "Nu te zien",
+  "best": "De moeite waard"
+ },
+ "kinds": {
+  "film": "film",
+  "sport": "sport",
+  "series": "serie",
+  "show": "show",
+  "documentary": "documentaire"
  },
  "days": {
   "tonight": [

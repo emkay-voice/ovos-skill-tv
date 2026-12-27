@@ -1,3 +1,6 @@
+{"utterance": "que filmes tem na tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "films.intent", "machine_generated": true}
+{"utterance": "que filmes tem na televisão", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "films.intent", "machine_generated": true}
+{"utterance": "tem algum filme na tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "films.intent", "machine_generated": true}
 {"utterance": "que canais de televisão há", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
 {"utterance": "que canais de televisão você tem", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
 {"utterance": "diz os canais de televisão", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
@@ -10,6 +13,9 @@
 {"utterance": "canal anterior", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
 {"utterance": "volta ao canal anterior", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
 {"utterance": "um canal para trás", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "previous.intent", "machine_generated": true}
+{"utterance": "tem esporte na tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "sport.intent", "machine_generated": true}
+{"utterance": "tem esporte na televisão", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "sport.intent", "machine_generated": true}
+{"utterance": "que esporte tem na tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "sport.intent", "machine_generated": true}
 {"utterance": "coloca os canais de tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "liga os canais de televisão", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "mostra os canais de tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}

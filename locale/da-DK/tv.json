@@ -25,7 +25,15 @@
   "cant": "Kanalen kan ikke hentes lige nu.",
   "upnext": "Bagefter",
   "own": "Tilføjet af dig",
-  "now": "Lige nu"
+  "now": "Lige nu",
+  "best": "Værd at se"
+ },
+ "kinds": {
+  "film": "film",
+  "sport": "sport",
+  "series": "serie",
+  "show": "show",
+  "documentary": "dokumentar"
  },
  "days": {
   "tonight": [

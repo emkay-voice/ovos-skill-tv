@@ -4,7 +4,9 @@ import re
 import pytest
 from conftest import LANGS, ROOT, load
 
-INTENTS = ("start", "list", "now", "when", "next", "previous")
+from ovos_skill_tv import highlights
+
+INTENTS = ("start", "list", "now", "when", "next", "previous", "films", "sport")
 
 
 def slots(text):
@@ -17,6 +19,7 @@ def test_texts(lang):
     for part in ("say", "screen"):
         assert set(mine[part]) == set(english[part])
         assert all(slots(mine[part][k]) == slots(english[part][k]) and mine[part][k].strip() for k in mine[part])
+    assert set(mine["kinds"]) == set(highlights.KINDS)
     assert set(mine["days"]) == set(english["days"]) and len(mine["days"]["weekdays"]) == 7
 
 

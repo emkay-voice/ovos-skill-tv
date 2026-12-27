@@ -25,7 +25,15 @@
   "cant": "Questo canale non è raggiungibile adesso.",
   "upnext": "Dopo",
   "own": "Aggiunto da te",
-  "now": "Ora in onda"
+  "now": "Ora in onda",
+  "best": "Da vedere"
+ },
+ "kinds": {
+  "film": "film",
+  "sport": "sport",
+  "series": "serie",
+  "show": "spettacolo",
+  "documentary": "documentario"
  },
  "days": {
   "tonight": [

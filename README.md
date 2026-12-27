@@ -12,6 +12,7 @@ This is an alpha.
 - "Play Big Buck Bunny" – one film from the start, when a provider has it
 - "Which TV channels are there?"
 - "What is on TV?", "what is on TV tonight?", "what is on DR1 tomorrow?"
+- "Which films are on TV on Friday?", "is there any sport on TV tonight?"
 - "When is Barnaby on TV?", "when is Barnaby on Friday?"
 - "Pause", "continue", "stop"
 
@@ -55,6 +56,11 @@ channels you have chosen, and read again after 20 hours. Nothing is passed on.
 Neither of the two lists says under which licence it may be used, and both are made by volunteers: they can have
 mistakes, or stop. The country is where the device is, or the one you choose in the control panel, where you also
 choose the channels. For the start there are some of the country's largest.
+
+**What is worth seeing.** Asked about an evening, it tells up to four things: films, matches, big shows and series before
+news, weather and what is on every day (`highlights.py`). It goes by the lists' own categories, by the length and by what is live or
+new; where a channel has no categories (DR), by the title and the first words of the description. So it can guess wrong. When
+the television is off, the screen shows the same first and then everything else, channel by channel.
 
 ## How it works
 

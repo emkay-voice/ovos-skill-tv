@@ -25,7 +25,15 @@
   "cant": "Cette chaîne n'est pas accessible pour le moment.",
   "upnext": "Ensuite",
   "own": "Ajouté par toi",
-  "now": "En ce moment"
+  "now": "En ce moment",
+  "best": "À ne pas manquer"
+ },
+ "kinds": {
+  "film": "film",
+  "sport": "sport",
+  "series": "série",
+  "show": "émission",
+  "documentary": "documentaire"
  },
  "days": {
   "tonight": [

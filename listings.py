@@ -7,6 +7,8 @@ import html
 import json
 import re
 
+from . import highlights
+
 WORLD = "https://cdn.worldwide-tv.dev/epg/{country}/{day}.json"
 #: country -> (kind, address). Where no list is known, the user can give one.
 SOURCES = {"DK": ("xmltv", "https://smartstream-app.github.io/tv/14.gz"),
@@ -61,8 +63,16 @@ def _text(xml):
     return " ".join(html.unescape(re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", xml, flags=re.S)).split())
 
 
+def _row(start, end, title, more, categories, about, episode, made, live, premiere, repeat):
+    """[start, end, title, episode, kind, star, year]: what is kept of a programme."""
+    minutes = (end - start) / 60 if end else 0
+    kind = highlights.kind(title, categories, about, minutes, episode)
+    year = re.search(r"(?:19|20)\d\d", made) or re.search(r"\b(?:19|20)\d\d\b", about[:80])
+    return [start, end, title, more, kind, highlights.star(live, premiere, repeat), year[0] if year and kind == highlights.FILM else ""]
+
+
 def read_xmltv(blob, wanted=None):
-    """(names, programmes): every channel's name, and {name: [[start, end, title, episode]]} of those in `wanted` (as key())."""
+    """(names, programmes): every channel's name, and {name: [_row(…)]} of those in `wanted` (as key())."""
     text = unpack(blob).decode("utf-8", "replace")
     ids, names = {}, []
     for m in re.finditer(r"<channel\s[^>]*?id=(\"|')(.*?)\1[^>]*>(.*?)</channel>", text, re.S):
@@ -76,9 +86,12 @@ def read_xmltv(blob, wanted=None):
         name = keep.get(attributes.get("channel"))
         title = re.search(r"<title[^>]*>(.*?)</title>", m[2], re.S)
         if name and title and attributes.get("start"):
-            more = re.search(r"<sub-title[^>]*>(.*?)</sub-title>", m[2], re.S)
-            found.setdefault(name, []).append([_seconds(attributes["start"]), _seconds(attributes["stop"]) if attributes.get("stop")
-                                               else None, _text(title[1]), _text(more[1]) if more else ""])
+            part = lambda tag: [_text(x) for x in re.findall(rf"<{tag}[^>]*>(.*?)</{tag}>", m[2], re.S)]  # noqa: E731, B023
+            more, about, made = part("sub-title"), part("desc"), part("date")
+            found.setdefault(name, []).append(_row(
+                _seconds(attributes["start"]), _seconds(attributes["stop"]) if attributes.get("stop") else None, _text(title[1]),
+                more[0] if more else "", part("category"), about[0] if about else "", "<episode-num" in m[2], made[0] if made else "",
+                "<live" in m[2], "<premiere" in m[2], "<previously-shown" in m[2]))
     return list(dict.fromkeys(names)), found
 
 
@@ -88,7 +101,9 @@ def read_world(blob, wanted=None):
     for c in json.loads(unpack(blob))["channels"]:
         names.append(c["name"])
         if wanted and key(c["name"]) in wanted:
-            found[c["name"]] = [[stamp(p["start"]), stamp(p["stop"]) if p.get("stop") else None, p["title"], p.get("subtitle") or ""]
+            found[c["name"]] = [_row(stamp(p["start"]), stamp(p["stop"]) if p.get("stop") else None, p["title"], p.get("subtitle") or "",
+                                     p.get("categories") or [], p.get("desc") or "", bool(p.get("episode") or p.get("episode_ns")),
+                                     str(p.get("date") or ""), p.get("live"), p.get("premiere"), p.get("previously_shown"))
                                 for p in c["programmes"]]
     return names, found
 

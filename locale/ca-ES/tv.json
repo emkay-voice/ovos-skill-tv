@@ -25,7 +25,15 @@
   "cant": "Aquest canal no està disponible ara mateix.",
   "upnext": "Després",
   "own": "Afegida per tu",
-  "now": "Ara"
+  "now": "Ara",
+  "best": "El més destacat"
+ },
+ "kinds": {
+  "film": "pel·lícula",
+  "sport": "esport",
+  "series": "sèrie",
+  "show": "programa",
+  "documentary": "documental"
  },
  "days": {
   "tonight": [

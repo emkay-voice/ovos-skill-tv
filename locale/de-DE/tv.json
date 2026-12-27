@@ -25,7 +25,15 @@
   "cant": "Dieser Kanal ist gerade nicht erreichbar.",
   "upnext": "Danach",
   "own": "Von dir hinzugefügt",
-  "now": "Jetzt"
+  "now": "Jetzt",
+  "best": "Sehenswert"
+ },
+ "kinds": {
+  "film": "Film",
+  "sport": "Sport",
+  "series": "Serie",
+  "show": "Show",
+  "documentary": "Dokumentation"
  },
  "days": {
   "tonight": [

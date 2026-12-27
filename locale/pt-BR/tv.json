@@ -25,7 +25,15 @@
   "cant": "Não é possível obter este canal neste momento.",
   "upnext": "A seguir",
   "own": "Adicionado por você",
-  "now": "Agora"
+  "now": "Agora",
+  "best": "Vale a pena ver"
+ },
+ "kinds": {
+  "film": "filme",
+  "sport": "esporte",
+  "series": "série",
+  "show": "programa",
+  "documentary": "documentário"
  },
  "days": {
   "tonight": [

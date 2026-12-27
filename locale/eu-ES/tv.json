@@ -25,7 +25,15 @@
   "cant": "Kanal hau ezin da oraintxe ekarri.",
   "upnext": "Gero",
   "own": "Zuk gehitua",
-  "now": "Orain"
+  "now": "Orain",
+  "best": "Ikustekoak"
+ },
+ "kinds": {
+  "film": "filma",
+  "sport": "kirola",
+  "series": "telesaila",
+  "show": "saioa",
+  "documentary": "dokumentala"
  },
  "days": {
   "tonight": [

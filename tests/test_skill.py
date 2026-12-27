@@ -82,6 +82,18 @@ def test_a_players_queue(skill):
     assert len(skill.pages) == shown
 
 
+def test_a_queue_of_one_begins_again_itself(skill):
+    """The screen doesn't load the same address twice."""
+    un = skill._providers["live"].channels("en-US", "US")[0]
+    un.queue = (("https://v.example.org/a?loop=1&start={at}", 100),)
+    skill._providers["live"].channels = lambda lang, country: [un]
+    skill.handle_watch(say("show un tv"))
+    assert skill._renew is None or skill._renew.cancelled
+    skill._now = lambda: NOON + LOADS + 230
+    skill.on_pause(), skill.on_resume()
+    assert skill.pages[-1] == "https://v.example.org/a?loop=1&start=30"
+
+
 def test_a_queue_is_only_for_players():
     ok = dict(id="a", name="A", sender="Somebody", why="It is their own player", url="https://v.example.org")
     assert not fits(Channel(kind="player", queue=(("https://v.example.org/a", 5),), **ok))

@@ -538,12 +538,15 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._count_seen()
         turn = self._turn
         address, seconds = channel.queue[turn["place"] % len(channel.queue)]
-        if turn["seen"] >= seconds:              # it was over when we stepped aside
+        if len(channel.queue) == 1:              # its player begins again itself
+            turn["seen"] %= seconds
+        elif turn["seen"] >= seconds:            # it was over when we stepped aside
             turn.update(place=turn["place"] + 1, seen=0)
             address, seconds = channel.queue[turn["place"] % len(channel.queue)]
         turn["since"] = self._now()
         self.gui.show_url(address.replace("{at}", str(int(turn["seen"]))), override_idle=True)
-        self._renew = self._later(seconds - turn["seen"] + LOADS, self._next_in_queue)
+        if len(channel.queue) > 1:
+            self._renew = self._later(seconds - turn["seen"] + LOADS, self._next_in_queue)
 
     def _count_seen(self):
         """How far the one in the queue has come, when it is taken down."""

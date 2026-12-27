@@ -8,7 +8,7 @@ A channel must say who sends it and why it may be shown (`sender`, `why`); one t
 Nothing here knows about OpenVoiceOS or the screen. Times are seconds since 1970.
 """
 from dataclasses import dataclass, field
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 #: how a channel is shown
 FILMS = "films"       # its programmes are films, played one after the other by the clock (Programme.url)
@@ -53,6 +53,9 @@ class TVProvider:
     provider's own; it may be None."""
 
     name = ""
+    #: when the source keeps rights or sets conditions: {"en-US": "…", "da-DK": "…"}, what the user must read first. The
+    #: provider is then off until they have turned it on themselves. {}: nothing to accept
+    terms: Dict[str, str] = {}
 
     def __init__(self, bus=None, settings=None, save=lambda: None, changed=lambda: None):
         self.bus, self.settings, self.save, self.changed = bus, settings if settings is not None else {}, save, changed

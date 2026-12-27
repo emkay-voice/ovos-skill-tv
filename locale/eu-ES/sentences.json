@@ -11,8 +11,6 @@
   "zer ematen dute {N} katean {day}"
  ],
  "asked": [
-  "noiz ematen dute {programme}",
-  "zer ordutan ematen dute {programme}",
   "noiz (ematen dute|da) {programme}",
   "zer ordutan (ematen dute|da) {programme}"
  ]

@@ -10,9 +10,7 @@
   "what's on {N} {day}"
  ],
  "asked": [
-  "when is {programme} on",
-  "(when|what time) is (the next |){programme}",
-  "when is (the next |){programme} on",
-  "(what time|when) is (the next |){programme}"
+  "(what time|when) is (the next |){programme}",
+  "when is (the next |){programme} on"
  ]
 }

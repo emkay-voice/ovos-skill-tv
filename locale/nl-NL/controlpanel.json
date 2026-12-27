@@ -32,5 +32,6 @@
  "tv.shown": "Het staat op het scherm.",
  "tv.own_add": "Toevoegen",
  "tv.own_remove": "Verwijderen",
- "tv.now": "Nu: {now}"
+ "tv.now": "Nu: {now}",
+ "tv.accept": "Ik heb de voorwaarden gelezen. Aanzetten"
 }

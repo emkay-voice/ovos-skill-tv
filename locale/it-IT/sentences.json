@@ -11,11 +11,7 @@
   "cosa danno su {N} {day}"
  ],
  "asked": [
-  "quando danno {programme}",
-  "quando va in onda {programme}",
-  "a che ora danno {programme}",
-  "quando (danno|c'è|va in onda) (la prossima puntata di |){programme}",
-  "a che ora (danno|c'è) {programme}",
-  "quando (va in onda|danno|c'è) (la prossima puntata di |){programme}"
+  "quando (va in onda|danno|c'è) (la prossima puntata di |){programme}",
+  "a che ora (danno|c'è) {programme}"
  ]
 }

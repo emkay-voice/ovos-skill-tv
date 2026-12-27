@@ -11,7 +11,6 @@
   "wat komt er {day} op {N}"
  ],
  "asked": [
-  "(wanneer|hoe laat) (is|komt|begint) (de volgende aflevering van |){programme}",
   "(hoe laat|wanneer) (begint|komt|is) (de volgende aflevering van |){programme}"
  ]
 }

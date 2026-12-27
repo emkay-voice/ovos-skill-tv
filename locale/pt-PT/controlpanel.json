@@ -32,5 +32,6 @@
  "tv.shown": "Está no ecrã.",
  "tv.own_add": "Adicionar",
  "tv.own_remove": "Remover",
- "tv.now": "Agora: {now}"
+ "tv.now": "Agora: {now}",
+ "tv.accept": "Li as condições. Ativar"
 }

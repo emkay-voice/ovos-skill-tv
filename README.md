@@ -26,7 +26,7 @@ This skill does not come with any streams. It is the television, not the program
 - **What you add yourself** is yours to judge. You need to have the right to watch it that way – the page asks you to say so.
   Not everything with an address is free to use: many lists on the net hold channels that were never meant to be passed
   on. We don't link to such lists.
-- **Ordinary television**, like DR or the BBC, is in the TV guide but can't be watched here, unless the station offers it.
+- **Ordinary television** is in the TV guide. It can only be watched here when there is a provider for it, or on a screen that has it.
 
 ## Providers
 
@@ -34,9 +34,13 @@ This skill does not come with any streams. It is the television, not the program
 |---|---|
 | [ovos-tv-provider-archive](https://github.com/emkay-voice/ovos-tv-provider-archive) | old films and cartoons from the Internet Archive, chosen by hand and free to show |
 | [ovos-tv-provider-public](https://github.com/emkay-voice/ovos-tv-provider-public) | the United Nations' and the European Union's own television |
+| [ovos-tv-provider-dr](https://github.com/emkay-voice/ovos-tv-provider-dr) | DR1, DR2 and DR Ramasjang, live, in Denmark; you turn it on yourself |
 | [ovos-tv-provider-youtube](https://github.com/emkay-voice/ovos-tv-provider-youtube) | YouTube channels you follow, in YouTube's own player |
 
-Install one, and its channels are there at once. Turn a provider off again in the control panel. To make one:
+Each source has its own terms, and that is why each is a package of its own. One with something to accept is **off until you turn it
+on**: the control panel shows its terms first, and you judge yourself whether it is all right for you.
+
+Install one of the others, and its channels are there at once. Turn a provider off again in the control panel. To make one:
 [docs/providers.md](https://github.com/emkay-voice/ovos-skill-tv/blob/main/docs/providers.md).
 
 ## Your own channels

@@ -42,16 +42,22 @@
    "query": "ovos.tv.providers",
    "key": "id",
    "title": "{name}",
+   "text": "{about}",
    "actions": [
     {
-     "label": "tv.turn_off",
+     "label": "tv.accept",
      "send": "ovos.tv.provider.turn",
-     "when": "on"
+     "when": "ask"
     },
     {
      "label": "tv.turn_on",
      "send": "ovos.tv.provider.turn",
-     "when": "!on"
+     "when": "can"
+    },
+    {
+     "label": "tv.turn_off",
+     "send": "ovos.tv.provider.turn",
+     "when": "on"
     }
    ]
   },

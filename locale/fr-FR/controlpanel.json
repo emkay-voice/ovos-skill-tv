@@ -32,5 +32,6 @@
  "tv.shown": "C'est à l'écran.",
  "tv.own_add": "Ajouter",
  "tv.own_remove": "Retirer",
- "tv.now": "Maintenant : {now}"
+ "tv.now": "Maintenant : {now}",
+ "tv.accept": "J'ai lu les conditions. Activer"
 }

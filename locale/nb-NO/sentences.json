@@ -12,9 +12,6 @@
   "hva går på {N} {day}"
  ],
  "asked": [
-  "når vises {programme}",
-  "når sendes {programme}",
-  "når (er|går|kommer|sendes) (neste episode av |neste |){programme}",
   "når (kommer|sendes|går|er) (neste episode av |neste |){programme}"
  ]
 }

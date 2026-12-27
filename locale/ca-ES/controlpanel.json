@@ -32,5 +32,6 @@
  "tv.shown": "És a la pantalla.",
  "tv.own_add": "Afegeix",
  "tv.own_remove": "Treu",
- "tv.now": "Ara: {now}"
+ "tv.now": "Ara: {now}",
+ "tv.accept": "He llegit les condicions. Activa"
 }

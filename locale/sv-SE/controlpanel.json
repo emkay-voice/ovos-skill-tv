@@ -32,5 +32,6 @@
  "tv.shown": "Det är på skärmen.",
  "tv.own_add": "Lägg till",
  "tv.own_remove": "Ta bort",
- "tv.now": "Nu: {now}"
+ "tv.now": "Nu: {now}",
+ "tv.accept": "Jag har läst villkoren. Slå på"
 }

@@ -32,5 +32,6 @@
  "tv.shown": "Det er på skærmen.",
  "tv.own_add": "Tilføj",
  "tv.own_remove": "Fjern",
- "tv.now": "Nu: {now}"
+ "tv.now": "Nu: {now}",
+ "tv.accept": "Jeg har læst vilkårene. Slå til"
 }

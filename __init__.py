@@ -47,6 +47,7 @@ HOUSE = "ovos.media.output."
 HOUSE_ANSWERS = 14
 DEFAULTS = {
     "off": [],              # providers the user has turned off
+    "accepted": [],         # providers with terms, that the user has read and turned on
     "providers": {},        # each provider's own settings
     "own": [],              # the user's own channels: {"id", "name", "url"}
     "announcer": True,      # says what the film is, when it starts
@@ -177,6 +178,10 @@ class TVSkill(OVOSCommonPlaybackSkill):
             except Exception as e:  # noqa: BLE001 - one bad provider must not take the television with it
                 self.log.error(f"provider {name} can't be loaded: {e}")
 
+    def _is_on(self, name):
+        """A provider with terms is off until the user has read them and turned it on."""
+        return name in self._get("accepted") if getattr(self._providers[name], "terms", None) else name not in self._get("off")
+
     def _keep(self, name, settings):
         self._set("providers", {**self._get("providers"), name: dict(settings)})
 
@@ -223,7 +228,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         """{"provider/channel": Channel}, in order: what can be seen here. The user's own come last."""
         out = {}
         for name, provider in self._providers.items():
-            if name in self._get("off"):
+            if not self._is_on(name):
                 continue
             try:
                 for channel in provider.channels(self.lang, self._country()):
@@ -250,10 +255,21 @@ class TVSkill(OVOSCommonPlaybackSkill):
             return [Programme(p["start"], p["title"], p.get("end")) for p in (c.get("now"), c.get("next"))
                     if p and p.get("start") and p["start"] < end and (p.get("end") or end) > start]
         try:
-            return self._providers[name].programmes(id_, start, end, self.lang)
+            told = self._providers[name].programmes(id_, start, end, self.lang)
         except Exception as e:  # noqa: BLE001
             self.log.warning(f"no programme from {name}: {e}")
+            told = []
+        return told or self._from_listing(channel, start, end)
+
+    def _from_listing(self, channel, start, end):
+        """A provider may have a channel and not its programmes: the TV guide on the device has those of DR1."""
+        c = self._lineup().get(channel)
+        if not c or c.kind == FILMS:
             return []
+        for name, rows in (self._listing(ask=False) or {}).items():
+            if listings.key(name) == listings.key(c.name):
+                return [Programme(r[0], r[2], r[1]) for r in listings.on_between(rows, start, end)]
+        return []
 
     # -- texts -----------------------------------------------------------------------
 
@@ -347,7 +363,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         for sure, _, x in self._alike(said, ((x["id"], x) for x in self._library), "title"):
             yield self._entry(f"{NOWHERE}{MARK}{HOUSE_OWN}#{quote(x['id'])}{where}", x["title"], str(x.get("year") or ""), sure, media_type)
         for name, provider in self._providers.items():
-            if name not in self._get("off"):
+            if self._is_on(name):
                 for film in provider.find(said, self.lang)[:5]:
                     yield self._entry(f"{film.url}{MARK}{name}#{film.id}{where}", film.title, film.by or film.licence, 100 if norm(film.title) == said else 88,
                                       media_type, (film.end or film.start) - film.start)
@@ -1142,15 +1158,23 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self.bus.emit(message.response({"hidden": self._turn_off()}))
 
     def panel_providers(self, message):
-        self.bus.emit(message.response({"items": [{"id": n, "name": getattr(p, "title", "") or n, "on": n not in self._get("off")}
-                                                  for n, p in self._providers.items()]}))
+        items = []
+        for name, p in self._providers.items():
+            terms, on = getattr(p, "terms", None) or {}, self._is_on(name)
+            items.append({"id": name, "name": getattr(p, "title", "") or name, "about": terms.get(self.lang) or terms.get("en-US") or "",
+                          "on": on, "ask": bool(terms) and not on, "can": not terms and not on})
+        self.bus.emit(message.response({"items": items}))
 
     def panel_turn(self, message):
-        name, off = (message.data or {}).get("id"), list(self._get("off"))
-        off = [n for n in off if n != name] if name in off else off + [name]
-        self._set("off", off)
+        name = (message.data or {}).get("id")
+        if name not in self._providers:
+            self.bus.emit(message.response({"error": "unknown provider"}))
+            return
+        on, where = not self._is_on(name), "accepted" if getattr(self._providers[name], "terms", None) else "off"
+        have = [n for n in self._get(where) if n != name]
+        self._set(where, have + [name] if on == (where == "accepted") else have)
         self._changed_channels()
-        self.bus.emit(message.response({"on": name not in off}))
+        self.bus.emit(message.response({"on": on}))
 
     def _changed_channels(self):
         if self._on and not self._film and self._channel not in self._lineup():

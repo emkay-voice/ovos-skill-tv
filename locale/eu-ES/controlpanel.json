@@ -32,5 +32,6 @@
  "tv.shown": "Pantailan dago.",
  "tv.own_add": "Gehitu",
  "tv.own_remove": "Kendu",
- "tv.now": "Orain: {now}"
+ "tv.now": "Orain: {now}",
+ "tv.accept": "Baldintzak irakurri ditut. Piztu"
 }

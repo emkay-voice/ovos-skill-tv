@@ -206,3 +206,19 @@ def test_the_control_panel(skill):
     assert ask(skill, "show", id="live/eu") == {"shown": "live/eu"} and skill.asked[-1]["uri"].endswith("#tv=live/eu")
     assert ask(skill, "hide") == {"hidden": True}
     assert [p["on"] for p in ask(skill, "providers")["items"]] == [True, True]
+
+
+def test_a_provider_with_terms_is_off_until_they_are_read(skill):
+    skill._providers["live"].terms = {"en-US": "Read this"}
+    assert "live/eu" not in skill._lineup()
+    item = next(i for i in ask(skill, "providers")["items"] if i["id"] == "live")
+    assert item["about"] == "Read this" and item["ask"] and not item["on"] and not item["can"]
+    assert ask(skill, "provider.turn", id="live") == {"on": True} and "live/eu" in skill._lineup()
+    assert ask(skill, "provider.turn", id="live") == {"on": False} and "live/eu" not in skill._lineup()
+    assert "error" in ask(skill, "provider.turn", id="nobody")
+
+
+def test_the_guide_lends_a_channel_its_programmes(skill, monkeypatch):
+    skill._providers["live"].programmes = lambda *a: []
+    monkeypatch.setattr(skill, "_listing", lambda ask=True: {"EU TV": [[NOON - 60, NOON + 60, "The news", "", "news", 0, ""]]})
+    assert [p.title for p in skill._programmes("live/eu", NOON, NOON + 1)] == ["The news"] and skill._programmes("live/un", NOON, NOON + 1) == []

@@ -32,5 +32,6 @@
  "tv.shown": "It is on the screen.",
  "tv.own_add": "Add",
  "tv.own_remove": "Remove",
- "tv.now": "Now: {now}"
+ "tv.now": "Now: {now}",
+ "tv.accept": "I have read the terms. Turn on"
 }

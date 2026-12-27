@@ -27,6 +27,9 @@ class VillageProvider(TVProvider):
 
 - **`sender` and `why` are required.** A channel without them is left out. Write who sends it, and on what ground it may be
   shown outside the station's own page: a licence, terms that allow it, the station's own offer to embed it.
+- **`terms`** on the provider, `{"en-US": "…", "da-DK": "…"}`, when the station keeps its rights, sets conditions, or says nothing
+  clear. The provider is then off until the user has read it in the control panel and turned it on. When a station says no, don't make it.
+- **Only what the station shows everybody:** no key taken from an app, no way around a login, a country limit or copy protection.
 - **`says`** is what one can call the channel, in the language asked for, in small letters. They become sentences like
   "show the square".
 - **Times** are seconds since 1970 (UTC). `end` may be `None` when it isn't known.
@@ -36,6 +39,8 @@ class VillageProvider(TVProvider):
 | `FILMS` | films after each other by the clock | `programmes` with `url` (H.264 MP4), `id` and `end`, without holes; leave 10 seconds (`CARD`) for the title card before each |
 | `STREAM` | a live stream | `url` to an HLS playlist other pages may read (CORS) |
 | `PLAYER` | the station's own player | `url` to the page the station offers for embedding |
+
+No programmes of your own? Give back `[]`, and a channel of the same name in the TV guide lends its.
 
 `find(words, lang)` gives films by name, so "play …" finds them. Give back only what was really named.
 `settings` is a dict that is kept; call `save()` after a change, and `changed()` when there are other channels than before.

@@ -53,11 +53,11 @@ listens:
     group: control
     reply: '{hidden}'
   ovos.tv.providers:
-    does: 'control panel: the providers installed'
+    does: 'control panel: the providers installed, and the terms of those not turned on yet'
     group: read
-    reply: '{items: [{id, name, on}]}'
+    reply: '{items: [{id, name, about, on, ask, can}]}'
   ovos.tv.provider.turn:
-    does: 'control panel: turns a provider on or off'
+    does: 'control panel: turns a provider on or off. For one with terms, on means the user has read them'
     group: admin
     data:
       id: the provider

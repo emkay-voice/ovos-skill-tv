@@ -32,6 +32,7 @@ This skill does not come with any streams. It is the television, not the program
 |---|---|
 | [ovos-tv-provider-archive](https://github.com/emkay-voice/ovos-tv-provider-archive) | old films and cartoons from the Internet Archive, chosen by hand and free to show |
 | [ovos-tv-provider-public](https://github.com/emkay-voice/ovos-tv-provider-public) | the United Nations' and the European Union's own television |
+| [ovos-tv-provider-youtube](https://github.com/emkay-voice/ovos-tv-provider-youtube) | YouTube channels you follow, in YouTube's own player |
 
 Install one, and its channels are there at once. Turn a provider off again in the control panel. To make one:
 [docs/providers.md](https://github.com/emkay-voice/ovos-skill-tv/blob/main/docs/providers.md).

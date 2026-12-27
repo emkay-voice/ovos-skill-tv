@@ -60,6 +60,10 @@ The screen fetches the film or the stream itself. "Pause", "next channel" and "s
 films goes on with the next one. Not everything can be sent: a station's own player (UN TV, YouTube) is a web page, and a film we show
 without its sound would have it there.
 
+**Channels and films a screen has itself.** A Kodi with a tuner, Tvheadend or IPTV has real television, and maybe your own films.
+"Show DR1", "what is on DR1?" and "play Matador" find them, and they are shown on that Kodi – only there. "Show …" knows the
+first 25 channels, "play …" all of them.
+
 A television Home Assistant knows can also be turned on and off, and its input or app chosen. Which screens take a picture
 depends on their integration; many can only be turned on and off.
 

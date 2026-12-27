@@ -19,6 +19,10 @@ emits:
     when: a film, a stream or a channel is asked for on another screen in the house
   ovos.media.output.get:
     when: the skill starts – asks which rooms have a screen
+  ovos.media.output.channels:
+    when: the house has screens – asks which television channels they have themselves
+  ovos.media.output.library:
+    when: the same – asks for the films and series they have
   ovos.media.output.state:
     when: the film on another screen should be over – asks whether it is
   ovos.media.output.pause:

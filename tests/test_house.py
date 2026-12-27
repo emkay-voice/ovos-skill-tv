@@ -138,3 +138,69 @@ def test_local_only_brings_it_home(house):
     house.handle_watch(say("show eu tv in the living room", place="in the living room"))
     house.bus.emit(Message("ovos.local_only.changed", {"enabled": True}))
     assert house.sent[-1][0] == "stop" and not house.can_stop()
+
+
+# -- what a screen has itself: a Kodi with a tuner and a film collection
+
+HERS = {"id": "kodi:2", "name": "Bedroom Kodi", "room": "Bedroom", "video": True, "state": "idle"}
+
+
+@pytest.fixture
+def kodi(house):
+    house.house["channels"] = {"ok": True, "channels": [
+        {"name": "DR1", "outputs": ["kodi:1", "kodi:2"], "now": {"title": "TV Avisen", "start": NOON - 600, "end": NOON + 600},
+         "next": {"title": "Notting Hill", "start": NOON + 600, "end": NOON + 7200}}, {"name": "TV 2", "outputs": ["kodi:1"]}]
+        + [{"name": f"Extra number {i}", "outputs": ["kodi:1"]} for i in range(40)]}
+    house.house["library"] = {"ok": True, "items": [{"id": "kodi:1|film:7", "output": "kodi:1", "title": "Midt om natten", "kind": "film", "year": 1984}]}
+    for kind in ("channels", "library"):
+        house.bus.on(f"ovos.media.output.{kind}", lambda m, k=kind: house.bus.emit(m.response(house.house[k])))
+    house.bus.emit(Message("ovos.media.output.changed", {"outputs": [STUE, HERS]}))
+    house._learn.fn()
+    return house
+
+
+def test_a_channel_of_the_houses(kodi):
+    kodi.handle_watch(say("show dr 1"))
+    assert kodi.sent == [("play", {"channel": "DR1", "title": "DR1", "video": True})] and not kodi.pages
+    kodi.handle_watch(say("show dr1 in the bedroom", place="in the bedroom"))
+    assert kodi.sent[-1][1]["room"] == "bedroom"
+    kodi.handle_next(say("next channel"))
+    assert kodi.sent[-1][1]["channel"] == "TV 2" and kodi.sent[-1][1]["output"] == "kodi:1"
+
+
+def test_what_is_on_it(kodi):
+    kodi.handle_on(say("what is on dr1"))
+    assert kodi.said[0].startswith("DR1 is showing TV Avisen. At") and "Notting Hill" in kodi.said[0]
+
+
+def test_here_they_are_not_among_the_channels(kodi):
+    seen = []
+    for _ in range(5):
+        kodi.handle_next(say("next channel"))
+        seen.append(kodi._channel)
+    assert seen[0] == seen[4] == "films/cartoons" and not kodi.sent
+    from test_skill import params
+    assert [c["id"] for c in params(kodi.pages[0])["channels"]] == ["films/cartoons", "films/space", "live/un", "live/eu"]
+
+
+def test_play_finds_them_all_and_the_library(kodi):
+    from test_skill import search
+    assert search(kodi, "dr 1")[0] == ("https://tv.invalid/#tv=house/dr1", 100)
+    best = max(search(kodi, "extra number 39"), key=lambda f: f[1])
+    assert best[1] == 100 and len([c for c in kodi._lineup() if c.startswith("house/")]) == 25
+    uri, sure = search(kodi, "midt om natten in the living room")[0]
+    assert sure == 100
+    kodi.on_play(Message("x", {"uri": uri, "track": "Midt om natten"}))
+    assert kodi.sent[-1] == ("play", {"item": "kodi:1|film:7", "title": "Midt om natten", "video": True, "room": "living room"})
+    kodi.on_play(Message("x", {"uri": best[0], "track": "x"}))
+    assert kodi.sent[-1][1]["channel"] == "Extra number 39"
+
+
+def test_they_are_asked_for_again_when_old(kodi):
+    asked = []
+    kodi.bus.on("ovos.media.output.channels", lambda m: asked.append(1))
+    kodi.bus.emit(Message("ovos.media.output.changed", {"outputs": [{**STUE, "state": "playing"}, HERS]}))
+    assert not asked
+    kodi._now = lambda: NOON + 1000
+    kodi.bus.emit(Message("ovos.media.output.changed", {"outputs": [STUE, HERS]}))
+    assert asked

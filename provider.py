@@ -8,7 +8,7 @@ A channel must say who sends it and why it may be shown (`sender`, `why`); one t
 Nothing here knows about OpenVoiceOS or the screen. Times are seconds since 1970.
 """
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 #: how a channel is shown
 FILMS = "films"       # its programmes are films, played one after the other by the clock (Programme.url)
@@ -29,6 +29,8 @@ class Channel:
     url: str = ""                 # the stream or the player
     site: str = ""                # the station's own page
     any_language: bool = True     # sound in several languages, or none: the television picks the user's
+    listing: Tuple[str, str] = ()  # where its programmes are when the provider hasn't got them: (the country whose TV guide
+    #                                has them, its name there), as ("FR", "France 24 English")
 
 
 @dataclass

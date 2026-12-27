@@ -89,6 +89,9 @@ Neither of the two lists says under which licence it may be used, and both are m
 mistakes, or stop. The country is where the device is, or the one you choose in the control panel, where you also
 choose the channels. For the start there are some of the country's largest.
 
+A channel from abroad that can be watched here, as France 24 in English, is in its own country's list. Ask "what is on France 24
+English?", and today's and tomorrow's are fetched, once a day at most (about 1-3 MB).
+
 **What is worth seeing.** Asked about an evening, it tells up to four things: films, matches, big shows and series before
 news, weather and what is on every day (`highlights.py`). It goes by the lists' own categories, by the length and by what is live or
 new; where a channel has no categories (DR), by the title and the first words of the description. So it can guess wrong. When
@@ -111,8 +114,8 @@ exactly as the station made it, with nothing on top. On that one, change channel
 ## Privacy
 
 The picture comes straight from the station to the screen, so the station sees the device's internet address. The TV
-guide's list is fetched from its own site, which sees that a device in your country asks, but not for which channels. Nothing is
-fetched until you ask. When Emkay keeps to the device ("local only"), the television stays off.
+guide's list is fetched from its own site, which sees that a device in your country asks, but not for which channels. When you ask about a channel from abroad, it sees
+which country's list is fetched. Nothing is fetched until you ask. When Emkay keeps to the device ("local only"), the television stays off.
 
 ## Languages
 

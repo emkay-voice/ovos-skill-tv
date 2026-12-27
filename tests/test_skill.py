@@ -222,3 +222,38 @@ def test_the_guide_lends_a_channel_its_programmes(skill, monkeypatch):
     skill._providers["live"].programmes = lambda *a: []
     monkeypatch.setattr(skill, "_listing", lambda ask=True: {"EU TV": [[NOON - 60, NOON + 60, "The news", "", "news", 0, ""]]})
     assert [p.title for p in skill._programmes("live/eu", NOON, NOON + 1)] == ["The news"] and skill._programmes("live/un", NOON, NOON + 1) == []
+
+
+def test_another_countrys_guide_knows_the_channel(skill, monkeypatch):
+    """France 24 is in France's guide, wherever the device is. It is fetched when somebody asks, once, and not else."""
+    from ovos_skill_tv import listings
+    live, calls = skill._providers["live"], []
+    channels = live.channels
+    live.programmes = lambda *a: []
+    live.channels = lambda *a: [c for c in channels(*a) if setattr(c, "listing", ("FR", "EU by satellite")) is None]
+    monkeypatch.setattr(skill, "_listing", lambda ask=True: {})
+
+    def fetch(country, own, wanted, today, get, days, before):
+        calls.append((country, wanted, days, before))
+        return {"names": [], "programmes": {"EU by Satellite": [[NOON - 60, NOON + 60, "The news", "", "news", 0, ""]]}}
+    monkeypatch.setattr(listings, "fetch", fetch)
+    assert skill._programmes("live/eu", NOON, NOON + 1) == [] and calls == []
+    for _ in range(2):
+        assert [p.title for p in skill._programmes("live/eu", NOON, NOON + 1, ask=True)] == ["The news"]
+    assert calls == [("FR", [listings.key("EU by satellite")], 2, 0)]
+    skill._guides = None                          # after a restart it is still on the device
+    assert [p.title for p in skill._programmes("live/eu", NOON, NOON + 1)] == ["The news"]
+
+
+def test_no_answer_from_the_other_country_is_no_programme(skill, monkeypatch):
+    from ovos_skill_tv import listings
+    monkeypatch.setattr(listings, "fetch", lambda *a, **k: 1 / 0)
+    assert skill._abroad("FR", True) == {}
+
+
+def test_the_days_to_read():
+    import datetime
+    from ovos_skill_tv import listings
+    day = datetime.date(2026, 12, 27)
+    assert [a[-15:-5] for _, a in listings.addresses("FR", "", day, 2, 0)] == ["2026-12-27", "2026-12-28"]
+    assert len(listings.addresses("FR", "", day)) == 8

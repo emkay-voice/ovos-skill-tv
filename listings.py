@@ -59,7 +59,7 @@ def read_world(blob, wanted=None):
     return names, found
 
 
-def addresses(country, own, today, days=DAYS):
+def addresses(country, own, today, days=DAYS, before=1):
     """[(kind, address)] to read for the coming days."""
     if own:
         return [("xmltv", own)]
@@ -69,13 +69,13 @@ def addresses(country, own, today, days=DAYS):
     if "{day}" not in address:
         return [(kind, address)]
     # the day before too: a day is a UTC day, and what is on may have begun before it
-    return [(kind, address.replace("{day}", (today + datetime.timedelta(days=d)).isoformat())) for d in range(-1, days)]
+    return [(kind, address.replace("{day}", (today + datetime.timedelta(days=d)).isoformat())) for d in range(-before, days)]
 
 
-def fetch(country, own, wanted, today, get, days=DAYS):
+def fetch(country, own, wanted, today, get, days=DAYS, before=1):
     """{"names": [...], "programmes": {name: [...]}}. `get(address)` gives the bytes; a day that isn't there yet is skipped."""
     wanted, names, programmes, failed = {key(w) for w in wanted}, [], {}, None
-    for kind, address in addresses(country, own, today, days):
+    for kind, address in addresses(country, own, today, days, before):
         try:
             more, found = (read_xmltv if kind == "xmltv" else read_world)(get(address), wanted)
         except Exception as e:  # noqa: BLE001 - one day missing is not all of them

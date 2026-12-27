@@ -128,6 +128,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._lock = threading.RLock()
         self._providers = {}                     # name -> provider
         self._listed = None                      # what the listings said last
+        self._guides = None                      # other countries' TV guides, for the channels here that are in them
         super().__init__(*args, skill_voc_filename="television", supported_media=MEDIA,
                          playback_handler=self.on_play, pause_handler=self.on_pause, resume_handler=self.on_resume,
                          next_handler=lambda: self._zap(1), prev_handler=lambda: self._zap(-1), **kwargs)
@@ -244,7 +245,8 @@ class TVSkill(OVOSCommonPlaybackSkill):
             out[id_] = Channel(id_.partition("/")[2], c["name"], HOUSE_OWN, c["sender"], "the user's own television", said_as(c["name"]))
         return out
 
-    def _programmes(self, channel, start, end):
+    def _programmes(self, channel, start, end, ask=False):
+        """`ask`: somebody waits for this very answer, so another country's TV guide may be fetched for it."""
         name, _, id_ = channel.partition("/")
         if name == OWN or self._local_only:      # a provider may have to ask the net
             return []
@@ -257,17 +259,44 @@ class TVSkill(OVOSCommonPlaybackSkill):
         except Exception as e:  # noqa: BLE001
             self.log.warning(f"no programme from {name}: {e}")
             told = []
-        return told or self._from_listing(channel, start, end)
+        return told or self._from_listing(channel, start, end, ask)
 
-    def _from_listing(self, channel, start, end):
-        """A provider may have a channel and not its programmes: the TV guide on the device has those of DR1."""
+    def _from_listing(self, channel, start, end, ask=False):
+        """A provider may have a channel and not its programmes: the TV guide on the device has those of DR1, and France's has
+        those of France 24."""
         c = self._lineup().get(channel)
         if not c or c.kind == FILMS:
             return []
         for name, rows in (self._listing(ask=False) or {}).items():
             if listings.key(name) == listings.key(c.name):
                 return [Programme(r[0], r[2], r[1]) for r in listings.on_between(rows, start, end)]
-        return []
+        if not c.listing:
+            return []
+        rows = self._abroad(c.listing[0], ask).get(listings.key(c.listing[1])) or []
+        return [Programme(r[0], r[2], r[1]) for r in listings.on_between(rows, start, end)]
+
+    def _abroad(self, country, ask):
+        """{key of a name: programmes} from another country's TV guide, today's and tomorrow's, for the channels here that
+        are in it. `ask` False: only what is on the device."""
+        file = Path(self.file_system.path) / "abroad.json"
+        if self._guides is None:
+            try:
+                self._guides = json.loads(file.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                self._guides = {}
+        wanted = sorted({listings.key(c.listing[1]) for c in self._lineup().values() if c.listing and c.listing[0] == country})
+        have = self._guides.get(country) or {}
+        fresh = have.get("asked") == wanted and self._now() - have["made"] < STALE
+        if ask and not fresh:
+            try:
+                today = datetime.datetime.fromtimestamp(self._now(), datetime.timezone.utc).date()
+                found = listings.fetch(country, "", wanted, today, self._fetch, days=2, before=0)["programmes"]
+                have = {"asked": wanted, "made": self._now(), "programmes": {listings.key(n): r for n, r in found.items()}}
+                self._guides[country] = have
+                file.write_text(json.dumps(self._guides, ensure_ascii=False), encoding="utf-8")
+            except Exception as e:  # noqa: BLE001 - offline, or no answer
+                self.log.warning(f"no TV guide for {country}: {e}")
+        return have.get("programmes") or {}
 
     # -- texts -----------------------------------------------------------------------
 
@@ -1090,7 +1119,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
             self._programme(message)
             return
         channel, now, say = names[name], self._now(), self._texts()["say"]
-        rows = self._programmes(channel, now, now + AHEAD)
+        rows = self._programmes(channel, now, now + AHEAD, ask=True)
         on = next((p for p in rows if p.start <= now and (p.end or now + 1) > now), None)
         after = next((p for p in rows if p.start > now), None)
         parts = [say["is_on"].format(channel=lineup[channel].name, title=on.title)] if on else []

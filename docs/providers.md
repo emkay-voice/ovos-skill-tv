@@ -40,7 +40,9 @@ class VillageProvider(TVProvider):
 | `STREAM` | a live stream | `url` to an HLS playlist other pages may read (CORS) |
 | `PLAYER` | the station's own player | `url` to the page the station offers for embedding |
 
-No programmes of your own? Give back `[]`, and a channel of the same name in the TV guide lends its.
+No programmes of your own? Give back `[]`, and a channel of the same name in the TV guide lends its. A channel people watch from
+other countries can say whose guide it is in: `listing=("FR", "France 24 English")`. That guide is fetched when somebody asks what is
+on the channel, at most once a day.
 
 `find(words, lang)` gives films by name, so "play …" finds them. Give back only what was really named.
 `settings` is a dict that is kept; call `save()` after a change, and `changed()` when there are other channels than before.

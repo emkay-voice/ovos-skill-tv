@@ -44,6 +44,11 @@ No programmes of your own? Give back `[]`, and a channel of the same name in the
 other countries can say whose guide it is in: `listing=("FR", "France 24 English")`. That guide is fetched when somebody asks what is
 on the channel, at most once a day.
 
+**A player with one page for each video,** as PeerTube has: give the channel a `queue`, and they are shown one after the other and round
+again. Each is the address and how many seconds it lasts; `{at}` in the address becomes the second to go on from, after somebody
+has spoken: `queue=(("https://videos.example.org/embed/abc?start={at}", 634), …)`. `url` is needed too, as for every player. The
+television goes by the clock, since it can't see into the player.
+
 `find(words, lang)` gives films by name, so "play …" finds them. Give back only what was really named.
 `settings` is a dict that is kept; call `save()` after a change, and `changed()` when there are other channels than before.
 The whole contract is in [provider.py](../provider.py).

@@ -36,6 +36,8 @@ This skill does not come with any streams. It is the television, not the program
 | [ovos-tv-provider-public](https://github.com/emkay-voice/ovos-tv-provider-public) | the United Nations' and the European Union's own television |
 | [ovos-tv-provider-dr](https://github.com/emkay-voice/ovos-tv-provider-dr) | DR1, DR2 and DR Ramasjang, live, in Denmark; you turn it on yourself |
 | [ovos-tv-provider-youtube](https://github.com/emkay-voice/ovos-tv-provider-youtube) | YouTube channels you follow, in YouTube's own player |
+| [ovos-tv-provider-peertube](https://github.com/emkay-voice/ovos-tv-provider-peertube) | channels and playlists you follow on any PeerTube server, in the server's own player |
+| [ovos-tv-provider-twitch](https://github.com/emkay-voice/ovos-tv-provider-twitch) | Twitch channels you follow, live, in Twitch's own player; you turn it on yourself |
 
 Each source has its own terms, and that is why each is a package of its own. One with something to accept is **off until you turn it
 on**: the control panel shows its terms first, and you judge yourself whether it is all right for you.
@@ -107,7 +109,8 @@ they do for music, and only one thing plays at a time. OCP hands the picture bac
 heard. A few seconds after the conversation it is back. A channel has gone on meanwhile; a film you asked for has waited.
 
 **Three kinds of channel**: *films* that follow each other by the clock, a *stream*, and a station's *own player*, which is shown
-exactly as the station made it, with nothing on top. On that one, change channel by voice.
+exactly as the station made it, with nothing on top. On that one, change channel by voice. A player that has one page for
+each video gets them one after the other, and goes on where it was when you have spoken.
 
 **The announcer** says what a film is when it starts. Turn it off in the control panel.
 

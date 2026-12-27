@@ -72,6 +72,8 @@ SAID = 300
 OWN = "own"
 #: channels a screen in the house has itself (a Kodi with a tuner): only it can show them
 HOUSE_OWN = "house"
+#: a player needs so long to load; the next in its queue waits for it (seconds)
+LOADS = 6
 #: so many of them can be said in every way; the rest with "play …" (the device has to learn each name)
 HOUSE_MOST = 25
 #: they are asked for again when they are older than this (seconds)
@@ -112,6 +114,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._paused_by_user = False
         self._channel = None                     # the channel on, or last on: "provider/channel"
         self._film = None                        # one film by its name: {"film": Programme, "start": when, "at": seconds or None}
+        self._turn = {"place": 0, "seen": 0, "since": None}    # in a player's queue: which, seconds shown before, and since when
         self._speaking = False
         self._announced = ("", 0)
         self._answered = ([], 0)
@@ -496,6 +499,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         with self._lock:
             self._film = None
             self._channel = channel
+            self._turn = {"place": 0, "seen": 0, "since": None}
             self._on, self._paused_by_user = True, False
             self._put_up()
         self.bus.emit(Message(BUS + "shown", {"channel": self._channel}))
@@ -516,7 +520,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         lineup = self._lineup()
         if not self._film and lineup[self._channel].kind == PLAYER:
             # the station's own player, as it is: nothing of ours in it or on top of it
-            self.gui.show_url(lineup[self._channel].url, override_idle=True)
+            self._put_up_player(lineup[self._channel])
             return
         if self._film and self._film["at"] is not None:            # it was paused: on from there
             self._film.update(start=self._now() - self._film["at"], at=None)
@@ -525,9 +529,37 @@ class TVSkill(OVOSCommonPlaybackSkill):
             self._renew.cancel()
         self._renew = self._later(RENEW, self._new_page)
 
+    def _put_up_player(self, channel):
+        if self._renew:                          # it is for the television's own page
+            self._renew.cancel()
+        if not channel.queue:
+            self.gui.show_url(channel.url, override_idle=True)
+            return
+        self._count_seen()
+        turn = self._turn
+        address, seconds = channel.queue[turn["place"] % len(channel.queue)]
+        if turn["seen"] >= seconds:              # it was over when we stepped aside
+            turn.update(place=turn["place"] + 1, seen=0)
+            address, seconds = channel.queue[turn["place"] % len(channel.queue)]
+        turn["since"] = self._now()
+        self.gui.show_url(address.replace("{at}", str(int(turn["seen"]))), override_idle=True)
+        self._renew = self._later(seconds - turn["seen"] + LOADS, self._next_in_queue)
+
+    def _count_seen(self):
+        """How far the one in the queue has come, when it is taken down."""
+        if self._turn["since"] is not None:
+            self._turn.update(seen=self._turn["seen"] + max(0, self._now() - self._turn["since"] - LOADS), since=None)
+
+    def _next_in_queue(self):
+        with self._lock:
+            if self._shown and not self._film:
+                self._turn = {"place": self._turn["place"] + 1, "seen": 0, "since": None}
+                self._put_up()
+
     def _hide(self):
         if self._film and self._film["at"] is None:
             self._film["at"] = max(0, self._now() - self._film["start"])
+        self._count_seen()
         if self._shown:
             self._shown = False
             self.gui.release()

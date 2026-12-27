@@ -31,6 +31,8 @@ class Channel:
     any_language: bool = True     # sound in several languages, or none: the television picks the user's
     listing: Tuple[str, str] = ()  # where its programmes are when the provider hasn't got them: (the country whose TV guide
     #                                has them, its name there), as ("FR", "France 24 English")
+    queue: Tuple[Tuple[str, int], ...] = ()    # a "player" with one page for each video: (its address, how many seconds it lasts),
+    #                                shown one after the other and round again; "{at}" in it: where to go on after a break
 
 
 @dataclass
@@ -88,4 +90,6 @@ def fits(channel) -> str:
         return "it doesn't say who sends it and why it may be shown (sender, why)"
     if channel.kind != FILMS and not channel.url.startswith("https://"):
         return "its address must start with https://"
+    if channel.queue and (channel.kind != PLAYER or not all(a.startswith("https://") and s > 0 for a, s in channel.queue)):
+        return "only a player has a queue, of addresses that start with https:// and seconds"
     return ""

@@ -4,6 +4,8 @@ import json
 import pytest
 from conftest import NOON
 from ovos_bus_client.message import Message
+from ovos_skill_tv import LOADS
+from ovos_skill_tv.provider import Channel, fits
 from ovos_utils.ocp import MediaType, PlaybackType
 
 
@@ -53,6 +55,37 @@ def test_without_a_media_player_it_shows_itself(skill):
 def test_a_stations_own_player_is_shown_as_it_is(skill):
     skill.handle_watch(say("show un tv"))
     assert skill.pages == ["https://player.example.org/?x=1"]
+
+
+def test_a_players_queue(skill):
+    """One video's page after the other, by the clock; after a break it goes on where it was."""
+    un = skill._providers["live"].channels("en-US", "US")[0]
+    un.queue = (("https://v.example.org/a?start={at}", 100), ("https://v.example.org/b?start={at}", 200))
+    skill._providers["live"].channels = lambda lang, country: [un]
+    skill.handle_watch(say("show un tv"))
+    skill._now = lambda: NOON + LOADS + 40
+    skill.on_pause()
+    skill._now = lambda: NOON + 900
+    skill.on_resume()
+    assert skill.pages == ["https://v.example.org/a?start=0", "https://v.example.org/a?start=40"] and skill._renew.seconds == 60 + LOADS
+    skill._renew.fn()
+    assert skill.pages[-1] == "https://v.example.org/b?start=0" and skill._renew.seconds == 200 + LOADS
+    skill._renew.fn()
+    assert skill.pages[-1] == "https://v.example.org/a?start=0"                  # round again
+    skill.handle_watch(say("show un tv"))
+    skill._now = lambda: NOON + 5000
+    skill.on_pause(), skill.on_resume()
+    assert skill.pages[-1] == "https://v.example.org/b?start=0"                  # it was over
+    skill._turn_off()
+    shown = len(skill.pages)
+    skill._next_in_queue()
+    assert len(skill.pages) == shown
+
+
+def test_a_queue_is_only_for_players():
+    ok = dict(id="a", name="A", sender="Somebody", why="It is their own player", url="https://v.example.org")
+    assert not fits(Channel(kind="player", queue=(("https://v.example.org/a", 5),), **ok))
+    assert fits(Channel(kind="stream", queue=(("https://v.example.org/a", 5),), **ok)) and fits(Channel(kind="player", queue=(("http://x", 5),), **ok))
 
 
 @pytest.mark.parametrize("text, channel", [("show the space channel", "films/space"), ("switch to EU TV", "live/eu"),

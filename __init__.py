@@ -27,7 +27,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import quote, unquote
 
-from ovos_broadcast_guide import asked, clock, day_said, named, norm, said_as, strip_days, sure, window
+from ovos_broadcast_guide import asked, clock, country, day_said, named, norm, said_as, strip_days, sure, window
 from ovos_bus_client.message import Message
 from ovos_bus_names import add_event_both, is_name
 from ovos_utils import classproperty
@@ -219,10 +219,8 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self.settings.store()
 
     def _country(self):
-        """Where the device is, as "DK". Not known: the language's own country."""
-        city = (self.location or {}).get("city") or {}
-        code = ((city.get("state") or city.get("region") or {}).get("country") or {}).get("code") or ""
-        return (code or self.lang.split("-")[-1]).upper()
+        """Where the device is, as "DK"."""
+        return country(self.location, self.lang)
 
     def _lineup(self):
         """{"provider/channel": Channel}, in order: what can be seen here. The user's own come last."""
@@ -231,7 +229,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
             if not self._is_on(name):
                 continue
             try:
-                for channel in provider.channels(self.lang, self._country()):
+                for channel in provider.channels(self.lang, self._listing_country()):
                     wrong = fits(channel)
                     if wrong:
                         self.log.warning(f"channel {channel.id!r} of {name} is left out: {wrong}")

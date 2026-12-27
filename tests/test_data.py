@@ -35,8 +35,6 @@ def test_sentences(lang):
             assert slots(line) == (["{programme}"] if name == "when" else [])
             seen.add(line)
     for name, lines in load(ROOT / "locale" / lang / "sentences.json").items():
-        if name == "in":
-            continue
         assert lines and all("{N}" in line and "{D}" not in line for line in lines), (lang, name)
 
 

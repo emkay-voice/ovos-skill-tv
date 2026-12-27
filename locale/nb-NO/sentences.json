@@ -1,5 +1,4 @@
 {
- "in": "(i|på)",
  "watch": [
   "(vis|se|spill|åpne|slå på) {N}",
   "(bytt|gå) til {N}",

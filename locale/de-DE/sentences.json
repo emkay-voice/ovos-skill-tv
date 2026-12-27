@@ -1,5 +1,4 @@
 {
- "in": "(im|in der|in|auf dem|auf)",
  "watch": [
   "(zeig|zeige|spiele|öffne|starte) {N}",
   "(schalte|wechsle) auf {N}"

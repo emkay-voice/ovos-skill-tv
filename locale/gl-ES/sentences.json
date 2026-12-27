@@ -1,5 +1,4 @@
 {
- "in": "(na|no|en)",
  "watch": [
   "(pon|amosa|abre|reproduce) {N}",
   "(cambia|vai) a {N}",

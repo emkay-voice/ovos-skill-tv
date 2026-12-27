@@ -68,6 +68,8 @@ STALE = 20 * 3600
 #: a film is announced once within this time (seconds)
 SAID = 300
 OWN = "own"
+#: seconds before new channels' names are learned
+LEARN = 1
 #: the rows of listings.py as they are now; older ones on the device are read again
 ROWS = 2
 #: the media player only takes real addresses, so ours stands behind one: "https://….mp4#tv=archive#film"
@@ -113,6 +115,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._screens = []                       # the rooms with a screen, as the house names them
         self._next_there = None                  # timer: the next film there
         self._asks = {}                          # questions to the house, still open
+        self._learn = None                       # timer: the sentences with the channels' names
         self._lock = threading.RLock()
         self._providers = {}                     # name -> provider
         self._listed = None                      # what the listings said last
@@ -169,9 +172,16 @@ class TVSkill(OVOSCommonPlaybackSkill):
     def _keep(self, name, settings):
         self._set("providers", {**self._get("providers"), name: dict(settings)})
 
+    def _teach_soon(self):
+        """Learning them can take a while on a small device, so whoever changed it gets
+        their answer first, and more changes at once are learned together."""
+        if self._learn:
+            self._learn.cancel()
+        self._learn = self._later(LEARN, self._teach)
+
     def _changed(self):
         """There are other channels than before."""
-        self._teach()
+        self._teach_soon()
         if self._on and self._shown and not self._film:
             self._put_up()
 
@@ -182,7 +192,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
             self._changed()
 
     def shutdown(self):
-        for timer in (self._back, self._renew, self._alone, self._next_there, *[t for _, t in self._asks.values()]):
+        for timer in (self._learn, self._back, self._renew, self._alone, self._next_there, *[t for _, t in self._asks.values()]):
             if timer:
                 timer.cancel()
         for provider in self._providers.values():
@@ -260,7 +270,8 @@ class TVSkill(OVOSCommonPlaybackSkill):
             return
         for name, names, handler in (("watch", watch, self.handle_watch), ("on", listed + watch, self.handle_on)):
             names = list(dict.fromkeys(names))
-            told = [*lines[name], *(f"{line} {lines['in']} {{room}}".replace("  ", " ") for line in lines[name] if name == "watch")]
+            # with a room only in one way of saying it: the device has to learn every sentence with every name
+            told = lines[name] + ([f"{lines[name][0]} {{place}}"] if name == "watch" else [])
             text = "\n".join(line.replace("{N}", "(" + "|".join(names) + ")") for line in told) if names else ""
             file = folder / f"{lang}.{name}.intent"
             if not names or file.is_file() and file.read_text(encoding="utf-8") == text and name in self._taught:
@@ -544,6 +555,14 @@ class TVSkill(OVOSCommonPlaybackSkill):
                 (ours is None or ours.get("state") in ("idle", "unavailable")):
             self._come_home(tell=False)
 
+    def _place(self, said):
+        """"in the living room" -> "living room"; None: nothing said."""
+        said = norm(said)
+        for word in sorted(self._texts()["in"], key=len, reverse=True):
+            if said.startswith(f"{norm(word)} "):
+                return said[len(norm(word)) + 1:]
+        return said or None
+
     def _cut_room(self, said):
         """("big buck bunny i stuen") -> ("big buck bunny", "stuen"), when the house has a screen in that room."""
         words = said.split()
@@ -758,7 +777,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         names = self._names(lineup := self._lineup())
         name = self._named(message, names)
         if self._ready(lineup):
-            room = norm(message.data.get("room")) if message.data.get("room") else None
+            room = self._place(message.data.get("place"))
             self._ask_player(names[name] if name else self._channel if self._channel in lineup else next(iter(lineup)), room)
 
     @intent_handler("start.intent")
@@ -1139,7 +1158,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         name, chosen = (message.data or {}).get("id"), list(self._wanted())
         on = listings.key(name) not in {listings.key(c) for c in chosen}
         self._set("listed", chosen + [name] if on else [c for c in chosen if listings.key(c) != listings.key(name)])
-        self._teach()
+        self._teach_soon()
         self.bus.emit(message.response({"on": on}))
 
     def panel_listed_settings(self, message):
@@ -1156,7 +1175,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._set("country", country)
         self._set("xmltv", address)
         self._set("announcer", d.get("announcer") is not False)
-        self._teach()
+        self._teach_soon()
         self.bus.emit(message.response({"saved": True}))
 
 

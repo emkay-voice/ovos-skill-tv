@@ -31,7 +31,7 @@ def error(code):
 
 
 def test_a_stream_in_a_room(house):
-    house.handle_watch(say("show eu tv in the living room", room="living room"))
+    house.handle_watch(say("show eu tv in the living room", place="in the living room"))
     assert house.asked[0]["uri"].endswith("#tv=live/eu@living%20room")       # through the media player, like everything
     kind, data = house.sent[0]
     assert kind == "play" and data == {"uri": "https://live.example.org/a.m3u8", "title": "EU TV", "artist": "The EU", "video": True, "room": "living room"}
@@ -41,7 +41,7 @@ def test_a_stream_in_a_room(house):
 
 def test_a_channel_of_films_goes_on_with_the_next(house):
     house._now = lambda: NOON + 100
-    house.handle_watch(say("show cartoons on the tv", room="the tv"))
+    house.handle_watch(say("show cartoons on the tv", place="on the tv"))
     data = house.sent[0][1]
     assert data["start"] == 90 and data["duration"] == 590 and "room" not in data       # 100 seconds in, less the title card
     assert house._next_there.seconds == 590 - 90 + 5
@@ -52,7 +52,7 @@ def test_a_channel_of_films_goes_on_with_the_next(house):
 
 
 def test_paused_there_it_waits(house):
-    house.handle_watch(say("show cartoons in the living room", room="living room"))
+    house.handle_watch(say("show cartoons in the living room", place="in the living room"))
     house.on_pause()
     assert house.sent[-1] == ("pause", {"output": "kodi:1"})
     house.house["state"] = {"ok": True, "state": "paused"}
@@ -63,7 +63,7 @@ def test_paused_there_it_waits(house):
 
 
 def test_turned_off_there_it_does_not_come_back(house):
-    house.handle_watch(say("show cartoons in the living room", room="living room"))
+    house.handle_watch(say("show cartoons in the living room", place="in the living room"))
     house._now = lambda: NOON + 200
     house.bus.emit(Message("ovos.media.output.changed", {"outputs": [{**STUE, "state": "playing"}]}))
     assert house.can_stop()
@@ -75,16 +75,16 @@ def test_turned_off_there_it_does_not_come_back(house):
 
 
 def test_what_cannot_be_sent(house):
-    house.handle_watch(say("show un tv in the living room", room="living room"))
+    house.handle_watch(say("show un tv in the living room", place="in the living room"))
     assert not house.sent and "can't be shown on another screen" in house.said[0]
     programmes = house._providers["films"].programmes
     house._providers["films"].programmes = lambda *a: [type(p)(**{**p.__dict__, "mute": True}) for p in programmes(*a)]
-    house.handle_watch(say("show cartoons in the living room", room="living room"))    # it would have its sound there
+    house.handle_watch(say("show cartoons in the living room", place="in the living room"))    # it would have its sound there
     assert not house.sent and len(house.said) == 2
 
 
 def test_next_there_skips_what_cannot_be_sent(house):
-    house.handle_watch(say("show space in the living room", room="living room"))
+    house.handle_watch(say("show space in the living room", place="in the living room"))
     house.handle_next(say("next channel"))
     assert house._away["channel"] == "live/eu" and house.sent[-1][1]["output"] == "kodi:1"      # not UN TV, a web page
 
@@ -92,13 +92,13 @@ def test_next_there_skips_what_cannot_be_sent(house):
 @pytest.mark.parametrize("code, words", [("no_room", "don't know of a screen"), ("which", "which room"), ("unavailable", "said no")])
 def test_what_the_house_says(house, code, words):
     house.house["play"] = error(code)
-    house.handle_watch(say("show eu tv in the attic", room="attic"))
+    house.handle_watch(say("show eu tv in the attic", place="in the attic"))
     assert words in house.said[0] and not house.can_stop()
 
 
 def test_no_house(house):
     house.house["play"] = None
-    house.handle_watch(say("show eu tv in the attic", room="attic"))
+    house.handle_watch(say("show eu tv in the attic", place="in the attic"))
     house.timers[-1].fn()
     assert "don't know of a screen" in house.said[0]
 
@@ -135,6 +135,6 @@ def test_without_a_television_in_the_house_it_is_this_one(house):
 
 
 def test_local_only_brings_it_home(house):
-    house.handle_watch(say("show eu tv in the living room", room="living room"))
+    house.handle_watch(say("show eu tv in the living room", place="in the living room"))
     house.bus.emit(Message("ovos.local_only.changed", {"enabled": True}))
     assert house.sent[-1][0] == "stop" and not house.can_stop()

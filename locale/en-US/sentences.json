@@ -1,5 +1,4 @@
 {
- "in": "(in the|on the|in|on)",
  "watch": [
   "(show|watch|play|open|put on) {N}",
   "(switch|change|go) to {N}"

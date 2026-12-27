@@ -25,4 +25,3 @@
 {"utterance": "enciende la tele", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "enciende la televisión", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "enciende el televisor", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
-{"utterance": "cuándo ponen el telediario", "lang": "es-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

@@ -1,5 +1,4 @@
 """What is on ordinary television: reading, asking, and the panel."""
-import json
 
 import pytest
 from conftest import NOON
@@ -104,3 +103,13 @@ def test_reading_xmltv():
            b'<programme start="20261227130000 +0100" stop="20261227140000 +0100" channel="a"><title>Matador &amp; co</title></programme></tv>')
     names, programmes = listings.read_xmltv(xml, {listings.key("DR 1")})[:2]
     assert programmes == {"DR1": [[NOON, NOON + H, "Matador & co", "", "", 0, ""]]} and names == ["DR1"]
+
+
+def test_a_question_that_names_no_television_is_common_querys(tv):
+    assert tv.answer_when("when is barnaby", "en-US") == (None, 0) and not tv.calls       # nothing on the device yet
+    tv.handle_now(say("what is on tv"))
+    assert tv.answer_when("when is notting hill?", "en-US") == ("Notting Hill is on DR1, 21:00.", 0.9)
+    assert tv.answer_when("when is barnaby on monday", "en-US") == ("Barnaby is on DR1, tomorrow 22:00.", 0.75)
+    for other in ("when is christmas", "when is the meeting on friday", "who is barnaby"):
+        assert tv.answer_when(other, "en-US") == (None, 0)
+    assert len(tv.calls) == 1

@@ -9,5 +9,11 @@
   "o que há em {N}",
   "o que está passando em {N} {day}",
   "o que há em {N} {day}"
+ ],
+ "asked": [
+  "quando passa {programme}",
+  "a que horas passa {programme}",
+  "quando (passa|dá|é) (o próximo episódio de |){programme}",
+  "a que horas (passa|é) {programme}"
  ]
 }

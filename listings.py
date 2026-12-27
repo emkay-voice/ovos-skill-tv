@@ -2,10 +2,11 @@
 lists on the internet, one for the country, or from an XMLTV file of the user's own. Only the channels the user has
 chosen are kept, for some days, on the device. Nothing is sent but the question for the file."""
 import datetime
-import gzip
-import html
 import json
 import re
+
+import ovos_broadcast_guide as guide
+from ovos_broadcast_guide import key, on_between, search, unpack  # noqa: F401 - the skill asks for them here
 
 from . import highlights
 
@@ -30,37 +31,6 @@ FIRST = {
     "PT": ["RTP1", "RTP2", "SIC", "TVI"], "BR": ["Record", "Band", "TV Cultura"],
     "GB": ["BBC One", "BBC Two", "ITV1", "Channel 4"], "US": ["CBS", "NBC", "PBS"]}
 DAYS = 7
-#: a file of a user's own may be this big, unpacked (bytes)
-MOST = 60_000_000
-
-
-def key(name):
-    """"TV 2 Danmark" and "tv2 danmark" are the same."""
-    return re.sub(r"[\W_]+", "", (name or "").lower())
-
-
-def unpack(blob):
-    if blob[:2] != b"\x1f\x8b":
-        return blob
-    import io
-    with gzip.GzipFile(fileobj=io.BytesIO(blob)) as f:
-        out = f.read(MOST + 1)
-    if len(out) > MOST:
-        raise ValueError("the file is too big")
-    return out
-
-
-def _seconds(stamp):
-    """"20261227193000 +0100" """
-    m = re.match(r"(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)?\s*(?:([+-])(\d\d)(\d\d))?", stamp)
-    when = datetime.datetime(*[int(x or 0) for x in m.groups()[:6]], tzinfo=datetime.timezone.utc).timestamp()
-    if m[7]:
-        when -= (1 if m[7] == "+" else -1) * (int(m[8]) * 3600 + int(m[9]) * 60)
-    return int(when)
-
-
-def _text(xml):
-    return " ".join(html.unescape(re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", xml, flags=re.S)).split())
 
 
 def _row(start, end, title, more, categories, about, episode, made, live, premiere, repeat):
@@ -72,27 +42,8 @@ def _row(start, end, title, more, categories, about, episode, made, live, premie
 
 
 def read_xmltv(blob, wanted=None):
-    """(names, programmes): every channel's name, and {name: [_row(…)]} of those in `wanted` (as key())."""
-    text = unpack(blob).decode("utf-8", "replace")
-    ids, names = {}, []
-    for m in re.finditer(r"<channel\s[^>]*?id=(\"|')(.*?)\1[^>]*>(.*?)</channel>", text, re.S):
-        name = re.search(r"<display-name[^>]*>(.*?)</display-name>", m[3], re.S)
-        ids[m[2]] = _text(name[1]) if name else m[2]
-        names.append(ids[m[2]])
-    keep = {i: n for i, n in ids.items() if wanted and key(n) in wanted}
-    found = {}
-    for m in re.finditer(r"<programme\s([^>]*)>(.*?)</programme>", text, re.S) if keep else ():
-        attributes = dict((a, v) for a, _, v in re.findall(r"(\w+)=(\"|')(.*?)\2", m[1]))
-        name = keep.get(attributes.get("channel"))
-        title = re.search(r"<title[^>]*>(.*?)</title>", m[2], re.S)
-        if name and title and attributes.get("start"):
-            part = lambda tag: [_text(x) for x in re.findall(rf"<{tag}[^>]*>(.*?)</{tag}>", m[2], re.S)]  # noqa: E731, B023
-            more, about, made = part("sub-title"), part("desc"), part("date")
-            found.setdefault(name, []).append(_row(
-                _seconds(attributes["start"]), _seconds(attributes["stop"]) if attributes.get("stop") else None, _text(title[1]),
-                more[0] if more else "", part("category"), about[0] if about else "", "<episode-num" in m[2], made[0] if made else "",
-                "<live" in m[2], "<premiere" in m[2], "<previously-shown" in m[2]))
-    return list(dict.fromkeys(names)), found
+    return guide.read_xmltv(blob, wanted, lambda d: _row(d.start, d.end, d.title, d.subtitle, d.categories, d.about, d.episode,
+                                                         d.date, d.live, d.premiere, d.repeat))
 
 
 def read_world(blob, wanted=None):
@@ -141,27 +92,3 @@ def fetch(country, own, wanted, today, get, days=DAYS):
         programmes[name] = [r for r in rows if now - 86400 < r[0] < now + (days + 1) * 86400]
     return {"names": list(dict.fromkeys(names)), "programmes": programmes}
 
-
-def on_between(rows, start, end):
-    """The programmes on from `start` to `end`."""
-    out = []
-    for i, r in enumerate(rows):
-        stop = r[1] or (rows[i + 1][0] if i + 1 < len(rows) else r[0] + 3600)
-        if stop > start and r[0] < end:
-            out.append(r)
-    return out
-
-
-def search(programmes, words, after):
-    """[(row, channel)] whose title has all the words, soonest first; the titles most like the words win."""
-    want = re.findall(r"\w+", words.lower())
-    hits = []
-    for channel, rows in programmes.items():
-        for r in rows:
-            title = re.findall(r"\w+", r[2].lower())
-            if want and (r[1] or r[0] + 3600) > after and all(any(t == w or len(w) > 3 and t.startswith(w) for t in title) for w in want):
-                hits.append((len(title) - len(want), r, channel))
-    if not hits:
-        return []
-    exact = min(h[0] for h in hits)
-    return sorted(((r, c) for extra, r, c in hits if extra <= max(exact, 2)), key=lambda x: x[0][0])

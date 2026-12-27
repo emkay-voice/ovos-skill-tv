@@ -9,5 +9,13 @@
   "què fan a {N}",
   "què hi ha a {N} {day}",
   "què fan a {N} {day}"
+ ],
+ "asked": [
+  "quan fan {programme}",
+  "quan emeten {programme}",
+  "a quina hora fan {programme}",
+  "quan (fan|emeten|és) (el proper episodi de |){programme}",
+  "a quina hora (fan|és) {programme}",
+  "quan (emeten|fan|és) (el proper episodi de |){programme}"
  ]
 }

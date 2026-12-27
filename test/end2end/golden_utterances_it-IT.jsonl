@@ -24,4 +24,3 @@
 {"utterance": "spegni il televisore", "lang": "it-IT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
 {"utterance": "accendi la tv", "lang": "it-IT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "accendi il televisore", "lang": "it-IT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
-{"utterance": "quando danno il telegiornale", "lang": "it-IT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

@@ -69,6 +69,9 @@ depends on their integration; many can only be turned on and off.
 
 ## The TV guide
 
+"When is Barnaby?" could as well be about a birthday, so a question that doesn't say "TV" is answered through OpenVoiceOS' common
+query, and only when there is a programme of that name.
+
 What is on ordinary television is read from a public list for your country when you ask, kept on the device for the
 channels you have chosen, and read again after 20 hours. Nothing is passed on.
 

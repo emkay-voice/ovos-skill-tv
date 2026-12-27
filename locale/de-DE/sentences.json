@@ -8,5 +8,11 @@
   "was kommt auf {N}",
   "was läuft {day} auf {N}",
   "was kommt {day} auf {N}"
+ ],
+ "asked": [
+  "wann läuft {programme}",
+  "um wie viel uhr läuft {programme}",
+  "wann (läuft|kommt|ist) (die nächste folge von |){programme}",
+  "um wie viel uhr (läuft|kommt) {programme}"
  ]
 }

@@ -35,7 +35,8 @@ def test_sentences(lang):
             assert slots(line) == (["{programme}"] if name == "when" else [])
             seen.add(line)
     for name, lines in load(ROOT / "locale" / lang / "sentences.json").items():
-        assert lines and all("{N}" in line and "{D}" not in line for line in lines), (lang, name)
+        slot = "{programme}" if name == "asked" else "{N}"
+        assert lines and all(slot in line and "{D}" not in line for line in lines), (lang, name)
 
 
 @pytest.mark.parametrize("lang", LANGS)

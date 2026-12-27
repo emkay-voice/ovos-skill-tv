@@ -10,5 +10,13 @@
   "hvad viser {N}",
   "hvad er der på {N} {day}",
   "hvad kommer der på {N} {day}"
+ ],
+ "asked": [
+  "hvornår vises {programme}",
+  "hvornår sendes {programme}",
+  "hvornår (er|kommer|sendes|vises) (der |næste |næste udgave af |den næste udgave af |det næste afsnit af |){programme}",
+  "på hvilken (kanal|station) (er|kommer|sendes) {programme}",
+  "hvornår (kommer|sendes|vises|er) (den næste udgave af |det næste afsnit af |næste udgave af |næste |der |){programme}",
+  "på hvilken (station|kanal) (kommer|sendes|er) {programme}"
  ]
 }

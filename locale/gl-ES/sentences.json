@@ -9,5 +9,13 @@
   "que botan en {N}",
   "que hai en {N} {day}",
   "que botan en {N} {day}"
+ ],
+ "asked": [
+  "cando botan {programme}",
+  "cando emiten {programme}",
+  "a que hora botan {programme}",
+  "cando (botan|emiten|é) (o próximo episodio de |){programme}",
+  "a que hora (botan|é) {programme}",
+  "cando (emiten|botan|é) (o próximo episodio de |){programme}"
  ]
 }

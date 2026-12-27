@@ -27,12 +27,13 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from urllib.parse import quote, unquote
 
+from ovos_broadcast_guide import asked, clock, day_said, named, norm, said_as, strip_days, sure, window
 from ovos_bus_client.message import Message
 from ovos_bus_names import add_event_both, is_name
 from ovos_utils import classproperty
 from ovos_utils.ocp import MediaEntry, MediaType, PlaybackType, PlayerState
 from ovos_utils.process_utils import RuntimeRequirements
-from ovos_workshop.decorators import intent_handler
+from ovos_workshop.decorators import common_query, intent_handler
 from ovos_workshop.decorators.ocp import ocp_search
 from ovos_workshop.skills.common_play import OVOSCommonPlaybackSkill
 
@@ -87,16 +88,6 @@ TALK = ("recognizer_loop:wakeword", "recognizer_loop:record_begin", "recognizer_
 #: what one can ask OCP for that may be here
 MEDIA = [MediaType.GENERIC, MediaType.TV, MediaType.VIDEO, MediaType.MOVIE, MediaType.SHORT_FILM, MediaType.CARTOON,
          MediaType.VIDEO_EPISODES, MediaType.DOCUMENTARY, MediaType.SILENT_MOVIE, MediaType.BLACK_WHITE_MOVIE]
-
-
-def said_as(name):
-    """How a channel's name may come from the speech recognition: "dr1" and "dr 1"."""
-    name = norm(name)
-    return list(dict.fromkeys([name, re.sub(r"(?<=[a-zæøåäöüß])(?=\d)", " ", name), re.sub(r"(?<=[a-zæøåäöüß]) (?=\d)", "", name)]))
-
-
-def norm(text):
-    return " ".join(re.findall(r"\w+", (text or "").lower().replace("'", "").replace("’", "")))
 
 
 def installed_providers():
@@ -841,9 +832,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
 
     def _named(self, message, names):
         """The longest of `names` the sentence has in it."""
-        said = f" {norm(message.data.get('utterance'))} "
-        found = [n for n in names if f" {norm(n)} " in said]
-        return max(found, key=len) if found else None
+        return named(message.data.get("utterance"), names)
 
     def handle_watch(self, message):
         """"Show UN TV"."""
@@ -959,8 +948,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
             return datetime.timezone.utc
 
     def _clock(self, when):
-        t = datetime.datetime.fromtimestamp(when, self._zone())
-        return t.strftime("%I:%M %p").lstrip("0") if self._hour12() else t.strftime("%H:%M")
+        return clock(when, self._zone(), self._hour12())
 
     def _listing_country(self):
         return self._get("country") or self._country()
@@ -975,8 +963,9 @@ class TVSkill(OVOSCommonPlaybackSkill):
         answer.raise_for_status()
         return answer.content
 
-    def _listing(self):
-        """{channel: programmes}, read again when it is old or for other channels; None: not to be had."""
+    def _listing(self, ask=True):
+        """{channel: programmes}, read again when it is old or for other channels; None: not to be had. `ask` False: only
+        what is on the device."""
         asked = [ROWS, self._listing_country(), self._get("xmltv"), self._wanted()]
         file = Path(self.file_system.path) / "listings.json"
         if self._listed is None and file.is_file():
@@ -985,9 +974,9 @@ class TVSkill(OVOSCommonPlaybackSkill):
             except ValueError:
                 pass
         have = self._listed if self._listed and self._listed["asked"] == asked else None
-        if have and self._now() - have["made"] < STALE:
+        if have and (not ask or self._now() - have["made"] < STALE):
             return have["programmes"]
-        if not self._local_only and listings.addresses(asked[1], asked[2], datetime.date.today()):
+        if ask and not self._local_only and listings.addresses(asked[1], asked[2], datetime.date.today()):
             try:
                 today = datetime.datetime.fromtimestamp(self._now(), datetime.timezone.utc).date()
                 got = listings.fetch(*asked[1:], today, self._fetch)
@@ -1000,23 +989,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
 
     def _window(self, utterance):
         """(from, to, spoken day or "") that "tonight", "tomorrow" or "on Friday" is; nothing said: now."""
-        words, said = self._texts()["days"], f" {norm(utterance)} "
-        has = lambda names: any(f" {norm(n)} " in said for n in names)  # noqa: E731
-        now = datetime.datetime.fromtimestamp(self._now(), self._zone())
-        evening = has(words["tonight"]) or has(words["evening"])
-        day, name = None, ""
-        if has(words["tomorrow"]):
-            day, name = now.date() + datetime.timedelta(days=1), words["tomorrow"][0]
-        for i, names in enumerate(words["weekdays"]):
-            if has(names):
-                day, name = now.date() + datetime.timedelta(days=(i - now.weekday()) % 7), names[0]
-        if day is None and not evening:
-            return now.timestamp(), now.timestamp() + 1, ""
-        at = lambda d, h: datetime.datetime.combine(d, datetime.time(h), self._zone()).timestamp()  # noqa: E731
-        if evening or day != now.date() or not name:
-            start = max(at(day or now.date(), 19), now.timestamp() if day in (None, now.date()) else 0)
-            return start, max(start + 3600, at(day or now.date(), 23) + 1800), name or words["tonight"][0]
-        return now.timestamp(), now.timestamp() + 1, ""
+        return window(utterance, self._texts()["days"], self._now(), self._zone())
 
     def _programme(self, message, only=None, kind=None):
         """Say what is worth seeing (highlights.py), and show it with everything else that is on. `only`: one channel;
@@ -1114,29 +1087,38 @@ class TVSkill(OVOSCommonPlaybackSkill):
     def handle_when(self, message):
         """"When is Barnaby on Friday?" """
         self._answering(message)
-        words, texts = norm(message.data.get("programme")), self._texts()
-        days = texts["days"]
-        for extra in sorted((norm(x) for x in [*days["tonight"], *days["evening"], *days["tomorrow"], *days["trailing"],
-                                               *[w for d in days["weekdays"] for w in d]]), key=len, reverse=True):
-            words = re.sub(rf"(?<=.) {re.escape(extra)}$", "", words)
+        words = strip_days(message.data.get("programme"), self._texts()["days"])
         programmes = self._listing()
         if programmes is None:
             self._say("no_listings")
             return
-        hits = listings.search(programmes, words, self._now())
-        start, end, day = self._window(message.data.get("utterance"))
+        answer, _ = self._when(programmes, words, message.data.get("utterance"))
+        self.speak(answer or self._texts()["say"]["not_found"].format(title=words))
+
+    def _when(self, programmes, words, utterance, least=0.0):
+        """(the answer, how sure), or (None, 0)."""
+        texts, days = self._texts(), self._texts()["days"]
+        hits = [h for h in listings.search(programmes, words, self._now()) if sure(words, h[0][2]) >= least]
+        start, end, day = self._window(utterance)
         if day:                                   # that whole day
             date = datetime.datetime.fromtimestamp(start, self._zone()).date()
             hits = [h for h in hits if datetime.datetime.fromtimestamp(h[0][0], self._zone()).date() == date]
-        if not hits:
-            self._say("not_found", title=words)
-            return
-        parts, today = [], datetime.datetime.fromtimestamp(self._now(), self._zone()).date()
+        parts = []
         for r, channel in hits[:2]:
-            date = datetime.datetime.fromtimestamp(r[0], self._zone()).date()
-            name = {0: "", 1: days["tomorrow"][0]}.get((date - today).days, days["weekdays"][date.weekday()][0])
-            parts.append(texts["say"]["when"].format(title=r[2], channel=channel, time=f"{name} {self._clock(r[0])}".strip()))
-        self.speak(" ".join(parts))
+            day = day_said(r[0], days, self._now(), self._zone())
+            parts.append(texts["say"]["when"].format(title=r[2], channel=channel, time=f"{day} {self._clock(r[0])}".strip()))
+        return (" ".join(parts), max(sure(words, h[0][2]) for h in hits)) if parts else (None, 0)
+
+    @common_query()
+    def answer_when(self, phrase, lang):
+        """"When is Barnaby?": nobody said television, and it may be about anything. So only when there is such a
+        programme, and only from the listings on the device already: others are waiting to answer too."""
+        file = Path(__file__).parent / "locale" / self.lang / "sentences.json"
+        if not file.is_file():
+            return None, 0
+        words = asked(phrase, json.loads(file.read_text(encoding="utf-8"))["asked"], self._texts()["days"])
+        programmes = self._listing(ask=False) if words else None
+        return self._when(programmes, words, phrase, 0.7) if programmes else (None, 0)
 
     # -- the control panel ----------------------------------------------------------------------------
 

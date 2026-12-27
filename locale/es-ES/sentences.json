@@ -9,5 +9,11 @@
   "qué ponen en {N}",
   "qué hay en {N} {day}",
   "qué ponen en {N} {day}"
+ ],
+ "asked": [
+  "cuándo ponen {programme}",
+  "a qué hora ponen {programme}",
+  "cuándo (ponen|echan|es) (el próximo episodio de |){programme}",
+  "a qué hora (ponen|es) {programme}"
  ]
 }

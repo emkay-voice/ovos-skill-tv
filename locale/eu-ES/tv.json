@@ -26,7 +26,14 @@
   "tv_on": "{screen} piztu dut.",
   "tv_off": "{screen} itzali dut.",
   "source": "{screen}: {source}.",
-  "no_source": "Ez du {source}."
+  "no_source": "Ez du {source}.",
+  "player_only": "{title} bere erreproduzigailuan bakarrik ikus daiteke, beraz ezin dut beste pantaila batean erakutsi.",
+  "no_screens": "Ez dut etxean hori erakuts dezakeen pantailarik ezagutzen.",
+  "which_of": "Zein gelatan: {list}?",
+  "or": "edo",
+  "lent_name": "Etxeko kanalak",
+  "lent_about": "Zure etxeak Emkay honi uzten dizkion kanalak eta programazioa.",
+  "lends": "Hau etxeak zure Emkay-ei uzten dienerako ere balio du."
  },
  "screen": {
   "next": "Hurrengo kanala",

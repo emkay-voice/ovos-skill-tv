@@ -31,7 +31,14 @@
   "tv_on": "Liguei {screen}.",
   "tv_off": "Desliguei {screen}.",
   "source": "{screen} está em {source}.",
-  "no_source": "Não tem {source}."
+  "no_source": "Não tem {source}.",
+  "player_only": "{title} só pode ser visto no seu próprio leitor, por isso não posso mostrá-lo noutro ecrã.",
+  "no_screens": "Não conheço nenhum ecrã na casa que possa mostrar isso.",
+  "which_of": "Em que divisão: {list}?",
+  "or": "ou",
+  "lent_name": "Os canais da casa",
+  "lent_about": "Canais e programação que a tua casa empresta a este Emkay.",
+  "lends": "Isto também vale para o que a casa empresta aos teus Emkays."
  },
  "screen": {
   "next": "Canal seguinte",

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovos-skill-tv"
-version = "0.1.0a14"
+version = "0.1.0a15"
 description = "A television for OpenVoiceOS: channels from providers you install or add yourself, played through OCP, and a TV guide you can ask. It comes with no channels. Made for Emkay, works on any OpenVoiceOS."
 readme = "README.md"
 license = {text = "Apache-2.0"}

@@ -32,7 +32,14 @@
   "tv_on": "Acendín {screen}.",
   "tv_off": "Apaguei {screen}.",
   "source": "{screen} está en {source}.",
-  "no_source": "Non ten {source}."
+  "no_source": "Non ten {source}.",
+  "player_only": "{title} só se pode ver no seu propio reprodutor, así que non o podo amosar noutra pantalla.",
+  "no_screens": "Non coñezo ningunha pantalla na casa que o poida amosar.",
+  "which_of": "En que cuarto: {list}?",
+  "or": "ou",
+  "lent_name": "As canles da casa",
+  "lent_about": "Canles e programación que a túa casa lle presta a este Emkay.",
+  "lends": "Isto vale tamén para o que a casa lles presta aos teus Emkay."
  },
  "screen": {
   "next": "Canle seguinte",

@@ -33,7 +33,14 @@
   "tv_on": "Ich habe {screen} eingeschaltet.",
   "tv_off": "Ich habe {screen} ausgeschaltet.",
   "source": "{screen} steht auf {source}.",
-  "no_source": "{source} gibt es dort nicht."
+  "no_source": "{source} gibt es dort nicht.",
+  "player_only": "{title} ist nur im eigenen Player zu sehen, deshalb kann ich es nicht auf einem anderen Bildschirm zeigen.",
+  "no_screens": "Ich kenne im Haus keinen Bildschirm, der das zeigen kann.",
+  "which_of": "In welchem Raum: {list}?",
+  "or": "oder",
+  "lent_name": "Die Sender des Hauses",
+  "lent_about": "Sender und Programm, die dein Haus diesem Emkay leiht.",
+  "lends": "Das gilt auch für das, was das Haus deinen Emkays leiht."
  },
  "screen": {
   "next": "Nächster Kanal",

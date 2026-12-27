@@ -31,7 +31,14 @@
   "tv_on": "Jag har satt på {screen}.",
   "tv_off": "Jag har stängt av {screen}.",
   "source": "{screen} står på {source}.",
-  "no_source": "Den har inte {source}."
+  "no_source": "Den har inte {source}.",
+  "player_only": "{title} kan bara ses i sin egen spelare, så jag kan inte visa den på en annan skärm.",
+  "no_screens": "Jag känner inte till någon skärm i huset som kan visa det.",
+  "which_of": "I vilket rum: {list}?",
+  "or": "eller",
+  "lent_name": "Husets kanaler",
+  "lent_about": "Kanaler och program som ditt hus lånar ut till den här Emkay.",
+  "lends": "Det gäller även det som huset lånar ut till dina Emkay-enheter."
  },
  "screen": {
   "next": "Nästa kanal",

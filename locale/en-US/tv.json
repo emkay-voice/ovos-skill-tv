@@ -33,7 +33,14 @@
   "tv_on": "I have turned on {screen}.",
   "tv_off": "I have turned off {screen}.",
   "source": "{screen} is on {source}.",
-  "no_source": "It has no {source}."
+  "no_source": "It has no {source}.",
+  "player_only": "{title} can only be seen in its own player, so I can't show it on another screen.",
+  "no_screens": "I don't know of a screen in the house that can show it.",
+  "which_of": "In which room: {list}?",
+  "or": "or",
+  "lent_name": "The house's channels",
+  "lent_about": "Channels and programmes your house lends to this Emkay.",
+  "lends": "This also covers what the house lends to your Emkays."
  },
  "screen": {
   "next": "Next channel",

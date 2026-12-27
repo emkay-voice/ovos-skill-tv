@@ -28,7 +28,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 from ovos_broadcast_guide import asked, clock, country, day_said, named, norm, said_as, strip_days, sure, window
-from ovos_bus_client.message import Message
+from ovos_bus_client.message import Message, dig_for_message
 from ovos_bus_names import add_event_both, is_name
 from ovos_utils import classproperty
 from ovos_utils.ocp import MediaEntry, MediaType, PlaybackType, PlayerState
@@ -37,14 +37,11 @@ from ovos_workshop.decorators import common_query, intent_handler
 from ovos_workshop.decorators.ocp import ocp_search
 from ovos_workshop.skills.common_play import OVOSCommonPlaybackSkill
 
-from . import highlights, listings, own
+from . import highlights, house, listings, own
+from .house import LENT, SCREENS
 from .provider import ENTRY_POINT, FILMS, PLAYER, STREAM, Channel, Programme, fits
 
 BUS = "ovos.tv."
-#: the house's screens and speakers: ovos-PHAL-plugin-media-output, on the device or lent by the house
-HOUSE = "ovos.media.output."
-#: seconds the house may take to answer; a television can be slow
-HOUSE_ANSWERS = 14
 DEFAULTS = {
     "off": [],              # providers the user has turned off
     "accepted": [],         # providers with terms, that the user has read and turned on
@@ -98,7 +95,7 @@ def installed_providers():
     return {e.name: e for e in entry_points(group=ENTRY_POINT)}
 
 
-class TVSkill(OVOSCommonPlaybackSkill):
+class TVSkill(house.HouseMixin, OVOSCommonPlaybackSkill):
 
     @classproperty
     def runtime_requirements(self):
@@ -120,18 +117,16 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._answered = ([], 0)
         self._local_only = False
         self._back = self._renew = self._alone = None    # timers
-        self._away = None                        # what is on another screen in the house: {"output", "name", "channel", "until", …}
         self._screens = []                       # the rooms with a screen, as the house names them
         self._house = {}                         # {"house/dr1": {"name", "outputs", "now", "next"}}: channels of the house's screens
         self._library = []                       # films and series there: {"id", "title", "kind", "year"}
         self._house_asked = (None, 0)            # for which screens, and when
-        self._next_there = None                  # timer: the next film there
-        self._asks = {}                          # questions to the house, still open
         self._learn = None                       # timer: the sentences with the channels' names
         self._lock = threading.RLock()
         self._providers = {}                     # name -> provider
         self._listed = None                      # what the listings said last
         self._guides = None                      # other countries' TV guides, for the channels here that are in them
+        self._begin_house()
         super().__init__(*args, skill_voc_filename="television", supported_media=MEDIA,
                          playback_handler=self.on_play, pause_handler=self.on_pause, resume_handler=self.on_resume,
                          next_handler=lambda: self._zap(1), prev_handler=lambda: self._zap(-1), **kwargs)
@@ -150,9 +145,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         for msg_type in ("mycroft.skills.install.complete", "ovos.skills.install.complete", "ovos.pip.install.complete",
                          "ovos.pip.uninstall.complete"):
             self.add_event(msg_type, self.handle_installed)
-        self.add_event(HOUSE + "changed", self.handle_house)
-        for kind in ("get", "play", "state", "stop", "pause", "resume", "power", "source", "channels", "library"):
-            self.add_event(HOUSE + kind + ".response", lambda m, k=kind: self._answered_by_house(k, m))
+        self.add_event(SCREENS + "changed", self.handle_house)
         for name, handler in (("channel", self.handle_screen_channel), ("subtitles", self.handle_screen_subtitles),
                               ("starts", self.handle_screen_starts), ("ended", self.handle_screen_ended)):
             self.gui.register_handler(name, handler)
@@ -162,6 +155,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
                                   ("listed", self.panel_listed), ("listed.turn", self.panel_listed_turn),
                                   ("listed.settings", self.panel_listed_settings), ("listed.save", self.panel_listed_save)):
             self.add_event(BUS + msg_type, handler)
+        self._listen_to_house()
         self._load_providers()
         self._teach()
         self.bus.emit(Message("ovos.local_only.status"))
@@ -209,9 +203,10 @@ class TVSkill(OVOSCommonPlaybackSkill):
             self._changed()
 
     def shutdown(self):
-        for timer in (self._learn, self._back, self._renew, self._alone, self._next_there, *[t for _, t in self._asks.values()]):
+        for timer in (self._learn, self._back, self._renew, self._alone):
             if timer:
                 timer.cancel()
+        self._end_house()
         for provider in self._providers.values():
             provider.shutdown()
 
@@ -227,13 +222,18 @@ class TVSkill(OVOSCommonPlaybackSkill):
         return country(self.location, self.lang)
 
     def _lineup(self):
-        """{"provider/channel": Channel}, in order: what can be seen here. The user's own come last."""
-        out = {}
+        """{"provider/channel": Channel}, in order: what can be seen here, last what the house lends."""
+        out = self._own_lineup()
+        return {**out, **self._lent_lineup(out)}
+
+    def _own_lineup(self, lang=None):
+        """The channels of the providers here, and then the user's own."""
+        out, lang = {}, lang or self.lang
         for name, provider in self._providers.items():
             if not self._is_on(name):
                 continue
             try:
-                for channel in provider.channels(self.lang, self._listing_country()):
+                for channel in provider.channels(lang, self._listing_country()):
                     wrong = fits(channel)
                     if wrong:
                         self.log.warning(f"channel {channel.id!r} of {name} is left out: {wrong}")
@@ -257,12 +257,14 @@ class TVSkill(OVOSCommonPlaybackSkill):
             c = self._house.get(channel) or {}
             return [Programme(p["start"], p["title"], p.get("end")) for p in (c.get("now"), c.get("next"))
                     if p and p.get("start") and p["start"] < end and (p.get("end") or end) > start]
-        try:
-            told = self._providers[name].programmes(id_, start, end, self.lang)
-        except Exception as e:  # noqa: BLE001
-            self.log.warning(f"no programme from {name}: {e}")
-            told = []
-        return told or self._from_listing(channel, start, end, ask)
+        self._refresh_lent()
+        told = []
+        if name in self._providers and self._is_on(name):
+            try:
+                told = self._providers[name].programmes(id_, start, end, self.lang)
+            except Exception as e:  # noqa: BLE001
+                self.log.warning(f"no programme from {name}: {e}")
+        return told or self._lent_programmes(channel, start, end) or self._from_listing(channel, start, end, ask)
 
     def _from_listing(self, channel, start, end, ask=False):
         """A provider may have a channel and not its programmes: the TV guide on the device has those of DR1, and France's has
@@ -397,6 +399,9 @@ class TVSkill(OVOSCommonPlaybackSkill):
                 for film in provider.find(said, self.lang)[:5]:
                     yield self._entry(f"{film.url}{MARK}{name}#{film.id}{where}", film.title, film.by or film.licence, 100 if norm(film.title) == said else 88,
                                       media_type, (film.end or film.start) - film.start)
+        for channel, film in self._lent_films(said)[:5] if len(said) > 3 else []:
+            yield self._entry(f"{film.url}{MARK}{channel.partition('/')[0]}#{film.id}{where}", film.title, film.by or film.licence,
+                              100 if norm(film.title) == said else 88, media_type, (film.end or film.start) - film.start)
 
     @staticmethod
     def _alike(said, things, key):
@@ -411,6 +416,9 @@ class TVSkill(OVOSCommonPlaybackSkill):
 
     def _ask_player(self, channel, room=None):
         """Voice, screen and panel go the same way as "play …": the media player starts it, and hands it to on_play."""
+        if self._screenless:                      # no player here to ask
+            self._send(channel=channel, room=room or "")
+            return
         lineup = self._lineup()
         where = "" if room is None else f"@{quote(room)}"
         entry = self._entry(self._uri(lineup[channel], channel) + where, lineup[channel].name, lineup[channel].sender).as_dict
@@ -420,17 +428,27 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self.play_media(entry)
 
     def on_play(self, message):
-        uri = message.data.get("uri") or (message.data.get("media") or {}).get("uri") or ""
+        """The media player hands it to us."""
+        media = {**(message.data.get("media") or {}), **{k: v for k, v in message.data.items() if k in ("uri", "title", "track") and v}}
+        if self._screenless and self._played[0] == media.get("uri") and self._now() - self._played[1] < 10:
+            return                                # _caught has it already
+        self._for(message)
+        self._play({"uri": media.get("uri") or "", "title": media.get("title") or media.get("track") or ""})
+
+    def _play(self, media):
+        uri = media["uri"]
         if self._alone:
             self._alone.cancel()
             self._alone = None
         ours, away, room = (uri.rpartition(MARK)[2] if MARK in uri else "").partition("@")
+        away = away or self._screenless
         if "#" in ours:
             name, _, film = ours.partition("#")
             if name == HOUSE_OWN:
-                self._send(item=unquote(film), title=message.data.get("title") or message.data.get("track") or "", room=unquote(room))
+                self._send(item=unquote(film), title=media["title"], room=unquote(room))
                 return
-            found = [f for f in self._providers[name].find(norm(message.data.get("title") or message.data.get("track")), self.lang) if f.id == film] if name in self._providers else []
+            found = [f for f in self._providers[name].find(norm(media["title"]), self.lang) if f.id == film] if name in self._providers else []
+            found = found or [f for _, f in self._lent_films(name=name, id_=film)]
             if found and away:
                 self._send(film=found[0], room=unquote(room))
             elif found:
@@ -444,6 +462,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
     def on_pause(self):
         if self._away:
             self._ask_house("pause", {"output": self._away["output"]})
+            self._tell_player(PlayerState.PAUSED)
             return True
         with self._lock:
             if not self._on:
@@ -456,6 +475,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
     def on_resume(self):
         if self._away:
             self._ask_house("resume", {"output": self._away["output"]})
+            self._tell_player(PlayerState.PLAYING)
             return True
         with self._lock:
             if not self._on:
@@ -466,6 +486,8 @@ class TVSkill(OVOSCommonPlaybackSkill):
 
     def handle_other_play(self, message):
         """The media player starts something else: one thing at a time."""
+        if self._caught(message):
+            return
         media = message.data.get("media") or {}
         if self._on and media.get("skill_id") != self.skill_id:
             self._turn_off(tell_player=False)
@@ -617,7 +639,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
             self._back = None
 
     def _zap(self, step):
-        lineup = list(self._lineup())
+        lineup = list(self._can_be_seen(self._lineup()))
         if not self._ready(lineup):
             return
         if not self._away:                        # those of the house aren't here
@@ -638,25 +660,6 @@ class TVSkill(OVOSCommonPlaybackSkill):
             self._ask_player(channel)
 
     # -- on another screen in the house --------------------------------------------------------
-
-    def _ask_house(self, kind, data, then=None, wait=HOUSE_ANSWERS):
-        """Ask the house's screens and speakers (ovos-PHAL-plugin-media-output, here or lent by the house). The answer
-        comes to `then`, None if there is none. It isn't waited for: in a browser nothing else would run."""
-        def give_up():
-            self._asks.pop(kind, None)
-            if then:
-                then(None)
-        if kind in self._asks:
-            self._asks.pop(kind)[1].cancel()
-        self._asks[kind] = (then, self._later(wait, give_up))
-        self.bus.emit(Message(HOUSE + kind, data, {"skill_id": self.skill_id}))
-
-    def _answered_by_house(self, kind, message):
-        then, timer = self._asks.pop(kind, (None, None))
-        if timer:
-            timer.cancel()
-        if then:
-            then(message.data or {})
 
     def _know_screens(self, answer):
         screens = [o for o in (answer or {}).get("outputs") or [] if o.get("video")]
@@ -683,12 +686,12 @@ class TVSkill(OVOSCommonPlaybackSkill):
         """Something changed among the house's outputs. When ours fell silent before the film was over, somebody has turned it off."""
         outputs = message.data.get("outputs") or []
         self._know_screens({"outputs": outputs})
-        away = self._away
-        ours = next((o for o in outputs if away and o.get("id") == away["output"]), None)
         now = self._now()
-        if away and now > away["since"] + 20 and (away["until"] is None or now < away["until"] - 20) and \
-                (ours is None or ours.get("state") in ("idle", "unavailable")):
-            self._come_home(tell=False)
+        for away in list(self._aways.values()):
+            ours = next((o for o in outputs if o.get("id") == away["output"]), None)
+            if now > away["since"] + 20 and (away["until"] is None or now < away["until"] - 20) and \
+                    (ours is None or ours.get("state") in ("idle", "unavailable")):
+                self._again(away["who"], self._come_home, False)
 
     def _place(self, said):
         """"in the living room" -> "living room"; None: nothing said."""
@@ -741,30 +744,49 @@ class TVSkill(OVOSCommonPlaybackSkill):
         else:
             what = self._film_to_send(film) if film and not film.mute else self._what_to_send(lineup[channel], channel) if channel in lineup else None
         if not what:
-            self._say("not_there")
+            if channel in lineup and lineup[channel].kind == PLAYER:
+                self._say("player_only", title=lineup[channel].name)
+            else:
+                self._say("not_there")
             return
         ask = {k: v for k, v in what.items() if v not in ("", 0, None)}
         ask.update({"video": True}, **({"output": output} if output else {"room": room} if room and not self._is_television(room) else {}))
+        anywhere, among = not item and "output" not in ask and "room" not in ask, (self._house.get(channel) or {}).get("outputs") or ()
 
         def answered(answer):
             error = ((answer or {}).get("error") or {}).get("code") if answer else "no_screen"
+            if error == "which" and anywhere and not self._screenless:
+                self._find_screen(lambda place: self._ask_house("play", {**ask, **place}, said_where), among=among)
+                return
+            said_where(answer, error)
+
+        def said_where(answer, error=None):
+            error = error or (((answer or {}).get("error") or {}).get("code") if answer else "no_screen")
             if error:
                 self._say({"which": "which", "not_there": "not_there", "cannot": "not_there"}.get(error, "no_screen" if error in ("no_screen", "no_room") else "screen_failed"))
                 return
-            first = not self._away
+            first = not output and self._who()[0] not in self._aways
             self._turn_off(tell_player=False)
             there = answer.get("output") or {}
             now = self._now()
             seconds = what.get("duration") or 0
             self._away = {"output": there.get("id") or "", "name": there.get("name") or there.get("room") or "", "channel": channel,
-                          "since": now, "until": now + seconds - what.get("start", 0) if seconds else None}
-            if self._next_there:
-                self._next_there.cancel()
-            self._next_there = self._later(self._away["until"] - now + 5, self._after_film) if self._away["until"] else None
+                          "since": now, "until": now + seconds - what.get("start", 0) if seconds else None, "timer": None, "who": self._who()}
+            self._channel = channel if channel in lineup else self._channel
+            if self._away["until"]:
+                self._film_ends_in(self._away["until"] - now + 5)
+            self._tell_player(PlayerState.PLAYING)
             if first:
                 self._say("on_screen", title=what["title"], screen=self._away["name"])
             self.bus.emit(Message(BUS + "shown", {"channel": channel, "film": film.title if film else what["title"], "output": self._away["output"]}))
-        self._ask_house("play", ask, answered)
+        if anywhere and self._screenless:
+            self._find_screen(lambda place: self._ask_house("play", {**ask, **place}, answered), among=among)
+        else:
+            self._ask_house("play", ask, answered)
+
+    def _film_ends_in(self, seconds):
+        who = self._who()
+        self._away["timer"] = self._later(seconds, lambda: self._again(who, self._after_film))
 
     def _is_television(self, room):
         """"… on the television": no room, but the one there is."""
@@ -784,7 +806,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
                 return
             state = (answer or {}).get("state")
             if state == "paused":
-                self._next_there = self._later(60, self._after_film)
+                self._film_ends_in(60)
             elif state in ("idle", "playing"):
                 self._send(channel=away["channel"], output=away["output"])
             else:
@@ -795,11 +817,10 @@ class TVSkill(OVOSCommonPlaybackSkill):
         """No longer on another screen. `tell`: stop it there."""
         if not self._away:
             return False
-        if self._next_there:
-            self._next_there.cancel()
         output, self._away = self._away["output"], None
         if tell:
             self._ask_house("stop", {"output": output})
+        self._tell_player(PlayerState.STOPPED)
         self.bus.emit(Message("ovos.common_play.player.state", {"state": PlayerState.STOPPED}))
         self.bus.emit(Message(BUS + "hidden", {}))
         return True
@@ -828,6 +849,8 @@ class TVSkill(OVOSCommonPlaybackSkill):
     def _answering(self, message):
         """The sentence we are doing something about. Emkay in a browser has one thread, so there we hear it as a
         sentence only when we are done, and it must not take the picture off the screen again."""
+        self._for(message)
+        self._ask_screen()
         self._answered = ([u.lower() for u in message.data.get("utterances") or [message.data.get("utterance") or ""]],
                           time.monotonic() + ANSWERED)
 
@@ -870,7 +893,8 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._local_only = bool(message.data.get("enabled"))
         if self._local_only:
             self._turn_off()
-            self._come_home()
+            for away in list(self._aways.values()):
+                self._again(away["who"], self._come_home)
 
     # -- from the screen ----------------------------------------------------------------------
 
@@ -919,7 +943,12 @@ class TVSkill(OVOSCommonPlaybackSkill):
         name = self._named(message, names)
         if self._ready(lineup):
             room = self._place(message.data.get("place"))
-            self._ask_player(names[name] if name else self._channel if self._channel in lineup else next(iter(lineup)), room)
+            self._ask_player(names[name] if name else self._first(lineup), room)
+
+    def _first(self, lineup):
+        """The channel that was on last, else the first."""
+        lineup = self._can_be_seen(lineup) or lineup
+        return self._channel if self._channel in lineup else next(iter(lineup))
 
     @intent_handler("start.intent")
     def handle_start(self, message):
@@ -927,7 +956,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._answering(message)
         lineup = self._lineup()
         if self._ready(lineup):
-            self._ask_player(self._channel if self._channel in lineup else next(iter(lineup)))
+            self._ask_player(self._first(lineup))
 
     def _where(self, message):
         room = norm(message.data.get("room"))
@@ -946,7 +975,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
                 self.handle_start(message)
             else:
                 self._screen_error(answer)
-        self._ask_house("power", {"on": True, **where}, answered)
+        self._ask_television("power", {"on": True, **where}, answered)
 
     @intent_handler("tv_off.intent")
     def handle_tv_off(self, message):
@@ -963,7 +992,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
                 self._come_home(tell=False)
             elif not self._come_home():
                 self._screen_error(answer)
-        self._ask_house("power", {"on": False, **where}, answered)
+        self._ask_television("power", {"on": False, **where}, answered)
 
     @intent_handler("source.intent")
     def handle_source(self, message):
@@ -978,7 +1007,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
                 self._say("no_source", source=source)
             else:
                 self._screen_error(answer)
-        self._ask_house("source", {"source": source, **self._where(message)}, answered)
+        self._ask_television("source", {"source": source, **self._where(message)}, answered)
 
     def _screen_error(self, answer):
         code = ((answer or {}).get("error") or {}).get("code") or "no_screen"
@@ -996,6 +1025,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
 
     @intent_handler("list.intent")
     def handle_list(self, message):
+        self._answering(message)
         names, texts = [c.name for c in self._lineup().values()], self._texts()
         if not names:
             self._say("no_channels")
@@ -1008,9 +1038,13 @@ class TVSkill(OVOSCommonPlaybackSkill):
 
     def can_stop(self, message=None) -> bool:
         """ovos-workshop asks before it stops a skill: only while the television is on."""
+        if self._screenless:
+            return self._has_there(message or dig_for_message())
         return self._on or bool(self._away)
 
     def stop(self):
+        if self._screenless and not self._has_there(dig_for_message()):
+            return False
         return self._come_home() or self._turn_off()
 
     # -- what is on television --------------------------------------------------------------------
@@ -1054,6 +1088,9 @@ class TVSkill(OVOSCommonPlaybackSkill):
         have = self._listed if self._listed and self._listed["asked"] == asked else None
         if have and (not ask or self._now() - have["made"] < STALE):
             return have["programmes"]
+        lent = None if asked[2] else self._lent_listing(asked[3])
+        if lent:                                  # the house has it: 20 megabytes need not come here too
+            return lent
         if ask and not self._local_only and listings.addresses(asked[1], asked[2], datetime.date.today()):
             try:
                 today = datetime.datetime.fromtimestamp(self._now(), datetime.timezone.utc).date()
@@ -1213,22 +1250,36 @@ class TVSkill(OVOSCommonPlaybackSkill):
         if channel not in self._lineup():
             self.bus.emit(message.response({"error": "unknown channel"}))
             return
+        self._for(message)
         self._ask_player(channel)
         self.bus.emit(message.response({"shown": channel}))
 
     def panel_hide(self, message):
-        self.bus.emit(message.response({"hidden": self._turn_off()}))
+        self._for(message)
+        self.bus.emit(message.response({"hidden": self._come_home() if self._screenless else self._turn_off()}))
 
     def panel_providers(self, message):
         items = []
         for name, p in self._providers.items():
             terms, on = getattr(p, "terms", None) or {}, self._is_on(name)
-            items.append({"id": name, "name": getattr(p, "title", "") or name, "about": terms.get(self.lang) or terms.get("en-US") or "",
+            about = terms.get(self.lang) or terms.get("en-US") or ""
+            if about and self._screenless:        # what is accepted here is lent
+                about += " " + self._texts()["say"]["lends"]
+            items.append({"id": name, "name": getattr(p, "title", "") or name, "about": about,
                           "on": on, "ask": bool(terms) and not on, "can": not terms and not on})
+        if house.BROWSER and self._lent["channels"]:
+            say, on = self._texts()["say"], LENT not in self._get("off")
+            items.append({"id": LENT, "name": say["lent_name"], "about": say["lent_about"], "on": on, "ask": False, "can": not on})
         self.bus.emit(message.response({"items": items}))
 
     def panel_turn(self, message):
         name = (message.data or {}).get("id")
+        if name == LENT and house.BROWSER:
+            on = LENT in self._get("off")
+            self._set("off", [n for n in self._get("off") if n != LENT] + ([] if on else [LENT]))
+            self._changed_channels()
+            self.bus.emit(message.response({"on": on}))
+            return
         if name not in self._providers:
             self.bus.emit(message.response({"error": "unknown provider"}))
             return
@@ -1290,7 +1341,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
     def panel_listed(self, message):
         """The channels the listings know, those chosen first."""
         self._listing()
-        names = (self._listed or {}).get("names") or []
+        names = (self._listed or {}).get("names") or (self._lent["names"] if house.BROWSER else [])
         chosen = {listings.key(n) for n in self._wanted()}
         items = [{"id": n, "name": n, "on": listings.key(n) in chosen} for n in dict.fromkeys([*self._wanted(), *names])
                  if n in names or listings.key(n) not in {listings.key(x) for x in names}]

@@ -34,7 +34,14 @@
   "tv_on": "Ik heb {screen} aangezet.",
   "tv_off": "Ik heb {screen} uitgezet.",
   "source": "{screen} staat op {source}.",
-  "no_source": "{source} heeft het niet."
+  "no_source": "{source} heeft het niet.",
+  "player_only": "{title} is alleen in de eigen speler te zien, dus ik kan het niet op een ander scherm tonen.",
+  "no_screens": "Ik ken geen scherm in huis dat dit kan tonen.",
+  "which_of": "In welke kamer: {list}?",
+  "or": "of",
+  "lent_name": "De zenders van het huis",
+  "lent_about": "Zenders en programma's die je huis aan deze Emkay uitleent.",
+  "lends": "Dit geldt ook voor wat het huis aan je Emkays uitleent."
  },
  "screen": {
   "next": "Volgende zender",

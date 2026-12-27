@@ -153,8 +153,10 @@ def test_the_announcer(skill):
     skill.handle_start(say("x"))
     skill.bus.emit(Message(f"{skill.skill_id}.starts", {"title": "Balloon Land", "year": "1935"}))
     assert skill.said == ["Now: Balloon Land, from 1935."]
-    ask(skill, "listed.save", country="", xmltv="", announcer=False)
     skill.bus.emit(Message(f"{skill.skill_id}.starts", {"title": "Balloon Land", "year": "1935"}))
+    assert len(skill.said) == 1                                     # the same card again: once is enough
+    ask(skill, "listed.save", country="", xmltv="", announcer=False)
+    skill.bus.emit(Message(f"{skill.skill_id}.starts", {"title": "Jack Frost", "year": "1935"}))
     assert len(skill.said) == 1
 
 

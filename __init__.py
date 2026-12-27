@@ -60,6 +60,8 @@ ANSWERED = 20
 NO_PLAYER = 3
 #: the listings are read again when they are older than this (seconds)
 STALE = 20 * 3600
+#: a film is announced once within this time (seconds)
+SAID = 300
 OWN = "own"
 #: the media player only takes real addresses, so ours stands behind one: "https://….mp4#tv=archive#film"
 MARK = "#tv="
@@ -96,6 +98,7 @@ class TVSkill(OVOSCommonPlaybackSkill):
         self._channel = None                     # the channel on, or last on: "provider/channel"
         self._film = None                        # one film by its name: {"film": Programme, "start": when, "at": seconds or None}
         self._speaking = False
+        self._announced = ("", 0)
         self._answered = ([], 0)
         self._local_only = False
         self._back = self._renew = self._alone = None    # timers
@@ -554,6 +557,10 @@ class TVSkill(OVOSCommonPlaybackSkill):
         d = message.data or {}
         if not self._get("announcer") or not self._shown or not d.get("title"):
             return
+        said, when = self._announced              # the picture was away a moment, and the card came again
+        if said == d["title"] and self._now() - when < SAID:
+            return
+        self._announced = (d["title"], self._now())
         say = self._texts()["say"]
         text = say["announce"].format(title=d["title"])
         if d.get("year"):

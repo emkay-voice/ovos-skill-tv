@@ -7,7 +7,7 @@
  "on": [
   "que hai en {N}",
   "que botan en {N}",
-  "que hai en {N} (esta noite|mañá|o luns|o martes|o mércores|o xoves|o venres|o sábado|o domingo)",
-  "que botan en {N} (esta noite|mañá|o luns|o martes|o mércores|o xoves|o venres|o sábado|o domingo)"
+  "que hai en {N} {day}",
+  "que botan en {N} {day}"
  ]
 }

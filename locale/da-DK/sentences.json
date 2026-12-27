@@ -8,7 +8,7 @@
   "hvad er der på {N}",
   "hvad kommer der på {N}",
   "hvad viser {N}",
-  "hvad er der på {N} (i aften|i morgen|på mandag|på tirsdag|på onsdag|på torsdag|på fredag|på lørdag|på søndag)",
-  "hvad kommer der på {N} (i aften|i morgen|på mandag|på tirsdag|på onsdag|på torsdag|på fredag|på lørdag|på søndag)"
+  "hvad er der på {N} {day}",
+  "hvad kommer der på {N} {day}"
  ]
 }

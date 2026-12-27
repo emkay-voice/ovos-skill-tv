@@ -7,7 +7,7 @@
  "on": [
   "cosa c'è su {N}",
   "cosa danno su {N}",
-  "cosa c'è su {N} (stasera|questa sera|domani|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)",
-  "cosa danno su {N} (stasera|questa sera|domani|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica)"
+  "cosa c'è su {N} {day}",
+  "cosa danno su {N} {day}"
  ]
 }

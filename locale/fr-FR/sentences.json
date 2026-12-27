@@ -7,7 +7,7 @@
  "on": [
   "qu'est-ce qu'il y a sur {N}",
   "que passe sur {N}",
-  "qu'est-ce qu'il y a sur {N} (ce soir|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)",
-  "que passe sur {N} (ce soir|demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)"
+  "qu'est-ce qu'il y a sur {N} {day}",
+  "que passe sur {N} {day}"
  ]
 }

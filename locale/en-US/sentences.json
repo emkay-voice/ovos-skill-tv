@@ -6,7 +6,7 @@
  "on": [
   "what is on {N}",
   "what's on {N}",
-  "what is on {N} (tonight|tomorrow|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday)",
-  "what's on {N} (tonight|tomorrow|on monday|on tuesday|on wednesday|on thursday|on friday|on saturday|on sunday)"
+  "what is on {N} {day}",
+  "what's on {N} {day}"
  ]
 }

@@ -6,7 +6,7 @@
  "on": [
   "was läuft auf {N}",
   "was kommt auf {N}",
-  "was läuft (heute abend|morgen|am montag|am dienstag|am mittwoch|am donnerstag|am freitag|am samstag|am sonntag) auf {N}",
-  "was kommt (heute abend|morgen|am montag|am dienstag|am mittwoch|am donnerstag|am freitag|am samstag|am sonntag) auf {N}"
+  "was läuft {day} auf {N}",
+  "was kommt {day} auf {N}"
  ]
 }

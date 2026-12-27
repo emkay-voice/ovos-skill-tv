@@ -427,7 +427,7 @@ class HouseMixin:
             return {}
         out, names = {}, {norm(c.name) for c in have.values()}
         for c in self._lent["channels"]:
-            if c["id"] in have or norm(c["name"]) in names or c["id"].partition("/")[0] in self._get("off") or c["kind"] == FILMS and not self._lent_programmes(c["id"], self._now(), self._now() + 1):
+            if c["id"] in have or norm(c["name"]) in names or c["id"].partition("/")[0] in self._get("off") or c["kind"] == FILMS and not self._has_films(c["id"]):
                 continue
             channel = Channel(**{k: v for k, v in c.items() if k in Channel.__dataclass_fields__ and k != "queue"},
                               queue=tuple((a, s) for a, s in c.get("queue") or []))
@@ -442,14 +442,19 @@ class HouseMixin:
             return [Programme(start=s, end=e, id=f, **rows["films"][f]) for s, e, f in rows["plan"] if s < end and e > start]
         return [Programme(s, t, e) for s, e, t in rows if s < end and (e or s + 1) > start]
 
+    def _has_films(self, id_):
+        rows = self._lent["programmes"].get(id_)
+        return isinstance(rows, dict) and any(end > self._now() for _, end, _ in reversed(rows["plan"]))
+
     def _lent_films(self, words="", name="", id_=""):
-        """[(channel, film)]: the house's films by their name, or the one with this id."""
+        """[(channel, film)]: the house's films by their name, or the one with this id. Only those found are made."""
         found = {}
-        for channel in self._lent["channels"] if BROWSER and LENT not in self._get("off") else []:
-            if not name or channel["id"].startswith(f"{name}/"):
-                for p in self._lent_programmes(channel["id"], 0, float("inf")) if channel["kind"] == FILMS else []:
-                    if p.id == id_ or words and words in norm(p.title):
-                        found.setdefault(p.id, (channel["id"], p))
+        for channel, rows in self._lent["programmes"].items() if BROWSER and LENT not in self._get("off") else []:
+            if isinstance(rows, dict) and (not name or channel.startswith(f"{name}/")):
+                for film, about in rows["films"].items():
+                    if film not in found and (film == id_ or words and words in norm(about["title"])):
+                        start, end = next(((s, e) for s, e, f in rows["plan"] if f == film), (0, 0))
+                        found[film] = (channel, Programme(start=start, end=end, id=film, **about))
         return sorted(found.values(), key=lambda f: norm(f[1].title) != words)
 
     def _refresh_lent(self):

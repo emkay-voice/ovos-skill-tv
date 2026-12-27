@@ -374,6 +374,9 @@ class TVSkill(house.HouseMixin, OVOSCommonPlaybackSkill):
     @ocp_search()
     def search_tv(self, phrase, media_type):
         """"Play UN TV", "play Big Buck Bunny": only what is named, never "some music"."""
+        yield from self._found(self._search(phrase, media_type))
+
+    def _search(self, phrase, media_type):
         if media_type not in MEDIA or self._local_only:
             return
         said, texts = norm(phrase), self._texts()
@@ -459,7 +462,7 @@ class TVSkill(house.HouseMixin, OVOSCommonPlaybackSkill):
             return
         self._start(ours or self._channel)
 
-    def on_pause(self):
+    def on_pause(self, message=None):
         if self._away:
             self._ask_house("pause", {"output": self._away["output"]})
             self._tell_player(PlayerState.PAUSED)
@@ -472,7 +475,7 @@ class TVSkill(house.HouseMixin, OVOSCommonPlaybackSkill):
             self._cancel_back()
         return True
 
-    def on_resume(self):
+    def on_resume(self, message=None):
         if self._away:
             self._ask_house("resume", {"output": self._away["output"]})
             self._tell_player(PlayerState.PLAYING)

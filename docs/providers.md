@@ -52,3 +52,9 @@ television goes by the clock, since it can't see into the player. A queue of one
 `find(words, lang)` gives films by name, so "play …" finds them. Give back only what was really named.
 `settings` is a dict that is kept; call `save()` after a change, and `changed()` when there are other channels than before.
 The whole contract is in [provider.py](../provider.py).
+
+## In a house
+
+A provider that is turned on in Emkay Home is lent to the house's Emkays: its channels and programmes, not its settings. `terms` should
+therefore be true for that too. The panel says it below them. A channel of the kind `player` can't be shown on another screen; if the
+source has a stream it allows others to show, use that.

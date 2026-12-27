@@ -147,6 +147,37 @@ def test_from_the_houses_ocp(home):
     assert home.sent[-1] == {"stop": "kodi:1"} and not home._aways
 
 
+def test_without_any_player(home):
+    """The house itself, or a voice device of Home Assistant's: OCP throws away what a skill plays, and asks the audio service."""
+    from ovos_utils.ocp import PlaybackType
+    found = list(home.search_tv("eu tv", 0))
+    assert [(e.playback, e.match_confidence) for e in found if e.title == "EU TV"] == [(PlaybackType.SKILL, 100), (PlaybackType.AUDIO, 99)]
+    stops = []
+    home.bus.on("mycroft.audio.service.stop", lambda m: stops.append(1))
+    m = says("emkay-2", "play eu tv").forward("mycroft.audio.service.play", {"tracks": [found[1].uri]})
+    home.bus.emit(m)
+    home.bus.emit(m.forward("ovos.audio.service.play", m.data))              # the same, under its other name
+    home.bus.emit(m.forward("ovos.utterance.handled"))
+    assert len(home.sent) == 1 and home.sent[0]["room"] == "Bedroom" and home._aways and stops
+    home.bus.emit(m.forward("mycroft.audio.service.play", {"tracks": ["https://a.b/c.mp3"]}))
+    assert len(home.sent) == 1
+
+
+def test_the_stable_workshop_says_who_pauses(home):
+    home.handle_watch(says("emkay-1", "show eu tv"))
+    assert home.on_pause(message=says("emkay-1", "x")) and home.on_resume(message=says("emkay-1", "x"))
+
+
+def test_the_question_can_be_answered(home):
+    from ovos_bus_client.session import Session
+    if not hasattr(Session, "add_converse_handler"):
+        pytest.skip("an ovos-bus-client from before this")
+    home.reply = "bedroom"
+    m = says("emkay-3", "show eu tv")
+    home.handle_watch(m)
+    assert home.skill_id in json.dumps(m.context["session"].get("converse_handlers"))
+
+
 def test_music_afterwards_is_what_pause_is_about(home):
     home.handle_watch(says("emkay-1", "show eu tv"))
     home.bus.emit(says("emkay-1", "x").forward("ovos.common_play.play", {"media": {"uri": "https://a.b/c.mp3", "skill_id": "radio"}}))

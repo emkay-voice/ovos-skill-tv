@@ -14,8 +14,9 @@ from pathlib import Path
 
 from ovos_broadcast_guide import norm
 from ovos_bus_client.message import Message
+from ovos_bus_client.session import SessionManager
 from ovos_bus_names import add_event_both
-from ovos_utils.ocp import PlayerState
+from ovos_utils.ocp import MediaEntry, PlaybackType, PlayerState
 
 from . import listings
 from .provider import FILMS, PLAYER, Channel, Programme, fits
@@ -61,6 +62,7 @@ class HouseMixin:
         self._to_ask = []
         self._lending = threading.Lock()
         self._played = (None, 0)                 # what OCP gave us last, and when: with a player of its own it comes twice
+        self._titles = {}                        # what OCP found here lately: {address: title}
 
     def _listen_to_house(self):
         self.add_event("gui.status.request.response", self.handle_screen_status)
@@ -78,6 +80,7 @@ class HouseMixin:
                                     ("listed", self.handle_lend_listed, self.handle_lent_listed)):
             self.add_event(GUIDE + kind, handler)
             self.add_event(GUIDE + kind + ".response", told)
+        add_event_both(self, "mycroft.audio.service.play", self.handle_nobody_plays)
         self._ask_screen()
         if BROWSER:
             try:
@@ -191,6 +194,30 @@ class HouseMixin:
             self._away["other"] = True
         return True
 
+    def _found(self, entries):
+        """What OCP finds, for one without a screen: it throws away all that a skill plays itself when the one asking has no
+        player (the house itself, a voice device of Home Assistant's), so each is there as sound too, a little less sure."""
+        for entry in entries:
+            yield entry
+            if self._screenless:
+                if len(self._titles) > 200:
+                    self._titles.clear()
+                self._titles[entry.uri] = entry.title
+                yield MediaEntry(uri=entry.uri, title=entry.title, artist=entry.artist, skill_id=self.skill_id, media_type=entry.media_type,
+                                 match_confidence=max(1, entry.match_confidence - 1), playback=PlaybackType.AUDIO, length=entry.length,
+                                 skill_icon=entry.skill_icon)
+
+    def handle_nobody_plays(self, message):
+        """OCP knows no player where one is talking, and gives the address to the audio service."""
+        tracks = (message.data or {}).get("tracks") or (message.data or {}).get("uris") or []
+        uri = next(iter([tracks] if isinstance(tracks, str) else tracks), "")
+        uri = uri if isinstance(uri, str) else next(iter(uri or []), "")
+        if not self._screenless or uri not in self._titles or self._played[0] == uri and self._now() - self._played[1] < 2:
+            return                                # not ours, or the same under its other name
+        self._played = (uri, self._now())
+        self.bus.emit(Message("mycroft.audio.service.stop", {}, {**message.context, PRIVATE: True}))       # if there is one after all
+        self._when_handled(message, lambda: self._play_there(message, {"uri": uri, "title": self._titles.get(uri)}))
+
     def _when_handled(self, message, then):
         """When OCP is done with the sentence. We may have a question, and what the end of a sentence says of the session goes
         for the next one: a question asked before it would be forgotten, and its answer taken for something else."""
@@ -265,9 +292,14 @@ class HouseMixin:
         texts, names = self._texts(), {(o.get("room") or o.get("name") or o["id"]): o for o in outputs}
         *first, last = names
         listed = f"{', '.join(first)} {texts['say']['or']} {last}"
+        message = self._who()[1]
+        session = SessionManager.get(message)
+        if hasattr(session, "add_converse_handler"):      # it may be OCP that brought us here, and no sentence of ours: then the
+            session.add_converse_handler(self.skill_id)   # answer would go elsewhere
+            message.context["session"] = session.serialize()
         # the message as an argument: the answer comes from the one we asked. Not waiting for the end of our own words: an
         # Emkay elsewhere may not say when that is, and an answer typed meanwhile counts too
-        said = norm(self.get_response(texts["say"]["which_of"].format(list=listed), num_retries=0, message=self._who()[1], wait=False) or "")
+        said = norm(self.get_response(texts["say"]["which_of"].format(list=listed), num_retries=0, message=message, wait=False) or "")
         if not said:
             return
         for name in sorted(names, key=len, reverse=True):

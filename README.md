@@ -1,7 +1,7 @@
 # <img src='https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png' card_color='#1565C0' width='50' height='50' style='vertical-align:bottom'/> TV
 
 A television without channels, and a TV guide you can ask. The channels come from *providers* you install, or from
-addresses you add yourself. Made for [Emkay](https://emkay.ai), works on any OpenVoiceOS with a screen that shows web pages.
+addresses you add yourself. Made for [Emkay](https://emkay.ai), works on any OpenVoiceOS with a screen that shows web pages, or with one [in the house](#in-a-house-without-a-screen).
 
 This is an alpha.
 
@@ -73,6 +73,28 @@ first 25 channels, "play …" all of them.
 
 A television Home Assistant knows can also be turned on and off, and its input or app chosen. Which screens take a picture
 depends on their integration; many can only be turned on and off.
+
+## In a house without a screen
+
+[Emkay Home](https://github.com/emkay-voice/emkay-home), or any OpenVoiceOS with no screen of its own, runs the skill too. The
+picture then goes to one of the house's screens:
+
+1. in the room you said: "show the space channel in the living room";
+2. else where you are, when the house knows which room your device is in and there is a screen;
+3. else on the only screen there is;
+4. else it asks: "In which room: living room or bedroom?" No answer: it does nothing.
+
+Several people can have something on at once. "Next channel", "pause" and "stop" are about what *you* put on.
+
+A channel that can only be seen in the station's own player can't be shown this way, since that is a web page, and it says so.
+
+**The house lends its channels** to the Emkays that think for themselves, with
+[ovos-PHAL-plugin-peers](https://github.com/emkay-voice/ovos-PHAL-plugin-peers): the channels, what is on them and the TV guide, so a phone
+doesn't have to fetch it all. The picture still comes straight from the station.
+
+- Only providers that are turned on in the house are lent. Terms you accept in the house cover what the house lends.
+- Your own channels are never lent, as an address may hold a password.
+- On an Emkay, "The house's channels" can be turned off in the control panel. A provider without terms that is turned off there stays off.
 
 ## The TV guide
 

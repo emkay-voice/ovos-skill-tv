@@ -35,7 +35,54 @@ emits:
     when: a television in the house is turned on or off by voice
   ovos.media.output.source:
     when: its input or app is chosen by voice
+  gui.status.request:
+    when: 'not in a browser: the skill starts, and somebody asks it something – is there a screen here?'
+  ovos.home.site.get:
+    when: there are more screens in the house and no room was said – asks which room the one asking is in
+  ovos.common_play.stop:
+    when: in a house without a screen, when OCP has sent one of our channels to the device that asked – it is told to leave it. Also "turn off the TV"
+  mycroft.audio.service.stop:
+    when: the same, when OCP knows no player there and gave it to the audio service
+  ovos.common_play.status.response:
+    when: 'something of ours starts, pauses or stops on a screen in the house – OCP is told, for the one who asked: "pause" is then heard'
+  ovos.tv.guide.channels:
+    when: in a browser, when the skill starts, when the devices of the house change and when what the house told is older than four hours – asks the TV skill in the house, lent by peers
+  ovos.tv.guide.programmes:
+    when: the house told its channels – asks what is on them, one channel of films or four others at a time
+  ovos.tv.guide.listed:
+    when: the same – asks for the TV guide's channels that are followed here, one at a time
 listens:
+  ovos.tv.guide.channels:
+    does: 'not in a browser: tells the channels of the providers turned on here, to an Emkay that borrows them. The user''s own channels and those of a screen are not in it'
+    group: read
+    data:
+      lang: the language to name them in, as da-DK
+    reply: '{channels: [{id, name, kind, sender, why, says, url, site, any_language, queue}], listed: [name], names: [name]}'
+  ovos.tv.guide.programmes:
+    does: 'not in a browser: tells what is on up to four of them: films for a day, others for a week'
+    group: read
+    data:
+      channels: their ids
+      lang: as above
+    reply: '{programmes: {id: [[start, end, title]]}}, and for a channel of films {id: {films: {film: {title, url, …}}, plan: [[start, end, film]]}}'
+  ovos.tv.guide.listed:
+    does: 'not in a browser: tells what is on one of the channels of the TV guide'
+    group: read
+    data:
+      name: the channel, as in listed
+    reply: '{name, rows}'
+  gui.status.request.response:
+    does: learns whether there is a screen here; without one the picture goes to one of the house's
+  mycroft.gui.connected:
+    does: there is a screen after all
+  mycroft.audio.service.play:
+    does: 'in a house without a screen: OCP knows no player where one talks from. A channel of ours goes to one of the house''s screens'
+  ovos.common_play.pause:
+    does: 'in a house without a screen: pauses what the one asking has on a screen. The same with resume, next, previous and stop, and with mycroft.audio.service.*'
+  ovos.utterance.handled:
+    does: OCP is done with a sentence that found a channel of ours – now the picture is sent, or the room asked for
+  ovos.peers.changed:
+    does: 'in a browser: asks the house for its channels'
   ovos.media.output.changed:
     does: learns which rooms have a screen, and that what it showed on one was stopped there
   ovos.tv.channels:

@@ -19,4 +19,8 @@
 {"utterance": "coloca os canais de tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "liga os canais de televisão", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "mostra os canais de tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "desliga a tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "desligue a televisão", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "liga a tv", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "ligue a televisão", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "quando passa o jornal nacional", "lang": "pt-BR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

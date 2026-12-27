@@ -1,4 +1,15 @@
 {
+ "in": [
+  "na",
+  "no",
+  "en"
+ ],
+ "television": [
+  "a tele",
+  "a televisión",
+  "o televisor",
+  "tele"
+ ],
  "say": {
   "announce": "Agora: {title}.",
   "announce_year": "Agora: {title}, de {year}.",
@@ -12,7 +23,16 @@
   "no_channels": "A televisión aínda non ten canles. Podes engadir un provedor ou unha canle propia no panel de control.",
   "list": "Estas son as canles: {list}.",
   "and": "e",
-  "local_only": "Agora non saio deste dispositivo, e a tele en directo vén de internet."
+  "local_only": "Agora non saio deste dispositivo, e a tele en directo vén de internet.",
+  "on_screen": "{title} vese en {screen}.",
+  "not_there": "Esa canle non se pode amosar noutra pantalla.",
+  "no_screen": "Non coñezo ningunha pantalla alí.",
+  "which": "Hai máis dunha pantalla. Di en que cuarto.",
+  "screen_failed": "A pantalla dixo que non.",
+  "tv_on": "Acendín {screen}.",
+  "tv_off": "Apaguei {screen}.",
+  "source": "{screen} está en {source}.",
+  "no_source": "Non ten {source}."
  },
  "screen": {
   "next": "Canle seguinte",

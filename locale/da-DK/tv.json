@@ -1,4 +1,14 @@
 {
+ "in": [
+  "i",
+  "på"
+ ],
+ "television": [
+  "fjernsynet",
+  "tv",
+  "tvet",
+  "tv et"
+ ],
  "say": {
   "announce": "Nu: {title}.",
   "announce_year": "Nu: {title}, fra {year}.",
@@ -12,7 +22,16 @@
   "no_channels": "Fjernsynet har ingen kanaler endnu. Du kan tilføje en udbyder eller din egen kanal i kontrolpanelet.",
   "list": "Der er de her kanaler: {list}.",
   "and": "og",
-  "local_only": "Jeg holder mig til denne enhed lige nu, og live tv kommer fra nettet."
+  "local_only": "Jeg holder mig til denne enhed lige nu, og live tv kommer fra nettet.",
+  "on_screen": "{title} vises på {screen}.",
+  "not_there": "Den kanal kan ikke vises på en anden skærm.",
+  "no_screen": "Jeg kender ingen skærm dér.",
+  "which": "Der er mere end én skærm. Sig hvilket rum.",
+  "screen_failed": "Skærmen sagde nej.",
+  "tv_on": "Jeg har tændt {screen}.",
+  "tv_off": "Jeg har slukket {screen}.",
+  "source": "{screen} står på {source}.",
+  "no_source": "Den har ikke {source}."
  },
  "screen": {
   "next": "Næste kanal",

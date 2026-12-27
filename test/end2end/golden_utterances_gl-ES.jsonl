@@ -19,4 +19,10 @@
 {"utterance": "pon as canles de tv", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "acende as canles de televisión", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "amosa as canles de tv", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "apaga a tele", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "apaga a televisión", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "apaga o televisor", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "acende a tele", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "acende a televisión", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "acende o televisor", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "cando botan o telexornal", "lang": "gl-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

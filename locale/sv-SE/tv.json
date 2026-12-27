@@ -1,4 +1,14 @@
 {
+ "in": [
+  "i",
+  "på"
+ ],
+ "television": [
+  "teven",
+  "tvn",
+  "tv",
+  "teve"
+ ],
  "say": {
   "announce": "Nu: {title}.",
   "announce_year": "Nu: {title}, från {year}.",
@@ -12,7 +22,16 @@
   "no_channels": "Teven har inga kanaler än. Du kan lägga till en leverantör eller en egen kanal i kontrollpanelen.",
   "list": "De här kanalerna sänder: {list}.",
   "and": "och",
-  "local_only": "Jag håller mig till den här enheten just nu, och live tv kommer från nätet."
+  "local_only": "Jag håller mig till den här enheten just nu, och live tv kommer från nätet.",
+  "on_screen": "{title} visas på {screen}.",
+  "not_there": "Den kanalen kan inte visas på en annan skärm.",
+  "no_screen": "Jag känner inte till någon skärm där.",
+  "which": "Det finns mer än en skärm. Säg vilket rum.",
+  "screen_failed": "Skärmen sa nej.",
+  "tv_on": "Jag har satt på {screen}.",
+  "tv_off": "Jag har stängt av {screen}.",
+  "source": "{screen} står på {source}.",
+  "no_source": "Den har inte {source}."
  },
  "screen": {
   "next": "Nästa kanal",

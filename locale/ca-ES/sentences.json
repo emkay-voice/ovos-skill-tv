@@ -1,4 +1,5 @@
 {
+ "in": "(a la|al|a)",
  "watch": [
   "(posa|mostra|obre|reprodueix) {N}",
   "(canvia|ves) a {N}",

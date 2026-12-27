@@ -19,4 +19,10 @@
 {"utterance": "slå på tv kanalene", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "start tv kanalene", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "vis tv kanalene", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "slå av tv", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "slå av tven", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "slå av fjernsynet", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "slå på tv", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "slå på tven", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "slå på fjernsynet", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "når går dagsrevyen på tv", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

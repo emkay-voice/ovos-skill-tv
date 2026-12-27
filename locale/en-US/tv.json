@@ -1,4 +1,16 @@
 {
+ "in": [
+  "in the",
+  "on the",
+  "in",
+  "on"
+ ],
+ "television": [
+  "the tv",
+  "tv",
+  "the television",
+  "television"
+ ],
  "say": {
   "announce": "Now: {title}.",
   "announce_year": "Now: {title}, from {year}.",
@@ -12,7 +24,16 @@
   "no_channels": "The television has no channels yet. You can add a provider or a channel of your own in the control panel.",
   "list": "These channels are on: {list}.",
   "and": "and",
-  "local_only": "I am keeping to this device right now, and live TV comes from the internet."
+  "local_only": "I am keeping to this device right now, and live TV comes from the internet.",
+  "on_screen": "{title} is on {screen}.",
+  "not_there": "That channel can't be shown on another screen.",
+  "no_screen": "I don't know of a screen there.",
+  "which": "There is more than one screen. Say which room.",
+  "screen_failed": "The screen said no.",
+  "tv_on": "I have turned on {screen}.",
+  "tv_off": "I have turned off {screen}.",
+  "source": "{screen} is on {source}.",
+  "no_source": "It has no {source}."
  },
  "screen": {
   "next": "Next channel",

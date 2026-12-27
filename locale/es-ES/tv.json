@@ -1,4 +1,15 @@
 {
+ "in": [
+  "en la",
+  "en el",
+  "en"
+ ],
+ "television": [
+  "la tele",
+  "la televisión",
+  "el televisor",
+  "tele"
+ ],
  "say": {
   "announce": "Ahora: {title}.",
   "announce_year": "Ahora: {title}, de {year}.",
@@ -12,7 +23,16 @@
   "no_channels": "La televisión aún no tiene canales. Puedes añadir un proveedor o un canal propio en el panel de control.",
   "list": "Estos son los canales: {list}.",
   "and": "y",
-  "local_only": "Ahora no salgo de este dispositivo, y la tele en directo viene de internet."
+  "local_only": "Ahora no salgo de este dispositivo, y la tele en directo viene de internet.",
+  "on_screen": "{title} se ve en {screen}.",
+  "not_there": "Ese canal no se puede ver en otra pantalla.",
+  "no_screen": "No conozco ninguna pantalla allí.",
+  "which": "Hay más de una pantalla. Di en qué habitación.",
+  "screen_failed": "La pantalla ha dicho que no.",
+  "tv_on": "He encendido {screen}.",
+  "tv_off": "He apagado {screen}.",
+  "source": "{screen} está en {source}.",
+  "no_source": "No tiene {source}."
  },
  "screen": {
   "next": "Canal siguiente",

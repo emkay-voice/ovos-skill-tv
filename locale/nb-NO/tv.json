@@ -1,4 +1,13 @@
 {
+ "in": [
+  "i",
+  "på"
+ ],
+ "television": [
+  "tv",
+  "tven",
+  "fjernsynet"
+ ],
  "say": {
   "announce": "Nå: {title}.",
   "announce_year": "Nå: {title}, fra {year}.",
@@ -12,7 +21,16 @@
   "no_channels": "Fjernsynet har ingen kanaler ennå. Du kan legge til en leverandør eller din egen kanal i kontrollpanelet.",
   "list": "Disse kanalene sender: {list}.",
   "and": "og",
-  "local_only": "Jeg holder meg til denne enheten akkurat nå, og live tv kommer fra nettet."
+  "local_only": "Jeg holder meg til denne enheten akkurat nå, og live tv kommer fra nettet.",
+  "on_screen": "{title} vises på {screen}.",
+  "not_there": "Den kanalen kan ikke vises på en annen skjerm.",
+  "no_screen": "Jeg kjenner ingen skjerm der.",
+  "which": "Det er mer enn én skjerm. Si hvilket rom.",
+  "screen_failed": "Skjermen sa nei.",
+  "tv_on": "Jeg har slått på {screen}.",
+  "tv_off": "Jeg har slått av {screen}.",
+  "source": "{screen} står på {source}.",
+  "no_source": "Den har ikke {source}."
  },
  "screen": {
   "next": "Neste kanal",

@@ -19,4 +19,9 @@
 {"utterance": "allume les chaînes de télé", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "mets les chaînes de télévision", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "montre les chaînes de télé", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "éteins la télé", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "éteins la télévision", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "éteins le téléviseur", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "allume la télé", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "allume le téléviseur", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "quand passe le journal à la télé", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

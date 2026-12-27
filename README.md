@@ -15,6 +15,8 @@ This is an alpha.
 - "Which films are on TV on Friday?", "is there any sport on TV tonight?"
 - "When is Barnaby on TV?", "when is Barnaby on Friday?"
 - "Pause", "continue", "stop"
+- "Show the space channel in the living room", "play Big Buck Bunny on the TV" – [on another screen](#on-another-screen-in-the-house)
+- "Turn on the TV in the living room", "switch the TV to HDMI 1", "open Netflix on the TV"
 
 ## Copyright
 
@@ -42,6 +44,24 @@ Install one, and its channels are there at once. Turn a provider off again in th
 In the control panel (Television → your own channels): the address of one stream (HLS, `https://….m3u8`) and a name, or
 the address of a list (M3U) from your own television provider. A browser can only play a stream whose station allows
 other pages to read it; if one stays black, that is mostly why. The addresses stay in the skill's settings on the device.
+
+## On another screen in the house
+
+With [ovos-PHAL-plugin-media-output](https://github.com/emkay-voice/ovos-PHAL-plugin-media-output) on the device, or lent by an Emkay
+Home, the picture can go to a screen in a room:
+
+| Screen | Plugin |
+|---|---|
+| Kodi (LibreELEC, OSMC, CoreELEC, a PC) | [ovos-media-output-plugin-kodi](https://github.com/emkay-voice/ovos-media-output-plugin-kodi) |
+| Chromecast, and televisions with one built in | [ovos-media-output-plugin-cast](https://github.com/emkay-voice/ovos-media-output-plugin-cast) |
+| what Home Assistant knows (Sony, LG, Samsung, Android TV, Apple TV …) | [ovos-media-output-plugin-ha](https://github.com/emkay-voice/ovos-media-output-plugin-ha) |
+
+The screen fetches the film or the stream itself. "Pause", "next channel" and "stop" then mean what is on over there, and a channel of
+films goes on with the next one. Not everything can be sent: a station's own player (UN TV, YouTube) is a web page, and a film we show
+without its sound would have it there.
+
+A television Home Assistant knows can also be turned on and off, and its input or app chosen. Which screens take a picture
+depends on their integration; many can only be turned on and off.
 
 ## The TV guide
 

@@ -19,4 +19,10 @@
 {"utterance": "turn on the tv channels", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "start the tv channels", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "show the tv channels", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
+{"utterance": "turn off the tv", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "turn off the television", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "turn the tv off", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
+{"utterance": "turn on the tv", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "turn on the television", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "turn the tv on", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "when is the news on tv", "lang": "en-US", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}

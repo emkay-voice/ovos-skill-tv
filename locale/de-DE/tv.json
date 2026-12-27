@@ -1,4 +1,16 @@
 {
+ "in": [
+  "im",
+  "in der",
+  "in",
+  "auf dem",
+  "auf"
+ ],
+ "television": [
+  "fernseher",
+  "dem fernseher",
+  "tv"
+ ],
  "say": {
   "announce": "Jetzt: {title}.",
   "announce_year": "Jetzt: {title}, aus dem Jahr {year}.",
@@ -12,7 +24,16 @@
   "no_channels": "Der Fernseher hat noch keine Kanäle. Du kannst im Kontrollzentrum einen Anbieter oder einen eigenen Kanal hinzufügen.",
   "list": "Diese Kanäle laufen: {list}.",
   "and": "und",
-  "local_only": "Ich bleibe gerade auf diesem Gerät, und Live-TV kommt aus dem Internet."
+  "local_only": "Ich bleibe gerade auf diesem Gerät, und Live-TV kommt aus dem Internet.",
+  "on_screen": "{title} läuft auf {screen}.",
+  "not_there": "Dieser Kanal kann nicht auf einem anderen Bildschirm gezeigt werden.",
+  "no_screen": "Dort kenne ich keinen Bildschirm.",
+  "which": "Es gibt mehr als einen Bildschirm. Sag, in welchem Raum.",
+  "screen_failed": "Der Bildschirm hat abgelehnt.",
+  "tv_on": "Ich habe {screen} eingeschaltet.",
+  "tv_off": "Ich habe {screen} ausgeschaltet.",
+  "source": "{screen} steht auf {source}.",
+  "no_source": "{source} gibt es dort nicht."
  },
  "screen": {
   "next": "Nächster Kanal",

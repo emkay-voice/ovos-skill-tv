@@ -26,12 +26,17 @@ def test_texts(lang):
 @pytest.mark.parametrize("lang", LANGS)
 def test_sentences(lang):
     seen = set()
+    for name in ("tv_on", "tv_off", "source"):
+        lines = (ROOT / "locale" / lang / f"{name}.intent").read_text(encoding="utf-8").splitlines()
+        assert len(lines) >= 2 and all(("{source}" in x) == (name == "source") and "{W}" not in x and x == x.lower() for x in lines), (lang, name)
     for name in INTENTS:
         for line in (ROOT / "locale" / lang / f"{name}.intent").read_text(encoding="utf-8").splitlines():
             assert line.count("(") == line.count(")") and line == line.lower().replace("{D}", "") and line not in seen, (lang, line)
             assert slots(line) == (["{programme}"] if name == "when" else [])
             seen.add(line)
     for name, lines in load(ROOT / "locale" / lang / "sentences.json").items():
+        if name == "in":
+            continue
         assert lines and all("{N}" in line and "{D}" not in line for line in lines), (lang, name)
 
 

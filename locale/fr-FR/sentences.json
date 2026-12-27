@@ -1,4 +1,5 @@
 {
+ "in": "(dans la|dans le|dans|sur la|sur le|sur)",
  "watch": [
   "(mets|montre|ouvre|joue) {N}",
   "(passe|va) sur {N}",

@@ -1,4 +1,15 @@
 {
+ "in": [
+  "a la",
+  "al",
+  "a"
+ ],
+ "television": [
+  "la tele",
+  "la televisió",
+  "el televisor",
+  "tele"
+ ],
  "say": {
   "announce": "Ara: {title}.",
   "announce_year": "Ara: {title}, de {year}.",
@@ -12,7 +23,16 @@
   "no_channels": "La televisió encara no té canals. Pots afegir un proveïdor o un canal propi al tauler de control.",
   "list": "Aquests són els canals: {list}.",
   "and": "i",
-  "local_only": "Ara no surto d'aquest dispositiu, i la tele en directe ve d'internet."
+  "local_only": "Ara no surto d'aquest dispositiu, i la tele en directe ve d'internet.",
+  "on_screen": "{title} es veu a {screen}.",
+  "not_there": "Aquest canal no es pot mostrar en una altra pantalla.",
+  "no_screen": "No conec cap pantalla allà.",
+  "which": "Hi ha més d'una pantalla. Digues a quina habitació.",
+  "screen_failed": "La pantalla ha dit que no.",
+  "tv_on": "He engegat {screen}.",
+  "tv_off": "He apagat {screen}.",
+  "source": "{screen} està a {source}.",
+  "no_source": "No té {source}."
  },
  "screen": {
   "next": "Canal següent",

@@ -1,4 +1,5 @@
 {
+ "in": "(na|no|em)",
  "watch": [
   "(coloca|mostra|abre|toca) {N}",
   "(muda|vai) para {N}",

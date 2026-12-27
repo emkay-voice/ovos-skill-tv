@@ -1,4 +1,5 @@
 {
+ "in": "(nella|nel|in|sulla|su)",
  "watch": [
   "(metti|mostra|apri|riproduci) {N}",
   "(cambia|vai) su {N}",

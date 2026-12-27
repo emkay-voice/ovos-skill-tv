@@ -15,7 +15,25 @@ emits:
       state: stopped
   ovos.local_only.status:
     when: the skill starts – asks whether the device keeps to itself
+  ovos.media.output.play:
+    when: a film, a stream or a channel is asked for on another screen in the house
+  ovos.media.output.get:
+    when: the skill starts – asks which rooms have a screen
+  ovos.media.output.state:
+    when: the film on another screen should be over – asks whether it is
+  ovos.media.output.pause:
+    when: what is on another screen is paused
+  ovos.media.output.resume:
+    when: it goes on
+  ovos.media.output.stop:
+    when: it is stopped
+  ovos.media.output.power:
+    when: a television in the house is turned on or off by voice
+  ovos.media.output.source:
+    when: its input or app is chosen by voice
 listens:
+  ovos.media.output.changed:
+    does: learns which rooms have a screen, and that what it showed on one was stopped there
   ovos.tv.channels:
     does: 'control panel: the channels, who sends each, and what is on now'
     group: read

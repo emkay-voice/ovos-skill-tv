@@ -1,4 +1,5 @@
 {
+ "in": "(in de|in het|op de|in|op)",
  "watch": [
   "(toon|bekijk|speel|open) {N}",
   "(schakel|ga) naar {N}",

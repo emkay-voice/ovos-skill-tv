@@ -1,4 +1,17 @@
 {
+ "in": [
+  "in de",
+  "in het",
+  "op de",
+  "in",
+  "op"
+ ],
+ "television": [
+  "de tv",
+  "tv",
+  "de televisie",
+  "televisie"
+ ],
  "say": {
   "announce": "Nu: {title}.",
   "announce_year": "Nu: {title}, uit {year}.",
@@ -12,7 +25,16 @@
   "no_channels": "De televisie heeft nog geen zenders. Je kunt in het bedieningspaneel een aanbieder of een eigen zender toevoegen.",
   "list": "Deze zenders zijn er: {list}.",
   "and": "en",
-  "local_only": "Ik blijf nu op dit apparaat, en live tv komt van internet."
+  "local_only": "Ik blijf nu op dit apparaat, en live tv komt van internet.",
+  "on_screen": "{title} is te zien op {screen}.",
+  "not_there": "Die zender kan niet op een ander scherm worden getoond.",
+  "no_screen": "Ik ken daar geen scherm.",
+  "which": "Er is meer dan één scherm. Zeg in welke kamer.",
+  "screen_failed": "Het scherm zei nee.",
+  "tv_on": "Ik heb {screen} aangezet.",
+  "tv_off": "Ik heb {screen} uitgezet.",
+  "source": "{screen} staat op {source}.",
+  "no_source": "{source} heeft het niet."
  },
  "screen": {
   "next": "Volgende zender",

@@ -1,4 +1,17 @@
 {
+ "in": [
+  "dans la",
+  "dans le",
+  "dans",
+  "sur la",
+  "sur le",
+  "sur"
+ ],
+ "television": [
+  "la télé",
+  "la télévision",
+  "télé"
+ ],
  "say": {
   "announce": "Maintenant : {title}.",
   "announce_year": "Maintenant : {title}, de {year}.",
@@ -12,7 +25,16 @@
   "no_channels": "La télévision n'a pas encore de chaînes. Tu peux ajouter un fournisseur ou ta propre chaîne dans le panneau de contrôle.",
   "list": "Voici les chaînes : {list}.",
   "and": "et",
-  "local_only": "Je reste sur cet appareil pour le moment, et la télé en direct vient d'internet."
+  "local_only": "Je reste sur cet appareil pour le moment, et la télé en direct vient d'internet.",
+  "on_screen": "{title} passe sur {screen}.",
+  "not_there": "Cette chaîne ne peut pas être montrée sur un autre écran.",
+  "no_screen": "Je ne connais pas d'écran là.",
+  "which": "Il y a plus d'un écran. Dis dans quelle pièce.",
+  "screen_failed": "L'écran a refusé.",
+  "tv_on": "J'ai allumé {screen}.",
+  "tv_off": "J'ai éteint {screen}.",
+  "source": "{screen} est sur {source}.",
+  "no_source": "Il n'a pas {source}."
  },
  "screen": {
   "next": "Chaîne suivante",

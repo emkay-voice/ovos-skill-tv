@@ -1,4 +1,14 @@
 {
+ "in": [
+  "na",
+  "no",
+  "em"
+ ],
+ "television": [
+  "televisão",
+  "a televisão",
+  "tv"
+ ],
  "say": {
   "announce": "Agora: {title}.",
   "announce_year": "Agora: {title}, de {year}.",
@@ -12,7 +22,16 @@
   "no_channels": "A televisão ainda não tem canais. Você pode adicionar um provedor ou um canal próprio no painel de controle.",
   "list": "Estes são os canais: {list}.",
   "and": "e",
-  "local_only": "Agora não saio deste dispositivo, e a TV ao vivo vem da internet."
+  "local_only": "Agora não saio deste dispositivo, e a TV ao vivo vem da internet.",
+  "on_screen": "{title} está em {screen}.",
+  "not_there": "Esse canal não pode ser mostrado em outra tela.",
+  "no_screen": "Não conheço nenhuma tela aí.",
+  "which": "Há mais de uma tela. Diga em qual cômodo.",
+  "screen_failed": "A tela disse que não.",
+  "tv_on": "Liguei {screen}.",
+  "tv_off": "Desliguei {screen}.",
+  "source": "{screen} está em {source}.",
+  "no_source": "Não tem {source}."
  },
  "screen": {
   "next": "Canal seguinte",

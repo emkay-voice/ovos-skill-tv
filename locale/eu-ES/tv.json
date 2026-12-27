@@ -1,4 +1,9 @@
 {
+ "in": [],
+ "television": [
+  "telebista",
+  "telebistan"
+ ],
  "say": {
   "announce": "Orain: {title}.",
   "announce_year": "Orain: {title}, {year} urtekoa.",
@@ -12,7 +17,16 @@
   "no_channels": "Telebistak ez du kanalik oraindik. Hornitzaile bat edo zure kanal bat gehi dezakezu kontrol panelean.",
   "list": "Hauek dira kanalak: {list}.",
   "and": "eta",
-  "local_only": "Orain gailu honetan geratzen naiz, eta zuzeneko telebista internetetik dator."
+  "local_only": "Orain gailu honetan geratzen naiz, eta zuzeneko telebista internetetik dator.",
+  "on_screen": "{title} {screen} pantailan dago.",
+  "not_there": "Kanal hori ezin da beste pantaila batean erakutsi.",
+  "no_screen": "Ez dut han pantailarik ezagutzen.",
+  "which": "Pantaila bat baino gehiago dago. Esan zein gelatan.",
+  "screen_failed": "Pantailak ezetz esan du.",
+  "tv_on": "{screen} piztu dut.",
+  "tv_off": "{screen} itzali dut.",
+  "source": "{screen}: {source}.",
+  "no_source": "Ez du {source}."
  },
  "screen": {
   "next": "Hurrengo kanala",

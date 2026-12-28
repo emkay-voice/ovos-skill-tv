@@ -122,6 +122,46 @@ news, weather and what is on every day (`highlights.py`). It goes by the lists' 
 new; where a channel has no categories (DR), by the title and the first words of the description. So it can guess wrong. When
 the television is off, the screen shows the same first and then everything else, channel by channel.
 
+## Without the control panel
+
+The settings are in `~/.config/mycroft/skills/ovos-skill-tv.emkay-voice/settings.json`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `country` | `""` | Whose TV guide, as `"DK"`. Empty: where the device is |
+| `listed` | `[]` | The channels to know the programmes of, by their names in the guide. Empty: some of the country's largest |
+| `xmltv` | `""` | The address of your own TV guide (XMLTV), starting with `https://`. It is then used instead |
+| `announcer` | `true` | Say what a film is when it starts |
+| `subtitles` | `true` | Show subtitles when a film has them |
+| `own` | `[]` | Your own channels: `{"id": …, "name": …, "url": …}`. `id` is a short name of your own, different for each, `name` is what you say, and `url` starts with `https://` and is a stream (`.m3u8`) |
+| `off` | `[]` | Providers that are turned off, by name |
+| `accepted` | `[]` | Providers with terms that you have read and accept, by name. They are off until they stand here |
+| `providers` | `{}` | Each provider's own settings, by its name |
+
+For example, the Swedish TV guide, and no words before a film:
+
+```json
+{
+  "country": "SE",
+  "announcer": false
+}
+```
+
+OpenVoiceOS makes the file the first time the skill runs: add your lines inside its `{ }` and keep the rest. Restart OpenVoiceOS afterwards.
+
+**Providers.** Their names are `archive`, `public`, `youtube`, `peertube`, `twitch`, `dr` and `dk-regions`. Those without terms
+are on when they are installed: write the name in `off` to turn one off. The others have something to accept first, so how to
+turn them on stands in their own READMEs, next to the terms:
+[dr](https://github.com/emkay-voice/ovos-tv-provider-dr#without-the-control-panel),
+[dk-regions](https://github.com/emkay-voice/ovos-tv-provider-dk-regions#without-the-control-panel) and
+[twitch](https://github.com/emkay-voice/ovos-tv-provider-twitch#without-the-control-panel). The settings that go in `providers`
+are in [archive](https://github.com/emkay-voice/ovos-tv-provider-archive#without-the-control-panel),
+[youtube](https://github.com/emkay-voice/ovos-tv-provider-youtube#without-the-control-panel),
+[peertube](https://github.com/emkay-voice/ovos-tv-provider-peertube#without-the-control-panel) and
+[twitch](https://github.com/emkay-voice/ovos-tv-provider-twitch#without-the-control-panel).
+
+Your own channels are yours to judge: see [Copyright](#copyright).
+
 ## How it works
 
 **Through the media player.** Everything plays through OVOS' own media player (OCP), so "pause", "next" and "stop" work as

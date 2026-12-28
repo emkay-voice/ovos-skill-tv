@@ -8,11 +8,21 @@ emits:
       channel: provider/channel, like archive/cartoons
       film: or the title of one film asked for by name
   ovos.tv.hidden:
-    when: the television was turned off (not when it only steps aside while someone talks)
-  ovos.common_play.player.state:
-    when: the television was turned off by itself – tells the media player it has stopped
-    data:
-      state: stopped
+    when: the television was turned off, or goes on to another channel (not when it only steps aside while someone talks)
+  ovos.common_play.SEI.get:
+    when: somebody asks for a channel – can the media player here show a web page (`webplayer`)?
+  ovos.common_play.play:
+    when: a channel is asked for by voice, on the screen or in the control panel – a video at `webplayer//tv/<channel>`, with the channels beside it as the playlist
+    data: media, playlist, disambiguation, announce_end
+  ovos.common_play.playlist.set:
+    when: the media player went on to another channel, or somebody changed it on the screen – the channels beside that one
+    data: tracks
+  ovos.webplayer.changed:
+    when: there are other channels than before while the television is on – the screen asks for the page again
+    data: address
+  ovos.tv.find:
+    when: OCP looks for something to play and runs in another process than the skill – what is called so?
+    data: phrase, lang
   ovos.local_only.status:
     when: the skill starts – asks whether the device keeps to itself
   ovos.media.output.play:
@@ -40,7 +50,7 @@ emits:
   ovos.home.site.get:
     when: there are more screens in the house and no room was said – asks which room the one asking is in
   ovos.common_play.stop:
-    when: in a house without a screen, when OCP has sent one of our channels to the device that asked – it is told to leave it. Also "turn off the TV"
+    when: in a house without a screen, when OCP has sent one of our channels to the device that asked – it is told to leave it. Also when the television is turned off here, and when a screen in the house can't show it
   mycroft.audio.service.stop:
     when: the same, when OCP knows no player there and gave it to the audio service
   ovos.common_play.status.response:
@@ -52,6 +62,30 @@ emits:
   ovos.tv.guide.listed:
     when: the same – asks for the TV guide's channels that are followed here, one at a time
 listens:
+  ovos.webplayer.page.get:
+    does: 'the screen has one of our addresses (`tv/…`) and asks what to show: the television''s own page, or a station''s player'
+    data:
+      address: 'tv/<provider>/<channel>, or tv/<provider>#<film>#<title>, and @<room> after it for a screen in the house'
+      at: seconds seen of it so far
+    reply: '{html or url, skill_id, seconds: ask again then}, {elsewhere: true} when it goes to a screen in the house, or {error}'
+  ovos.webplayer.paused:
+    does: what the media player has of ours is paused – so is the screen in the house, when it is there
+    data: address
+  ovos.webplayer.resumed:
+    does: the same – it goes on
+    data: address
+  ovos.webplayer.closed:
+    does: the same – it was stopped, or something else plays
+    data: address
+  ovos.common_play.SEI.get.response:
+    does: learns whether the media player here can show it
+  ovos.tv.find:
+    does: 'finds channels and films by name, for the media provider in OCP''s process'
+    group: read
+    data:
+      phrase: what is to be played
+      lang: as da-DK
+    reply: '{found: [{uri, name, sender, sure, sound, film, seconds}]}'
   ovos.tv.guide.channels:
     does: 'not in a browser: tells the channels of the providers turned on here, to an Emkay that borrows them. The user''s own channels and those of a screen are not in it'
     group: read
@@ -165,9 +199,7 @@ listens:
   ovos-skill-tv.emkay-voice.ended:
     does: the one film asked for by name is over – the television turns off
   ovos.common_play.play:
-    does: the media player starts something else – the television turns off
-  gui.page.show:
-    does: another skill shows a page – one that keeps the screen turns the television off, any other is waited for
+    does: 'in a house without a screen: a channel of ours on its way to the device that asked is sent to a screen instead'
   ovos.local_only.changed:
     does: turns the television off while the device keeps to itself
     data:
@@ -184,15 +216,3 @@ listens:
     does: looks for providers that were installed or removed
   ovos.pip.uninstall.complete:
     does: looks for providers that were installed or removed
-  recognizer_loop:record_begin:
-    does: someone talks to the assistant – the television steps aside
-  recognizer_loop:utterance:
-    does: someone talks to the assistant – the television steps aside
-  recognizer_loop:wakeword:
-    does: someone talks to the assistant – the television steps aside
-  recognizer_loop:audio_output_start:
-    does: the assistant speaks – the television stays away meanwhile
-  recognizer_loop:audio_output_end:
-    does: the assistant is done speaking – the television comes back a little later
-  speak:
-    does: the assistant says something – the television steps aside

@@ -1,7 +1,7 @@
 # <img src='https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png' card_color='#1565C0' width='50' height='50' style='vertical-align:bottom'/> TV
 
 A television without channels, and a TV guide you can ask. The channels come from *providers* you install, or from
-addresses you add yourself. Made for [Emkay](https://emkay.ai), works on any OpenVoiceOS with a screen that shows web pages, or with one [in the house](#in-a-house-without-a-screen).
+addresses you add yourself. Made for [Emkay](https://emkay.ai), works on any OpenVoiceOS with [a screen that can show it](#the-screen), or with one [in the house](#in-a-house-without-a-screen).
 
 This is an alpha.
 
@@ -51,6 +51,13 @@ Install one of the others, and its channels are there at once. Turn a provider o
 In the control panel (Television → your own channels): the address of one stream (HLS, `https://….m3u8`) and a name, or
 the address of a list (M3U) from your own television provider. A browser can only play a stream whose station allows
 other pages to read it; if one stays black, that is mostly why. The addresses stay in the skill's settings on the device.
+
+## The screen
+
+The picture is shown by ovos-media, OpenVoiceOS' media service, with
+[ovos-video-plugin-browser](https://github.com/emkay-voice/ovos-video-plugin-browser): the screen in a browser. Emkay has both. On
+another OpenVoiceOS you install that plugin and turn it on, as its README says. A device that can't show the picture says so, and plays
+nothing.
 
 ## On another screen in the house
 
@@ -165,11 +172,13 @@ Your own channels are yours to judge: see [Copyright](#copyright).
 ## How it works
 
 **Through the media player.** Everything plays through OVOS' own media player (OCP), so "pause", "next" and "stop" work as
-they do for music, and only one thing plays at a time. OCP hands the picture back to this skill to show
-(`PlaybackType.SKILL`), and that goes for a station's own player too.
+they do for music, and only one thing plays at a time. "Play …" is found by a small media provider in this package (`media.py`). OCP
+gets a video at an address of ours, such as `webplayer//tv/archive/space`, and the screen asks this skill what to show there. "Next" is
+the next channel.
 
-**It steps aside when you talk.** Say the wake word and the picture leaves the screen and goes quiet, so you can hear and be
-heard. A few seconds after the conversation it is back. A channel has gone on meanwhile; a film you asked for has waited.
+**It steps aside when you talk.** The picture leaves the screen and goes quiet, so you can hear and be heard, and comes back
+afterwards – after another skill's page too, when that has been there its time. A channel has gone on meanwhile; a film you asked for
+has waited.
 
 **Three kinds of channel**: *films* that follow each other by the clock, a *stream*, and a station's *own player*, which is shown
 exactly as the station made it, with nothing on top. On that one, change channel by voice. A player that has one page for

@@ -14,7 +14,7 @@
 
 """The television. It has no channels of its own: they come from providers (small packages, see provider.py) and from
 what the user adds. Everything plays through OVOS' media player (OCP), so "play", "pause", "next" and "stop" are the same as
-for music: media.py finds it for "play …", and the screen (ovos-audio-plugin-browser) asks here what to show at an address.
+for music: media.py finds it for "play …", and the screen (ovos-video-plugin-browser) asks here what to show at an address.
 It also knows what is on ordinary television (listings.py). See README.md.
 """
 import datetime

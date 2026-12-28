@@ -293,3 +293,20 @@ def test_the_days_to_read():
     day = datetime.date(2026, 12, 27)
     assert [a[-15:-5] for _, a in listings.addresses("FR", "", day, 2, 0)] == ["2026-12-27", "2026-12-28"]
     assert len(listings.addresses("FR", "", day)) == 8
+
+
+def test_ovos_media_provider_tv_is_told(skill):
+    """What finds "play …" may run in another process: it hears what we know, and that we stop."""
+    told = []
+    skill.bus.on("ovos.tv.told", lambda m: told.append(m.data))
+    skill._know_screens({"outputs": [{"id": "a", "video": True, "room": "Bedroom"}]})
+    skill.bus.emit(Message("ovos.tv.told.get"))
+    assert [t["rooms"] for t in told] == [["Bedroom"], ["Bedroom"]] and search(skill, "un tv in the bedroom") == [("webplayer//tv/live/un@bedroom", 100)]
+    skill.shutdown()
+    assert told[-1] == {} and search(skill, "un tv") == [("webplayer//https://player.example.org/?x=1", 100)]
+
+
+def test_a_channel_turned_off_leaves_the_screen(skill):
+    skill.handle_watch(say("show eu tv"))
+    ask(skill, "provider.turn", id="live")
+    assert not skill.can_stop() and not skill.player.address

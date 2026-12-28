@@ -125,13 +125,13 @@ def test_from_the_houses_ocp(home):
         "uri": "https://live.example.org/a.m3u8#tv=live/eu", "title": "EU TV", "skill_id": home.skill_id}})
     m.context["destination"] = "HiveMind"
     home.bus.emit(m)
+    assert not stops
+    next(t for t in home.timers if t.seconds < 1).fn()                       # it has begun
     assert not home.sent and not home.said                                   # OCP isn't done yet: a question would be forgotten
     home.bus.emit(says("emkay-2", "x").forward("ovos.utterance.handled"))
     assert not home.sent
     home.bus.emit(m.forward("ovos.utterance.handled"))
     assert stops == ["HiveMind"] and home.sent[0]["room"] == "Living room" and home.said == ["EU TV is on Kodi in the living room."]
-    home.on_play(Message("x", {"uri": "https://live.example.org/a.m3u8#tv=live/eu"}, m.context))      # a player that hands it over too
-    assert len(home.sent) == 1
     for name, kind in (("pause", "pause"), ("resume", "resume")):
         heard = []
         home.bus.once(f"ovos.media.output.{kind}", lambda m, h=heard: h.append(m.data))
@@ -149,23 +149,19 @@ def test_from_the_houses_ocp(home):
 
 def test_without_any_player(home):
     """The house itself, or a voice device of Home Assistant's: OCP throws away what a skill plays, and asks the audio service."""
-    from ovos_utils.ocp import PlaybackType
-    found = list(home.search_tv("eu tv", 0))
-    assert [(e.playback, e.match_confidence) for e in found if e.title == "EU TV"] == [(PlaybackType.SKILL, 100), (PlaybackType.AUDIO, 99)]
+    from test_skill import releases
+    found = releases(home, "eu tv")
+    assert [(r.work.media_type.value, r.match_confidence) for r in found] == [("radio", 1.0), ("tv", 0.99)]
+    assert found[0].uri == "https://live.example.org/a.m3u8#tv=live/eu"
     stops = []
     home.bus.on("mycroft.audio.service.stop", lambda m: stops.append(1))
-    m = says("emkay-2", "play eu tv").forward("mycroft.audio.service.play", {"tracks": [found[1].uri]})
+    m = says("emkay-2", "play eu tv").forward("mycroft.audio.service.play", {"tracks": [found[0].uri]})
     home.bus.emit(m)
     home.bus.emit(m.forward("ovos.audio.service.play", m.data))              # the same, under its other name
     home.bus.emit(m.forward("ovos.utterance.handled"))
     assert len(home.sent) == 1 and home.sent[0]["room"] == "Bedroom" and home._aways and stops
     home.bus.emit(m.forward("mycroft.audio.service.play", {"tracks": ["https://a.b/c.mp3"]}))
     assert len(home.sent) == 1
-
-
-def test_the_stable_workshop_says_who_pauses(home):
-    home.handle_watch(says("emkay-1", "show eu tv"))
-    assert home.on_pause(message=says("emkay-1", "x")) and home.on_resume(message=says("emkay-1", "x"))
 
 
 def test_the_question_can_be_answered(home):
@@ -188,7 +184,7 @@ def test_music_afterwards_is_what_pause_is_about(home):
 
 def test_a_film_by_its_name(home):
     home.bus.emit(says("emkay-2", "x").forward("ovos.common_play.play", {"media": {
-        "uri": "https://example.org/bbb.mp4#tv=films#bbb", "title": "Big Buck Bunny", "skill_id": home.skill_id}}))
+        "uri": "https://example.org/bbb.mp4#tv=films#bbb#Big%20Buck%20Bunny", "title": "Big Buck Bunny", "skill_id": home.skill_id}}))
     home.timers[-1].fn()                                                     # an older OpenVoiceOS doesn't say when
     assert home.sent[0]["uri"] == "https://example.org/bbb.mp4" and home.sent[0]["room"] == "Bedroom"
 
@@ -298,8 +294,8 @@ def test_the_houses_channels_here(borrowed):
 def test_a_borrowed_film_by_its_name(borrowed):
     from test_skill import search
     uri, sure = search(borrowed, "cartoons </script> 1")[0]
-    assert uri == "https://example.org/f.mp4#tv=films#cartoons1"
-    borrowed.on_play(Message("x", {"uri": uri, "title": "cartoons </script> 1"}))
+    assert uri == "webplayer//tv/films#cartoons1#cartoons%20%3C%2Fscript%3E%201"
+    borrowed.player.start(uri)
     assert borrowed._film["film"].id == "cartoons1"
 
 

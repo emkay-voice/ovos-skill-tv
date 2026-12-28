@@ -4,9 +4,9 @@ import json
 import pytest
 from conftest import NOON
 from ovos_bus_client.message import Message
-from ovos_skill_tv import LOADS
+from ovos_skill_tv import LOADS, media
 from ovos_skill_tv.provider import Channel, fits
-from ovos_utils.ocp import MediaType, PlaybackType
+from ovos_utils.ocp import PlaybackType
 
 
 def say(text, **data):
@@ -24,73 +24,60 @@ def ask(skill, name, /, **data):
     return answers[0]
 
 
-def back(skill):
-    timer = skill._back
-    assert timer and not timer.cancelled
-    timer.fn()
-
-
 def test_channels_come_from_the_providers(skill):
     assert list(skill._lineup()) == ["films/cartoons", "films/space", "live/un", "live/eu"]     # "bad" says not who sends it
 
 
 def test_everything_goes_through_the_media_player(skill):
     skill.handle_start(say("turn on the tv channels"))
-    assert skill.asked[0]["uri"].endswith("#tv=films/cartoons") and skill.asked[0]["playback"] == PlaybackType.SKILL
-    assert skill._alone is None                                    # it answered, so nothing is started twice
+    assert skill.asked[0]["uri"] == "webplayer//tv/films/cartoons" and skill.asked[0]["playback"] == PlaybackType.VIDEO
     p = params(skill.pages[0])
     assert p["channel"] == "films/cartoons" and [c["kind"] for c in p["channels"]] == ["films", "films", "player", "stream"]
     assert p["channels"][3]["url"].endswith(".m3u8") and p["channels"][2]["url"] == ""
     assert "cartoons </script>" not in skill.pages[0]              # a title can't end the script
+    assert skill.player.answer["skill_id"] == skill.skill_id and skill.player.answer["seconds"] and skill.can_stop()
 
 
-def test_without_a_media_player_it_shows_itself(skill):
-    skill.play_media = lambda entry: None
-    skill.handle_start(say("turn on the tv channels"))
-    assert not skill.pages
-    skill._alone.fn()
-    assert len(skill.pages) == 1
+@pytest.mark.parametrize("schemes", [[], ["youtube"], None])
+def test_a_device_that_cannot_show_it_says_so(skill, schemes):
+    skill.player.schemes = schemes
+    skill.handle_watch(say("show eu tv"))
+    if schemes is None:                                            # no media player at all
+        skill.timers[-1].fn()
+    assert not skill.asked and skill.said == ["I don't know of a screen in the house that can show it."] and not skill.can_stop()
 
 
 def test_a_stations_own_player_is_shown_as_it_is(skill):
     skill.handle_watch(say("show un tv"))
-    assert skill.pages == ["https://player.example.org/?x=1"]
+    assert skill.pages == ["https://player.example.org/?x=1"] and "seconds" not in skill.player.answer
+
+
+def queue(skill, *pages):
+    un = skill._providers["live"].channels("en-US", "US")[0]
+    un.queue = pages
+    skill._providers["live"].channels = lambda lang, country: [un]
+    skill.handle_watch(say("show un tv"))
 
 
 def test_a_players_queue(skill):
     """One video's page after the other, by the clock; after a break it goes on where it was."""
-    un = skill._providers["live"].channels("en-US", "US")[0]
-    un.queue = (("https://v.example.org/a?start={at}", 100), ("https://v.example.org/b?start={at}", 200))
-    skill._providers["live"].channels = lambda lang, country: [un]
+    queue(skill, ("https://v.example.org/a?start={at}", 100), ("https://v.example.org/b?start={at}", 200))
+    assert skill.pages[-1] == "https://v.example.org/a?start=0" and skill.player.answer["seconds"] == 100 + LOADS
+    skill.player.get(LOADS + 40)                                   # it was paused, and loads once more
+    assert skill.pages[-1] == "https://v.example.org/a?start=40" and skill.player.answer["seconds"] == 60 + LOADS
+    skill.player.get(LOADS + 40 + 60 + LOADS)
+    assert skill.pages[-1] == "https://v.example.org/b?start=0" and skill.player.answer["seconds"] == 200 + LOADS
+    skill.player.get(3 * LOADS + 299)                              # whole seconds: a little less
+    assert skill.pages[-1] == "https://v.example.org/a?start=0"    # round again
     skill.handle_watch(say("show un tv"))
-    skill._now = lambda: NOON + LOADS + 40
-    skill.on_pause()
-    skill._now = lambda: NOON + 900
-    skill.on_resume()
-    assert skill.pages == ["https://v.example.org/a?start=0", "https://v.example.org/a?start=40"] and skill._renew.seconds == 60 + LOADS
-    skill._renew.fn()
-    assert skill.pages[-1] == "https://v.example.org/b?start=0" and skill._renew.seconds == 200 + LOADS
-    skill._renew.fn()
-    assert skill.pages[-1] == "https://v.example.org/a?start=0"                  # round again
-    skill.handle_watch(say("show un tv"))
-    skill._now = lambda: NOON + 5000
-    skill.on_pause(), skill.on_resume()
-    assert skill.pages[-1] == "https://v.example.org/b?start=0"                  # it was over
-    skill._turn_off()
-    shown = len(skill.pages)
-    skill._next_in_queue()
-    assert len(skill.pages) == shown
+    assert skill.pages[-1] == "https://v.example.org/a?start=0"
 
 
 def test_a_queue_of_one_begins_again_itself(skill):
     """The screen doesn't load the same address twice."""
-    un = skill._providers["live"].channels("en-US", "US")[0]
-    un.queue = (("https://v.example.org/a?loop=1&start={at}", 100),)
-    skill._providers["live"].channels = lambda lang, country: [un]
-    skill.handle_watch(say("show un tv"))
-    assert skill._renew is None or skill._renew.cancelled
-    skill._now = lambda: NOON + LOADS + 230
-    skill.on_pause(), skill.on_resume()
+    queue(skill, ("https://v.example.org/a?loop=1&start={at}", 100))
+    assert "seconds" not in skill.player.answer
+    skill.player.get(LOADS + 230)
     assert skill.pages[-1] == "https://v.example.org/a?loop=1&start=30"
 
 
@@ -114,79 +101,119 @@ def test_next_and_previous_go_round(skill):
         seen.append(skill._channel)
     assert seen == ["films/cartoons", "films/space", "live/un", "live/eu", "films/cartoons"]
     skill._zap(-1)
-    assert skill._channel == "live/eu" and len(skill.asked) == 1    # the media player has it already
+    assert skill._channel == "live/eu"
 
 
-def search(skill, words, kind=MediaType.VIDEO):
-    return [(e.uri, e.match_confidence) for e in skill.search_tv(words, kind)]
+def test_next_to_the_media_player_goes_round_too(skill):
+    """It has the channels beside the one shown, and gets new ones each time."""
+    skill.handle_watch(say("show the space channel"))
+    seen = []
+    for by in (1, 1, 1, 1, -1, -1):
+        skill.player.step(by)
+        seen.append(skill._channel)
+    assert seen == ["live/un", "live/eu", "films/cartoons", "films/space", "films/cartoons", "live/eu"] and len(skill.asked) == 1
+    assert len(skill.player.playlist) == 4 and len({e["uri"] for e in skill.player.playlist}) == 4
+
+
+def test_changed_on_the_screen(skill):
+    skill.handle_start(say("x"))
+    skill.handle_screen_channel(Message("x", {"channel": "films/space"}))
+    assert len(skill.pages) == 1 and [e["title"] for e in skill.player.playlist] == ["Cartoons", "Space", "UN TV", "EU TV"]
+    skill.player.get(30)                                           # it stepped aside, and is back
+    assert params(skill.pages[-1])["channel"] == "films/space"
+    skill.handle_screen_channel(Message("x", {"channel": "live/un"}))
+    assert skill.pages[-1] == "https://player.example.org/?x=1" and skill.asked[-1]["uri"] == "webplayer//tv/live/un"
+    skill.handle_start(say("x"))
+    skill.handle_screen_channel(Message("x", {"channel": "live/eu"}))
+    skill.handle_watch(say("show un tv"))
+    assert skill._channel == "live/un"
+
+
+def search(skill, words):
+    return [(e["uri"], e["sure"]) for e in skill.find(Message("x", {"phrase": words}))]
 
 
 def test_what_the_media_player_finds(skill):
-    assert search(skill, "un tv", MediaType.GENERIC) == [("https://player.example.org/?x=1#tv=live/un", 100)]
-    assert search(skill, "the movie Big Buck Bunny", MediaType.MOVIE) == [("https://example.org/bbb.mp4#tv=films#bbb", 100)]
-    assert search(skill, "some jazz", MediaType.GENERIC) == [] and search(skill, "un tv", MediaType.MUSIC) == []
+    assert search(skill, "un tv") == [("webplayer//tv/live/un", 100)]
+    assert search(skill, "the movie Big Buck Bunny") == [("webplayer//tv/films#bbb#Big%20Buck%20Bunny", 100)]
+    assert search(skill, "some jazz") == []
     ask(skill, "provider.turn", id="films")
     assert search(skill, "big buck bunny") == []
 
 
-def test_the_media_player_takes_the_addresses(skill):
-    """OCP drops what doesn't start like something that can be played."""
-    for words in ("un tv", "the cartoon channel", "big buck bunny"):
-        assert search(skill, words)[0][0].startswith("https://")
+def releases(skill, words, **more):
+    from mediavocab import Signals
+    media.running(skill)
+    return media.TVMediaProvider().search(Signals.as_query(title=words), "en-US", **more)
+
+
+def test_in_mediavocab(skill):
+    channel, = releases(skill, "un tv")
+    assert (channel.uri, channel.work.title, str(channel.work.media_type.value), channel.match_confidence) == ("webplayer//tv/live/un", "UN TV", "tv", 1.0)
+    film, = releases(skill, "big buck bunny")
+    assert film.work.runtime == 610 and film.work.extra["artist"] == "Blender" and film.work.media_type.value == "movie"
+    assert releases(skill, "un tv", supported_playback_types={"audio"}) == [] and releases(skill, "") == []
+
+
+def test_ocp_in_another_process(skill, monkeypatch):
+    """It is asked over the bus."""
+    media.running(None)
+    monkeypatch.setattr(media, "_bus", skill.bus)
+    from mediavocab import Signals
+    assert [r.uri for r in media.TVMediaProvider().search(Signals.as_query(title="un tv"), "en-US")] == ["webplayer//tv/live/un"]
 
 
 def test_a_film_by_name_plays_once_from_the_start(skill):
-    skill.on_play(Message("x", {"uri": "https://example.org/bbb.mp4#tv=films#bbb", "track": "Big Buck Bunny"}))     # as OCP calls it
+    uri = search(skill, "big buck bunny")[0][0]
+    stops = []
+    skill.bus.on("ovos.common_play.stop", stops.append)
+    skill.player.start(uri)
     p = params(skill.pages[0])
-    assert p["one"] and p["films"][0]["title"] == "Big Buck Bunny" and p["channels"][0]["plan"] == [[NOON, 0]]
-    skill._now = lambda: NOON + 100
-    skill.on_pause()
+    assert p["one"] and p["films"][0]["title"] == "Big Buck Bunny" and p["channels"][0]["plan"] == [[NOON, 0]] and not skill.player.playlist
     skill._now = lambda: NOON + 500
-    skill.on_resume()
+    skill.player.get(100)
     assert params(skill.pages[1])["channels"][0]["plan"][0][0] == NOON + 400        # 100 seconds in, as it was left
     skill.bus.emit(Message(f"{skill.skill_id}.ended"))
-    assert not skill.can_stop()
+    assert not skill.can_stop() and len(stops) == 1
 
 
-@pytest.mark.parametrize("name", ["recognizer_loop:wakeword", "recognizer_loop:utterance", "ovos.utterance.handle", "speak"])
-def test_it_steps_aside_and_comes_back(skill, name):
-    skill.handle_start(say("turn on the tv channels"))
-    skill.bus.emit(Message(name, {"utterance": "x"}))
-    assert skill.released == 1 and skill.can_stop()
-    back(skill)
-    assert len(skill.pages) == 2 and skill._shown
+def test_an_address_nobody_knows(skill):
+    for tail in ("tv/gone/channel", "tv/films#gone#Gone"):
+        skill.player.start(f"webplayer//{tail}")
+        assert skill.player.answer["error"] and not skill.can_stop() and not skill.pages
+    skill.player.answer = None
+    skill.player.start("webplayer//radio/p1")                      # another skill's
+    assert skill.player.answer is None
 
 
-def test_the_sentence_that_turned_it_on_comes_late(skill):
-    skill.handle_watch(say("show the space channel"))
-    skill.bus.emit(Message("recognizer_loop:utterance", {"utterances": ["Show the space channel"]}))
-    assert skill._shown
-    skill.bus.emit(Message("recognizer_loop:utterance", {"utterances": ["what time is it"]}))
-    assert not skill._shown
-
-
-def test_stop_and_other_pages(skill):
+def test_stop_and_something_else(skill):
+    told = []
+    skill.bus.on("ovos.tv.hidden", told.append)
     skill.handle_start(say("x"))
-    skill.bus.emit(Message("gui.page.show", {"__from": "ovos.common_play", "__idle": True}))
-    assert skill._shown                                             # the media player's page is about us
-    skill.bus.emit(Message("gui.page.show", {"__from": "weather", "__idle": 25}))
-    assert skill._back.seconds == 25 and skill.can_stop()
-    skill.bus.emit(Message("gui.page.show", {"__from": "game", "__idle": True}))
-    assert not skill.can_stop() and skill.stop() is False
-    skill.handle_start(say("x"))
-    assert skill.stop() is True
-
-
-def test_one_thing_plays_at_a_time(skill):
+    assert skill.stop() is True and not skill.player.address and not skill.can_stop() and len(told) == 1
+    assert skill.stop() is False
     skill.handle_start(say("x"))
     skill.bus.emit(Message("ovos.common_play.play", {"media": {"uri": "https://example.org/a.mp3", "skill_id": "radio"}}))
-    assert not skill.can_stop()
+    assert not skill.can_stop() and len(told) == 2
+
+
+def test_other_channels_while_it_is_on(skill):
+    changed = []
+    skill.bus.on("ovos.webplayer.changed", lambda m: changed.append(m.data["address"]))
+    skill.handle_start(say("x"))
+    skill._changed()
+    assert changed == ["tv/films/cartoons"]
+    skill.handle_watch(say("show un tv"))
+    skill._changed()
+    assert len(changed) == 1                                       # a player would begin again
 
 
 def test_local_only_and_no_channels(skill):
     skill.bus.emit(Message("ovos.local_only.changed", {"enabled": True}))
     skill.handle_start(say("x"))
     assert not skill.pages and search(skill, "un tv") == []
+    skill.player.start("webplayer//tv/live/un")
+    assert skill.player.answer["error"] and not skill.pages
     skill.bus.emit(Message("ovos.local_only.changed", {"enabled": False}))
     for name in ("films", "live"):
         ask(skill, "provider.turn", id=name)
@@ -248,7 +275,7 @@ def test_a_list(skill):
 def test_the_control_panel(skill):
     items = ask(skill, "channels")["items"]
     assert items[3]["now"] == "A debate" and items[3]["sender"] == "The EU"
-    assert ask(skill, "show", id="live/eu") == {"shown": "live/eu"} and skill.asked[-1]["uri"].endswith("#tv=live/eu")
+    assert ask(skill, "show", id="live/eu") == {"shown": "live/eu"} and skill.asked[-1]["uri"].endswith("//tv/live/eu")
     assert ask(skill, "hide") == {"hidden": True}
     assert [p["on"] for p in ask(skill, "providers")["items"]] == [True, True]
 

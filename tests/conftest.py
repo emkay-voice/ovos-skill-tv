@@ -46,6 +46,54 @@ class Entry:
         return self.provider
 
 
+class Player:
+    """The media player and its screen, as ovos-media and ovos-audio-plugin-browser are: it plays an address of ours, and
+    asks what to show. `skill.pages`: what came up; `skill.asked`: what it was given."""
+
+    def __init__(self, skill):
+        self.skill, self.bus, self.address, self.answer, self.playlist = skill, skill.bus, None, {}, []
+        self.schemes = ["webplayer"]
+        self.bus.on("ovos.common_play.SEI.get", lambda m: self.schemes is not None and self.bus.emit(m.response({"SEI": self.schemes})))
+        self.bus.on("ovos.common_play.play", self.play)
+        self.bus.on("ovos.common_play.stop", lambda m: self.close())
+        self.bus.on("ovos.common_play.playlist.set", lambda m: setattr(self, "playlist", m.data["tracks"]))
+        self.bus.on("ovos.webplayer.ended", lambda m: self.close())
+        self.bus.on("ovos.webplayer.page.get.response", self.answered)
+
+    def play(self, message):
+        self.skill.asked.append(message.data["media"])
+        self.playlist = message.data.get("playlist") or []
+        self.start(message.data["media"]["uri"])
+
+    def start(self, uri):
+        self.close()
+        if uri.startswith("webplayer//"):
+            self.address = uri[len("webplayer//"):]
+            self.get(0)
+
+    def get(self, at):
+        from ovos_bus_client.message import Message
+        self.bus.emit(Message("ovos.webplayer.page.get", {"address": self.address, "at": at}))
+
+    def answered(self, message):
+        self.answer = message.data
+        self.skill.pages += [message.data[k] for k in ("html", "url") if message.data.get(k)]
+
+    def close(self):
+        address, self.address = self.address, None
+        self.tell("closed", address)
+
+    def tell(self, what, address=None):
+        from ovos_bus_client.message import Message
+        if address or self.address:
+            self.bus.emit(Message(f"ovos.webplayer.{what}", {"address": address or self.address}))
+
+    def step(self, by):
+        """"Next" to the media player."""
+        uris = [e["uri"] for e in self.playlist]
+        self.start(uris[uris.index(f"webplayer//{self.address}") + by])
+
+
 def make_providers():
     from ovos_skill_tv.provider import FILMS, PLAYER, STREAM, Channel, Programme, TVProvider
 
@@ -88,24 +136,15 @@ def skill(monkeypatch):
     TVSkill.__del__ = lambda self: None
     s = TVSkill(bus=FakeBus(), skill_id=f"ovos-skill-tv.test{next(_ids)}")
     s.providers_here = providers
-    s.said, s.pages, s.released, s.asked, s.timers = [], [], 0, [], []
+    s.said, s.pages, s.asked, s.timers, s.addresses = [], [], [], [], []
     s.speak = lambda text, *a, **k: s.said.append(text)
     s.gui.show_html = lambda html, **k: s.pages.append(html)
-    s.gui.show_url = lambda url, **k: s.pages.append(url)
-
-    def release():
-        s.released += 1
 
     def later(seconds, fn):
         s.timers.append(Timer(seconds, fn))
         return s.timers[-1]
-
-    def player(entry, *a, **k):
-        """The media player hands it straight back, as OCP does with a skill's own media."""
-        s.asked.append(entry)
-        s.on_play(Message("play", {"uri": entry["uri"], "title": entry["title"]}))
-    from ovos_bus_client.message import Message
-    s.gui.release, s._later, s.play_media = release, later, player
+    s._later = later
+    s.player = Player(s)
     s._now = lambda: NOON
     yield s
     s.shutdown()

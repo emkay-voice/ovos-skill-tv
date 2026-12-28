@@ -16,7 +16,6 @@ from ovos_broadcast_guide import norm
 from ovos_bus_client.message import Message
 from ovos_bus_client.session import SessionManager
 from ovos_bus_names import add_event_both
-from ovos_utils.ocp import MediaEntry, PlaybackType, PlayerState
 
 from . import listings
 from .provider import FILMS, PLAYER, Channel, Programme, fits
@@ -47,6 +46,10 @@ LENT = "@house"
 #: the skill's own channels that aren't lent: an address the user added may hold a password, and a screen's own come another way
 NOT_LENT = ("own/", "house/")
 PRIVATE = "tv_ours"
+#: our own address, behind one the player takes (see __init__.py)
+MARK = "#tv="
+#: a player told to stop before it has begun may begin afterwards (seconds)
+BEGUN = 0.3
 
 
 class HouseMixin:
@@ -62,7 +65,6 @@ class HouseMixin:
         self._to_ask = []
         self._lending = threading.Lock()
         self._played = (None, 0)                 # what OCP gave us last, and when: with a player of its own it comes twice
-        self._titles = {}                        # what OCP found here lately: {address: title}
 
     def _listen_to_house(self):
         self.add_event("gui.status.request.response", self.handle_screen_status)
@@ -70,7 +72,7 @@ class HouseMixin:
         self.add_event(ROOM + ".response", lambda m: self._answered_by_house(ROOM, m))
         for kind in ("get", "play", "state", "stop", "pause", "resume", "power", "source", "channels", "library"):
             self.add_event(SCREENS + kind + ".response", lambda m, k=kind: self._answered_by_house(k, m))
-        for kind, handler in (("pause", self.on_pause), ("resume", self.on_resume), ("stop", self._come_home),
+        for kind, handler in (("pause", self._pause_there), ("resume", self._resume_there), ("stop", self._come_home),
                               ("next", lambda: self._zap(1)), ("previous", lambda: self._zap(-1))):
             self.add_event(f"ovos.common_play.{kind}", lambda m, h=handler: self._from_player(m, h))
             # what OCP says to one it knows no player of
@@ -181,42 +183,28 @@ class HouseMixin:
             self.bus.emit(Message("ovos.common_play.status.response", {"player_state": state}, {**self._session(), "skill_id": self.skill_id}))
 
     def _caught(self, message):
-        """In the house OCP finds what to play, and sends it to the Emkay that asked, which can't play a skill's picture. It
-        is told to leave it, and the picture goes to one of the house's screens. True when we have no screen here."""
+        """In the house OCP finds what to play, and sends it to the Emkay that asked. It is told to leave it, once it has begun,
+        and the picture goes to one of the house's screens."""
         if not self._screenless:
-            return False
+            return
         media = message.data.get("media") or {}
-        if media.get("skill_id") == self.skill_id:
-            self.bus.emit(Message("ovos.common_play.stop", {}, {**message.context, PRIVATE: True}))
+        if MARK in (media.get("uri") or ""):
+            self._later(BEGUN, lambda: self.bus.emit(Message("ovos.common_play.stop", {}, {**message.context, PRIVATE: True})))
             self._played = (media.get("uri"), self._now())
-            self._when_handled(message, lambda: self._play_there(message, media))
+            self._when_handled(message, lambda: self._play_there(message, media.get("uri")))
         elif self._has_there(message):           # "pause" is about what they hear now
             self._away["other"] = True
-        return True
-
-    def _found(self, entries):
-        """What OCP finds, for one without a screen: it throws away all that a skill plays itself when the one asking has no
-        player (the house itself, a voice device of Home Assistant's), so each is there as sound too, a little less sure."""
-        for entry in entries:
-            yield entry
-            if self._screenless:
-                if len(self._titles) > 200:
-                    self._titles.clear()
-                self._titles[entry.uri] = entry.title
-                yield MediaEntry(uri=entry.uri, title=entry.title, artist=entry.artist, skill_id=self.skill_id, media_type=entry.media_type,
-                                 match_confidence=max(1, entry.match_confidence - 1), playback=PlaybackType.AUDIO, length=entry.length,
-                                 skill_icon=entry.skill_icon)
 
     def handle_nobody_plays(self, message):
         """OCP knows no player where one is talking, and gives the address to the audio service."""
         tracks = (message.data or {}).get("tracks") or (message.data or {}).get("uris") or []
         uri = next(iter([tracks] if isinstance(tracks, str) else tracks), "")
         uri = uri if isinstance(uri, str) else next(iter(uri or []), "")
-        if not self._screenless or uri not in self._titles or self._played[0] == uri and self._now() - self._played[1] < 2:
+        if not self._screenless or MARK not in uri or self._played[0] == uri and self._now() - self._played[1] < 2:
             return                                # not ours, or the same under its other name
         self._played = (uri, self._now())
         self.bus.emit(Message("mycroft.audio.service.stop", {}, {**message.context, PRIVATE: True}))       # if there is one after all
-        self._when_handled(message, lambda: self._play_there(message, {"uri": uri, "title": self._titles.get(uri)}))
+        self._when_handled(message, lambda: self._play_there(message, uri))
 
     def _when_handled(self, message, then):
         """When OCP is done with the sentence. We may have a question, and what the end of a sentence says of the session goes
@@ -233,9 +221,10 @@ class HouseMixin:
         timer = self._later(HANDLED_WITHIN, go)
         self.bus.on(HANDLED, go)
 
-    def _play_there(self, message, media):
+    def _play_there(self, message, uri):
         self._for(message)
-        self._play({"uri": media.get("uri") or "", "title": media.get("title") or media.get("track") or ""})
+        channel, film, room = self._read(uri.rpartition(MARK)[2])
+        self._elsewhere(channel, film, room or "")
 
     # -- asking the house ------------------------------------------------------------------------
 

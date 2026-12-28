@@ -32,11 +32,52 @@ def error(code):
 
 def test_a_stream_in_a_room(house):
     house.handle_watch(say("show eu tv in the living room", place="in the living room"))
-    assert house.asked[0]["uri"].endswith("#tv=live/eu@living%20room")       # through the media player, like everything
+    assert house.asked[0]["uri"].endswith("//tv/live/eu@living%20room")       # through the media player, like everything
     kind, data = house.sent[0]
     assert kind == "play" and data == {"uri": "https://live.example.org/a.m3u8", "title": "EU TV", "artist": "The EU", "video": True, "room": "living room"}
     assert house.said == ["EU TV is on Kodi in the living room."] and not house.pages and house.can_stop()
-    assert house.stop() is True and house.sent[-1] == ("stop", {"output": "kodi:1"}) and not house.can_stop()
+    assert house.player.answer == {"skill_id": house.skill_id, "elsewhere": True}
+    assert house.stop() is True and house.sent[-1] == ("stop", {"output": "kodi:1"}) and not house.can_stop() and not house.player.address
+
+
+def test_the_media_player_pauses_and_stops_it(house):
+    house.handle_watch(say("show eu tv in the living room", place="in the living room"))
+    house.player.tell("paused")
+    house.player.tell("resumed")
+    assert [k for k, _ in house.sent] == ["play", "pause", "resume"]
+    house.player.close()
+    house.timers[-1].fn()
+    assert house.sent[-1][0] == "stop" and not house.can_stop()
+
+
+def test_next_to_the_media_player(house):
+    """Only what can be sent; and the screen goes from one to the other without being stopped."""
+    house.handle_watch(say("show space in the living room", place="in the living room"))
+    assert [e["title"] for e in house.player.playlist] == ["Cartoons", "Space", "EU TV"][:len(house.player.playlist)]
+    house.player.step(1)
+    assert [k for k, _ in house.sent] == ["play", "play"] and house.sent[-1][1]["title"] == "EU TV"
+    assert next(t for t in house.timers if t.seconds == 1 and t.fn == house._come_home).cancelled and len(house.said) == 1
+
+
+def test_from_there_to_here(house):
+    house.handle_watch(say("show space in the living room", place="in the living room"))
+    house.handle_watch(say("show un tv"))
+    house.player.start("webplayer//tv/live/un")
+    assert house.sent[-1][0] == "stop" and house._away is None and house.pages and house._on
+
+
+def test_music_after_it_goes_on(house):
+    house.handle_watch(say("show eu tv in the living room", place="in the living room"))
+    house.bus.emit(Message("ovos.common_play.play", {"media": {"uri": "https://example.org/a.mp3"}}))
+    house.bus.on("ovos.common_play.stop", lambda m: pytest.fail("stopped the music"))
+    house.timers[-1].fn()
+    assert house.sent[-1][0] == "stop"
+
+
+def test_without_a_screen_page_here_another_screen_still_can(house):
+    house.player.schemes = []
+    house.handle_watch(say("show eu tv in the living room", place="in the living room"))
+    assert house.sent[0][0] == "play" and not house.asked
 
 
 def test_a_channel_of_films_goes_on_with_the_next(house):
@@ -53,12 +94,12 @@ def test_a_channel_of_films_goes_on_with_the_next(house):
 
 def test_paused_there_it_waits(house):
     house.handle_watch(say("show cartoons in the living room", place="in the living room"))
-    house.on_pause()
+    house.player.tell("paused")
     assert house.sent[-1] == ("pause", {"output": "kodi:1"})
     house.house["state"] = {"ok": True, "state": "paused"}
     house._next_there.fn()
     assert house._next_there.seconds == 60 and house.sent[-1][0] == "state"
-    house.on_resume()
+    house.player.tell("resumed")
     assert house.sent[-1][0] == "resume"
 
 
@@ -106,8 +147,8 @@ def test_no_house(house):
 def test_play_a_film_in_a_room(house):
     from test_skill import search
     uri, _ = search(house, "big buck bunny in the living room")[0]
-    assert uri == "https://example.org/bbb.mp4#tv=films#bbb@living%20room"
-    house.on_play(Message("x", {"uri": uri, "track": "Big Buck Bunny"}))
+    assert uri == "webplayer//tv/films#bbb#Big%20Buck%20Bunny@living%20room"
+    house.player.start(uri)
     assert house.sent[0][1] == {"uri": "https://example.org/bbb.mp4", "title": "Big Buck Bunny", "artist": "Blender", "duration": 600,
                                 "video": True, "room": "living room"}
     assert search(house, "big buck bunny in the attic") == []               # no such room: not guessed at
@@ -185,14 +226,14 @@ def test_here_they_are_not_among_the_channels(kodi):
 
 def test_play_finds_them_all_and_the_library(kodi):
     from test_skill import search
-    assert search(kodi, "dr 1")[0] == ("https://tv.invalid/#tv=house/dr1", 100)
+    assert search(kodi, "dr 1")[0] == ("webplayer//tv/house/dr1", 100)
     best = max(search(kodi, "extra number 39"), key=lambda f: f[1])
     assert best[1] == 100 and len([c for c in kodi._lineup() if c.startswith("house/")]) == 25
     uri, sure = search(kodi, "midt om natten in the living room")[0]
     assert sure == 100
-    kodi.on_play(Message("x", {"uri": uri, "track": "Midt om natten"}))
+    kodi.player.start(uri)
     assert kodi.sent[-1] == ("play", {"item": "kodi:1|film:7", "title": "Midt om natten", "video": True, "room": "living room"})
-    kodi.on_play(Message("x", {"uri": best[0], "track": "x"}))
+    kodi.player.start(best[0])
     assert kodi.sent[-1][1]["channel"] == "Extra number 39"
 
 

@@ -69,6 +69,9 @@ const now = () => Date.now() / 1000;
 const tell = (message) => { if (parent !== window) parent.postMessage(message, "*"); };
 let at = Math.max(0, channels.findIndex((c) => c.id === PARAMS.channel));
 let on = null;                    // the entry on now: { when, film, next }
+const STILL = 20000;              // a live picture that hasn't moved for so long is gone (ms)
+let moved = [-1, 0];              // where the live picture was, and when it got there
+let told = false;                 // that this channel isn't on
 let since = 0;                    // the card with the channel's name came up
 const HLS = { src: "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js", integrity: "sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2" };
 let hls = null;                   // plays a stream where the browser can't pick its sound track by itself
@@ -110,11 +113,20 @@ function uncover() {
   setTimeout(() => { if (film === on && !retryAt && !v.paused) card.hidden = true; }, Math.max(0, since + PARAMS.name * 1000 - performance.now()));
 }
 
+/** No picture on a live channel: say so, and try again. Some, as a parliament, only send now and then. */
+function failed() {
+  if (hls) { hls.destroy(); hls = null; }
+  const c = channels[at], off = c.sometimes && navigator.onLine;
+  showCard(off ? T.off : T.cant);
+  retryAt = now() + 30;
+  if (off && !told) { told = true; tell({ type: "ovos.gui.event", event: "silent", data: { channel: c.id } }); }
+}
+
 function load() {
   on = entry(channels[at], now());
   if (hls) { hls.destroy(); hls = null; }
   if (!on) return;
-  seeks = 0; retryAt = 0; since = 0;
+  seeks = 0; retryAt = 0; since = 0; moved = [-1, performance.now()];
   showCard();
   if (PARAMS.only) return;          // the skill puts up the station's own player afterwards
   if (on.live) { v.muted = mutedByUser || blocked; loadWords(); buttons(); stream(on); return; }
@@ -130,7 +142,7 @@ function load() {
 
 /** A live stream, with the sound track in the user's language where it has one (interpreters at the EU). */
 async function stream(entry) {
-  const fail = () => { if (entry === on) { showCard(T.cant); retryAt = now() + 30; } };
+  const fail = () => { if (entry === on) failed(); };
   if (!self.Hls && (self.MediaSource || self.ManagedMediaSource)) {
     await new Promise((done) => {
       const s = Object.assign(document.createElement("script"), { ...HLS, crossOrigin: "anonymous", onload: done, onerror: done });
@@ -176,7 +188,7 @@ v.addEventListener("playing", () => {
 });
 v.addEventListener("error", () => {
   if (!v.getAttribute("src")) return;
-  if (on.live) { showCard(T.cant); retryAt = now() + 30; return; }
+  if (on.live) return failed();
   showCard(on.next ? `${T.cant} ${T.upnext}: ${on.next.film.title}, ${clock(on.next.when)}` : T.cant);
   retryAt = now() + 20;
 });
@@ -188,7 +200,11 @@ setInterval(() => {
   const e = entry(channels[at], now());
   if (!on || !e || e.when !== on.when) return load();
   if (retryAt && now() > retryAt) return load();
-  if (on.live) return;
+  if (on.live) {                    // it may also just stop, without an error
+    if (v.currentTime !== moved[0]) moved = [v.currentTime, performance.now()];
+    else if (!retryAt && !v.paused && performance.now() - moved[1] > STILL) failed();
+    return;
+  }
   if (place() >= 0 && v.paused && !v.ended && !v.error && v.readyState >= 2) play();
 }, 300);
 
@@ -197,6 +213,7 @@ function tune(i, say = true) {
   // a station's own player: the skill puts it up instead of this page
   if (channels[at].kind === "player" && !PARAMS.only) { v.pause(); if (hls) { hls.destroy(); hls = null; } return tell({ type: "ovos.gui.event", event: "channel", data: { channel: channels[at].id } }); }
   $("guide").hidden = true;
+  told = false;
   load();
   if (say) tell({ type: "ovos.gui.event", event: "channel", data: { channel: channels[at].id } });
 }

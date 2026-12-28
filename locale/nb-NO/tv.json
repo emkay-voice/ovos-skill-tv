@@ -36,7 +36,8 @@
   "which_of": "I hvilket rom: {list}?",
   "or": "eller",
   "list_many": "Jeg har {count} kanaler. Blant andre {list}.",
-  "on_now": "Nå: {now}"
+  "on_now": "Nå: {now}",
+  "off": "{channel} sender ikke akkurat nå."
  },
  "screen": {
   "next": "Neste kanal",
@@ -50,7 +51,8 @@
   "upnext": "Etterpå",
   "now": "Akkurat nå",
   "best": "Verdt å se",
-  "channels": "Kanaler"
+  "channels": "Kanaler",
+  "off": "Den sender ikke akkurat nå."
  },
  "kinds": {
   "film": "film",

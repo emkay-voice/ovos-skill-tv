@@ -260,6 +260,24 @@ def lines(skill, name):
     return open(f"{skill.file_system.path}/en-US.{name}.intent").read()
 
 
+def test_a_channel_that_sends_now_and_then(skill):
+    """Said once; the page comes again when we have spoken, and finds the same."""
+    live = skill._tv.providers["live"]
+    channels = live.channels
+    live.channels = lambda *a: [c for c in channels(*a) if setattr(c, "sometimes", c.id == "eu") is None]
+    skill.handle_watch(say("show eu tv"))
+    assert [c["sometimes"] for c in params(skill.pages[-1])["channels"]] == [False, False, False, True]
+    said = len(skill.said)
+    for _ in range(2):
+        skill.handle_screen_silent(Message("x", {"channel": "live/eu"}))
+    assert skill.said[said:] == ["EU TV isn't on right now."]
+    skill.handle_screen_silent(Message("x", {"channel": "live/nobody"}))
+    assert len(skill.said) == said + 1
+    skill.handle_watch(say("show eu tv"))                          # asked again: said again
+    skill.handle_screen_silent(Message("x", {"channel": "live/eu"}))
+    assert len(skill.said) == said + 2
+
+
 def test_two_changes_at_once(skill):
     """Learning lets others run. The next change came in the middle, and the older sentences were learned last."""
     register, seen = skill.intent_service.register_padatious_intent, []

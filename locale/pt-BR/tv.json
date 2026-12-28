@@ -37,7 +37,8 @@
   "which_of": "Em qual cômodo: {list}?",
   "or": "ou",
   "list_many": "Tenho {count} canais. Entre outros, {list}.",
-  "on_now": "Agora: {now}"
+  "on_now": "Agora: {now}",
+  "off": "{channel} não está transmitindo agora."
  },
  "screen": {
   "next": "Canal seguinte",
@@ -51,7 +52,8 @@
   "upnext": "A seguir",
   "now": "Agora",
   "best": "Vale a pena ver",
-  "channels": "Canais"
+  "channels": "Canais",
+  "off": "Não está transmitindo agora."
  },
  "kinds": {
   "film": "filme",

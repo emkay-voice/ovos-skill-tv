@@ -100,6 +100,7 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         self._film = None                        # one film by its name: {"film": Programme, "start": when}
         self._turn = {"channel": None, "place": 0, "seen": 0, "at": 0}     # in a player's queue: which, and seconds seen of it
         self._announced = ("", 0)
+        self._silent = ""                        # the channel said not to be on, since somebody asked for it
         self._closing = None                     # timer: is it "stop", or the next one?
         self._screens = []                       # the rooms with a screen, as the house names them
         self._house = {}                         # {"house/dr1": {"name", "outputs", "now", "next"}}: channels of the house's screens
@@ -128,7 +129,7 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         self.add_event(BUS + "told.get", lambda m: self.bus.emit(Message(BUS + "told", self._tv.told)))
         self.add_event(SCREENS + "changed", self.handle_house)
         for name, handler in (("channel", self.handle_screen_channel), ("subtitles", self.handle_screen_subtitles),
-                              ("starts", self.handle_screen_starts), ("ended", self.handle_screen_ended)):
+                              ("starts", self.handle_screen_starts), ("silent", self.handle_screen_silent), ("ended", self.handle_screen_ended)):
             self.gui.register_handler(name, handler)
         for msg_type, handler in (("channels", self.panel_channels), ("show", self.panel_show), ("hide", self.panel_hide),
                                   ("listed", self.panel_listed), ("listed.turn", self.panel_listed_turn),
@@ -339,6 +340,7 @@ class TVSkill(house.HouseMixin, OVOSSkill):
 
     def _ask_player(self, channel, room=None):
         """Voice, screen and panel go the same way as "play …": the media player starts it, and asks us for the page."""
+        self._silent = ""
         if self._screenless:                      # no player here to ask
             self._send(channel=channel, room=room or "")
             return
@@ -530,7 +532,7 @@ class TVSkill(house.HouseMixin, OVOSSkill):
                 rows = self._programmes(id_, now, now + AHEAD)
                 plan = [[p.start, film(p)] for p in rows] if c.kind == FILMS else [[p.start, p.end, p.title] for p in rows]
                 channels.append({"id": id_, "number": place, "name": c.name, "kind": c.kind, "sender": c.sender, "plan": plan,
-                                 "url": c.url if c.kind == STREAM else "", "languages": c.any_language})
+                                 "url": c.url if c.kind == STREAM else "", "languages": c.any_language, "sometimes": c.sometimes})
         return {"channels": channels, "films": films, "channel": self._channel, "one": bool(self._film), "card": CARD, "name": NAME,
                 "only": bool(only),
                 "text": texts["screen"], "lang": self.lang, "subtitles": bool(self.settings.get("subtitles", True)),
@@ -792,6 +794,14 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         if d.get("year"):
             text = say["announce_year"].format(title=d["title"], year=d["year"])
         self.speak(text)
+
+    def handle_screen_silent(self, message):
+        """A channel that only sends now and then has no picture."""
+        id_ = (message.data or {}).get("channel")
+        c = self._lineup().get(id_)
+        if c and self._on and self._silent != id_:         # the page comes again when we have spoken
+            self._silent = id_
+            self.speak(self._texts()["say"]["off"].format(channel=c.name))
 
     def handle_screen_ended(self, message):
         """The film asked for by name is over."""

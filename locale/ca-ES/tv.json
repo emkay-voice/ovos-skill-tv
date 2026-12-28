@@ -38,7 +38,8 @@
   "which_of": "A quina habitació: {list}?",
   "or": "o",
   "list_many": "Tinc {count} canals. Entre altres: {list}.",
-  "on_now": "Ara: {now}"
+  "on_now": "Ara: {now}",
+  "off": "{channel} no emet ara mateix."
  },
  "screen": {
   "next": "Canal següent",
@@ -52,7 +53,8 @@
   "upnext": "Després",
   "now": "Ara",
   "best": "El més destacat",
-  "channels": "Canals"
+  "channels": "Canals",
+  "off": "Ara mateix no emet."
  },
  "kinds": {
   "film": "pel·lícula",

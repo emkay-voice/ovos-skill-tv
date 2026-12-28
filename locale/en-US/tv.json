@@ -39,7 +39,8 @@
   "which_of": "In which room: {list}?",
   "or": "or",
   "list_many": "I have {count} channels. Among them {list}.",
-  "on_now": "Now: {now}"
+  "on_now": "Now: {now}",
+  "off": "{channel} isn't on right now."
  },
  "screen": {
   "next": "Next channel",
@@ -53,7 +54,8 @@
   "upnext": "Next",
   "now": "On now",
   "best": "Worth watching",
-  "channels": "Channels"
+  "channels": "Channels",
+  "off": "It isn't on right now."
  },
  "kinds": {
   "film": "film",

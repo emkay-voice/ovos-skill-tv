@@ -32,7 +32,8 @@
   "which_of": "Zein gelatan: {list}?",
   "or": "edo",
   "list_many": "{count} kate ditut. Besteak beste: {list}.",
-  "on_now": "Orain: {now}"
+  "on_now": "Orain: {now}",
+  "off": "{channel} ez da orain emititzen ari."
  },
  "screen": {
   "next": "Hurrengo kanala",
@@ -46,7 +47,8 @@
   "upnext": "Gero",
   "now": "Orain",
   "best": "Ikustekoak",
-  "channels": "Kateak"
+  "channels": "Kateak",
+  "off": "Orain ez da ari emititzen."
  },
  "kinds": {
   "film": "filma",

@@ -38,7 +38,8 @@
   "which_of": "¿En qué habitación: {list}?",
   "or": "o",
   "list_many": "Tengo {count} canales. Entre otros, {list}.",
-  "on_now": "Ahora: {now}"
+  "on_now": "Ahora: {now}",
+  "off": "{channel} no está emitiendo ahora mismo."
  },
  "screen": {
   "next": "Canal siguiente",
@@ -52,7 +53,8 @@
   "upnext": "Después",
   "now": "Ahora",
   "best": "Lo mejor",
-  "channels": "Canales"
+  "channels": "Canales",
+  "off": "Ahora mismo no está emitiendo."
  },
  "kinds": {
   "film": "película",

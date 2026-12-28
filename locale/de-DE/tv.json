@@ -39,7 +39,8 @@
   "which_of": "In welchem Raum: {list}?",
   "or": "oder",
   "list_many": "Ich habe {count} Kanäle. Unter anderem {list}.",
-  "on_now": "Jetzt: {now}"
+  "on_now": "Jetzt: {now}",
+  "off": "{channel} ist gerade nicht auf Sendung."
  },
  "screen": {
   "next": "Nächster Kanal",
@@ -53,7 +54,8 @@
   "upnext": "Danach",
   "now": "Jetzt",
   "best": "Sehenswert",
-  "channels": "Kanäle"
+  "channels": "Kanäle",
+  "off": "Der Sender ist gerade nicht auf Sendung."
  },
  "kinds": {
   "film": "Film",

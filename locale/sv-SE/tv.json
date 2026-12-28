@@ -37,7 +37,8 @@
   "which_of": "I vilket rum: {list}?",
   "or": "eller",
   "list_many": "Jag har {count} kanaler. Bland andra {list}.",
-  "on_now": "Nu: {now}"
+  "on_now": "Nu: {now}",
+  "off": "{channel} sänder inte just nu."
  },
  "screen": {
   "next": "Nästa kanal",
@@ -51,7 +52,8 @@
   "upnext": "Sedan",
   "now": "Just nu",
   "best": "Värt att se",
-  "channels": "Kanaler"
+  "channels": "Kanaler",
+  "off": "Den sänder inte just nu."
  },
  "kinds": {
   "film": "film",

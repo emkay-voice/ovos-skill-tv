@@ -38,7 +38,8 @@
   "which_of": "En que cuarto: {list}?",
   "or": "ou",
   "list_many": "Teño {count} canles. Entre outras, {list}.",
-  "on_now": "Agora: {now}"
+  "on_now": "Agora: {now}",
+  "off": "{channel} non está emitindo agora mesmo."
  },
  "screen": {
   "next": "Canle seguinte",
@@ -52,7 +53,8 @@
   "upnext": "Despois",
   "now": "Agora",
   "best": "O mellor",
-  "channels": "Canles"
+  "channels": "Canles",
+  "off": "Agora mesmo non está emitindo."
  },
  "kinds": {
   "film": "película",

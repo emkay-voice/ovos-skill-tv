@@ -40,7 +40,8 @@
   "which_of": "Dans quelle pièce : {list} ?",
   "or": "ou",
   "list_many": "J'ai {count} chaînes. Entre autres : {list}.",
-  "on_now": "Maintenant : {now}"
+  "on_now": "Maintenant : {now}",
+  "off": "{channel} n’émet pas en ce moment."
  },
  "screen": {
   "next": "Chaîne suivante",
@@ -54,7 +55,8 @@
   "upnext": "Ensuite",
   "now": "En ce moment",
   "best": "À ne pas manquer",
-  "channels": "Chaînes"
+  "channels": "Chaînes",
+  "off": "Elle n’émet pas en ce moment."
  },
  "kinds": {
   "film": "film",

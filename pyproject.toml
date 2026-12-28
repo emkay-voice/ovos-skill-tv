@@ -25,7 +25,7 @@ dependencies = [
     "ovos-utils>=0.0.38",
     "ovos-bus-names>=0.1.0a1",
     "ovos-broadcast-guide>=0.1.0a2",
-    "ovos-media-provider-tv>=0.1.0a1",
+    "ovos-media-provider-tv>=0.1.0a2",
     "requests",
 ]
 

@@ -40,7 +40,8 @@
   "which_of": "In quale stanza: {list}?",
   "or": "o",
   "list_many": "Ho {count} canali. Tra gli altri, {list}.",
-  "on_now": "Ora: {now}"
+  "on_now": "Ora: {now}",
+  "off": "{channel} non trasmette in questo momento."
  },
  "screen": {
   "next": "Canale successivo",
@@ -54,7 +55,8 @@
   "upnext": "Dopo",
   "now": "Ora in onda",
   "best": "Da vedere",
-  "channels": "Canali"
+  "channels": "Canali",
+  "off": "In questo momento non trasmette."
  },
  "kinds": {
   "film": "film",

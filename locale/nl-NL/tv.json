@@ -40,7 +40,8 @@
   "which_of": "In welke kamer: {list}?",
   "or": "of",
   "list_many": "Ik heb {count} zenders. Onder andere {list}.",
-  "on_now": "Nu: {now}"
+  "on_now": "Nu: {now}",
+  "off": "{channel} zendt nu niet uit."
  },
  "screen": {
   "next": "Volgende zender",
@@ -54,7 +55,8 @@
   "upnext": "Daarna",
   "now": "Nu te zien",
   "best": "De moeite waard",
-  "channels": "Zenders"
+  "channels": "Zenders",
+  "off": "Er is nu geen uitzending."
  },
  "kinds": {
   "film": "film",

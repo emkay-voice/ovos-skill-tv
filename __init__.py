@@ -771,6 +771,9 @@ class TVSkill(house.HouseMixin, OVOSSkill):
                 return
             first = not output and self._who()[0] not in self._aways
             there = answer.get("output") or {}
+            before = self._aways.get(self._who()[0])
+            if before and before["output"] != there.get("id"):      # it moves from one room to another
+                self._ask_house("stop", {"output": before["output"]})
             now = self._now()
             seconds = what.get("duration") or 0
             self._away = {"output": there.get("id") or "", "name": there.get("name") or there.get("room") or "", "channel": channel,

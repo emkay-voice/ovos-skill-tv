@@ -245,3 +245,10 @@ def test_they_are_asked_for_again_when_old(kodi):
     kodi._now = lambda: NOON + 1000
     kodi.bus.emit(Message("ovos.media.output.changed", {"outputs": [STUE, HERS]}))
     assert asked
+
+
+def test_from_one_room_to_another(house):
+    house.handle_watch(say("show eu tv in the living room", place="in the living room"))
+    house.house["play"] = {"ok": True, "output": HERS}
+    house.handle_watch(say("show space in the bedroom", place="in the bedroom"))
+    assert house.sent[-1] == ("stop", {"output": "kodi:1"}) and house._away["output"] == "kodi:2" and len(house._aways) == 1

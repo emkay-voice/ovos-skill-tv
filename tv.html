@@ -99,7 +99,7 @@ function showCard(note = "") {
   card.querySelector(".title").textContent = f.title;
   card.querySelector(".by").textContent = [f.by, f.year].filter(Boolean).join(", ");
   card.querySelector(".note").textContent = note;
-  card.querySelector(".source").textContent = [channels[at].sender, f.licence].filter((x, i, a) => x && x !== f.title && a.indexOf(x) === i).join(" · ");
+  card.querySelector(".source").textContent = [channels[at].sender, f.licence].filter((x, i, a) => x && x !== f.title && x !== channels[at].name && a.indexOf(x) === i).join(" · ");
   if (card.hidden || !since) since = performance.now();
   card.hidden = false;
 }

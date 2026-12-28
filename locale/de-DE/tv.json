@@ -38,10 +38,8 @@
   "no_screens": "Ich kenne im Haus keinen Bildschirm, der das zeigen kann.",
   "which_of": "In welchem Raum: {list}?",
   "or": "oder",
-  "lent_name": "Die Sender des Hauses",
-  "lent_about": "Sender und Programm, die dein Haus diesem Emkay leiht.",
-  "lends": "Das gilt auch für das, was das Haus deinen Emkays leiht.",
-  "list_many": "Ich habe {count} Kanäle. Unter anderem {list}."
+  "list_many": "Ich habe {count} Kanäle. Unter anderem {list}.",
+  "on_now": "Jetzt: {now}"
  },
  "screen": {
   "next": "Nächster Kanal",
@@ -53,7 +51,6 @@
   "listen": "Sprich mit mir",
   "cant": "Dieser Kanal ist gerade nicht erreichbar.",
   "upnext": "Danach",
-  "own": "Von dir hinzugefügt",
   "now": "Jetzt",
   "best": "Sehenswert",
   "channels": "Kanäle"
@@ -102,12 +99,5 @@
    "am",
    "im fernsehen"
   ]
- },
- "film_words": [
-  "den film",
-  "film",
-  "den zeichentrickfilm",
-  "den kanal",
-  "im fernsehen"
- ]
+ }
 }

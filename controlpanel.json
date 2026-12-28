@@ -1,6 +1,6 @@
 {
  "controlpanel": 1,
- "id": "tv",
+ "id": "tv-guide",
  "title": "tv.title",
  "group": "screen",
  "icon": "controlpanel.svg",
@@ -9,107 +9,6 @@
   {
    "type": "text",
    "text": "tv.intro"
-  },
-  {
-   "type": "list",
-   "heading": "tv.channels",
-   "query": "ovos.tv.channels",
-   "key": "id",
-   "title": "{name}",
-   "text": "{sender}",
-   "meta": "tv.now",
-   "refresh": 30,
-   "actions": [
-    {
-     "label": "tv.watch",
-     "send": "ovos.tv.show",
-     "done": "tv.shown"
-    }
-   ]
-  },
-  {
-   "type": "actions",
-   "actions": [
-    {
-     "label": "tv.off",
-     "send": "ovos.tv.hide"
-    }
-   ]
-  },
-  {
-   "type": "list",
-   "heading": "tv.providers",
-   "query": "ovos.tv.providers",
-   "key": "id",
-   "title": "{name}",
-   "text": "{about}",
-   "actions": [
-    {
-     "label": "tv.accept",
-     "send": "ovos.tv.provider.turn",
-     "when": "ask"
-    },
-    {
-     "label": "tv.turn_on",
-     "send": "ovos.tv.provider.turn",
-     "when": "can"
-    },
-    {
-     "label": "tv.turn_off",
-     "send": "ovos.tv.provider.turn",
-     "when": "on"
-    }
-   ]
-  },
-  {
-   "type": "text",
-   "heading": "tv.own",
-   "text": "tv.own_intro"
-  },
-  {
-   "type": "form",
-   "save": {
-    "send": "ovos.tv.own.add",
-    "label": "tv.own_add"
-   },
-   "fields": [
-    {
-     "name": "name",
-     "label": "tv.own_name_field",
-     "type": "text",
-     "max_length": 80
-    },
-    {
-     "name": "link",
-     "label": "tv.own_link",
-     "type": "url",
-     "required": true,
-     "hint": "tv.own_link_hint"
-    },
-    {
-     "name": "sure",
-     "label": "tv.own_sure",
-     "type": "checkbox",
-     "default": false
-    }
-   ]
-  },
-  {
-   "type": "list",
-   "query": "ovos.tv.own.list",
-   "key": "id",
-   "title": "{name}",
-   "actions": [
-    {
-     "label": "tv.own_remove",
-     "send": "ovos.tv.own.remove"
-    }
-   ]
-  },
-  {
-   "type": "text",
-   "heading": "tv.listings",
-   "text": "tv.listings_intro"
   },
   {
    "type": "form",

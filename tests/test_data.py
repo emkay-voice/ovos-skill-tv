@@ -45,7 +45,6 @@ def test_control_panel_texts(lang):
     wanted = {k for k in re.findall(r'"(tv\.\w+)"', page) if not k.startswith("tv.c_")}
     # and those an answer to the page names
     wanted |= set(re.findall(r'"error": "(tv\.\w+)"', (ROOT / "__init__.py").read_text(encoding="utf-8")))
-    wanted.add("tv.own_name")
     assert wanted == set(load(ROOT / "locale" / lang / "controlpanel.json"))
 
 

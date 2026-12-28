@@ -31,10 +31,8 @@
   "no_screens": "Ez dut etxean hori erakuts dezakeen pantailarik ezagutzen.",
   "which_of": "Zein gelatan: {list}?",
   "or": "edo",
-  "lent_name": "Etxeko kanalak",
-  "lent_about": "Zure etxeak Emkay honi uzten dizkion kanalak eta programazioa.",
-  "lends": "Hau etxeak zure Emkay-ei uzten dienerako ere balio du.",
-  "list_many": "{count} kate ditut. Besteak beste: {list}."
+  "list_many": "{count} kate ditut. Besteak beste: {list}.",
+  "on_now": "Orain: {now}"
  },
  "screen": {
   "next": "Hurrengo kanala",
@@ -46,7 +44,6 @@
   "listen": "Hitz egin niri",
   "cant": "Kanal hau ezin da oraintxe ekarri.",
   "upnext": "Gero",
-  "own": "Zuk gehitua",
   "now": "Orain",
   "best": "Ikustekoak",
   "channels": "Kateak"
@@ -94,12 +91,5 @@
   "trailing": [
    "telebistan"
   ]
- },
- "film_words": [
-  "filma",
-  "filmea",
-  "marrazki bizidunak",
-  "kanala",
-  "telebistan"
- ]
+ }
 }

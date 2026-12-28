@@ -36,10 +36,8 @@
   "no_screens": "Jeg kender ingen skærm i huset, der kan vise det.",
   "which_of": "I hvilket rum: {list}?",
   "or": "eller",
-  "lent_name": "Husets kanaler",
-  "lent_about": "Kanaler og program, som dit hus låner ud til denne Emkay.",
-  "lends": "Det gælder også for det, huset låner ud til dine Emkays.",
-  "list_many": "Jeg har {count} kanaler. Blandt andre {list}."
+  "list_many": "Jeg har {count} kanaler. Blandt andre {list}.",
+  "on_now": "Nu: {now}"
  },
  "screen": {
   "next": "Næste kanal",
@@ -51,7 +49,6 @@
   "listen": "Tal til mig",
   "cant": "Kanalen kan ikke hentes lige nu.",
   "upnext": "Bagefter",
-  "own": "Tilføjet af dig",
   "now": "Lige nu",
   "best": "Værd at se",
   "channels": "Kanaler"
@@ -101,14 +98,5 @@
    "i tv",
    "i fjernsynet"
   ]
- },
- "film_words": [
-  "filmen",
-  "film",
-  "tegnefilmen",
-  "tegnefilm",
-  "kanalen",
-  "i tv",
-  "i fjernsynet"
- ]
+ }
 }

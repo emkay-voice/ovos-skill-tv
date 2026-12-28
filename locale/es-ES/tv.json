@@ -37,10 +37,8 @@
   "no_screens": "No conozco ninguna pantalla en la casa que pueda mostrarlo.",
   "which_of": "¿En qué habitación: {list}?",
   "or": "o",
-  "lent_name": "Los canales de la casa",
-  "lent_about": "Canales y programación que tu casa presta a este Emkay.",
-  "lends": "Esto vale también para lo que la casa presta a tus Emkay.",
-  "list_many": "Tengo {count} canales. Entre otros, {list}."
+  "list_many": "Tengo {count} canales. Entre otros, {list}.",
+  "on_now": "Ahora: {now}"
  },
  "screen": {
   "next": "Canal siguiente",
@@ -52,7 +50,6 @@
   "listen": "Háblame",
   "cant": "Este canal no está disponible ahora mismo.",
   "upnext": "Después",
-  "own": "Añadida por ti",
   "now": "Ahora",
   "best": "Lo mejor",
   "channels": "Canales"
@@ -101,12 +98,5 @@
    "el",
    "en la tele"
   ]
- },
- "film_words": [
-  "la película",
-  "película",
-  "los dibujos",
-  "el canal",
-  "en la tele"
- ]
+ }
 }

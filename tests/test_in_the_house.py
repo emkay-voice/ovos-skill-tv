@@ -242,9 +242,10 @@ def test_what_the_house_lends(lender):
 
 
 def test_only_what_is_turned_on_in_the_house(lender):
-    lender._providers["live"].terms = {"en-US": "Terms."}
+    lender._tv.providers["live"].terms = {"en-US": "Terms."}
     assert [c["id"] for c in ask(lender, "channels", {})["channels"]] == ["films/cartoons", "films/space"]
-    lender._screenless, items = True, []
+    items = []
+    lender._is_screenless(True)
     lender.bus.once("ovos.tv.providers.response", lambda m: items.extend(m.data["items"]))
     lender.bus.emit(Message("ovos.tv.providers"))
     assert [i["about"] for i in items] == ["", "Terms. This also covers what the house lends to your Emkays."]
@@ -257,7 +258,8 @@ def borrowed(skill, monkeypatch):
     from conftest import make_providers
     monkeypatch.setattr(module, "BROWSER", True)
     here = {n: e.load()() for n, e in make_providers().items()}
-    skill.lent_by, skill._providers = here, {}
+    skill.lent_by, skill._tv.providers = here, {}
+    skill.providers_here.clear()
     skill.requests = []
 
     def channels(m):
@@ -303,9 +305,9 @@ def test_a_borrowed_film_by_its_name(borrowed):
 
 
 def test_its_own_come_first_and_what_is_off_stays_off(borrowed):
-    borrowed._providers = {"live": borrowed.lent_by["live"]}
+    borrowed._tv.providers = {"live": borrowed.lent_by["live"]}
     assert list(borrowed._lineup()) == ["live/un", "live/eu", "films/cartoons", "films/space"]
-    borrowed._set("off", ["films"])
+    borrowed._tv.set("off", ["films"])
     assert list(borrowed._lineup()) == ["live/un", "live/eu"]
 
 

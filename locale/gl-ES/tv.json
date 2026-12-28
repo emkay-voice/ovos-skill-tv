@@ -37,10 +37,8 @@
   "no_screens": "Non coñezo ningunha pantalla na casa que o poida amosar.",
   "which_of": "En que cuarto: {list}?",
   "or": "ou",
-  "lent_name": "As canles da casa",
-  "lent_about": "Canles e programación que a túa casa lle presta a este Emkay.",
-  "lends": "Isto vale tamén para o que a casa lles presta aos teus Emkay.",
-  "list_many": "Teño {count} canles. Entre outras, {list}."
+  "list_many": "Teño {count} canles. Entre outras, {list}.",
+  "on_now": "Agora: {now}"
  },
  "screen": {
   "next": "Canle seguinte",
@@ -52,7 +50,6 @@
   "listen": "Fálame",
   "cant": "Esta canle non está dispoñible agora mesmo.",
   "upnext": "Despois",
-  "own": "Engadida por ti",
   "now": "Agora",
   "best": "O mellor",
   "channels": "Canles"
@@ -101,12 +98,5 @@
    "o",
    "na tele"
   ]
- },
- "film_words": [
-  "a película",
-  "película",
-  "os debuxos",
-  "a canle",
-  "na tele"
- ]
+ }
 }

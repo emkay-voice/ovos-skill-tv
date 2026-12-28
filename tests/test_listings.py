@@ -13,7 +13,7 @@ ROWS = {"DR1": [[NOON - H, NOON + H, "Matador", "", "series", 0, ""], [NOON + 7 
 
 @pytest.fixture
 def tv(skill, monkeypatch):
-    monkeypatch.setattr(type(skill), "_country", lambda self: "DK")
+    monkeypatch.setattr(type(skill._tv), "country", staticmethod(lambda lang: "DK"))
     monkeypatch.setattr(type(skill), "location", {"timezone": {"code": "Europe/Copenhagen"}})
     calls = []
 
@@ -134,7 +134,7 @@ def test_logos(tv):
 def test_no_logos_when_it_keeps_to_the_device(tv):
     tv._listing()
     assert tv._logo("DR1")
-    tv._local_only = True
+    tv._tv.local_only = True
     assert not tv._logo("DR1")
 
 

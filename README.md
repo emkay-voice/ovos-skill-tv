@@ -1,7 +1,8 @@
 # <img src='https://raw.githubusercontent.com/emkay-voice/ovos-skill-tv/main/icon.png' card_color='#1565C0' width='50' height='50' style='vertical-align:bottom'/> TV
 
-A television without channels, and a TV guide you can ask. The channels come from *providers* you install, or from
-addresses you add yourself. Made for [Emkay](https://emkay.ai), works on any OpenVoiceOS with [a screen that can show it](#the-screen), or with one [in the house](#in-a-house-without-a-screen).
+The rest of a television, and a TV guide you can ask: "next channel", what is on tonight, title cards and subtitles for the films, and
+screens in other rooms. The channels come from *providers* you install, or from what you add yourself. Made for
+[Emkay](https://emkay.ai), works on any OpenVoiceOS with [a screen that can show it](#the-screen), or with one [in the house](#in-a-house-without-a-screen).
 
 This is an alpha.
 
@@ -18,39 +19,15 @@ This is an alpha.
 - "Show the space channel in the living room", "play Big Buck Bunny on the TV" – [on another screen](#on-another-screen-in-the-house)
 - "Turn on the TV in the living room", "switch the TV to HDMI 1", "open Netflix on the TV"
 
-## Copyright
+## The channels
 
-This skill does not come with any streams. It is the television, not the programmes:
+The channels are [ovos-media-provider-tv](https://github.com/emkay-voice/ovos-media-provider-tv)'s, which comes with this skill and plays
+them: "play UN TV". They come from *providers*, one small package for each source, and from you. The control panel's page *Television* is
+there too: the channels, the providers and their terms, and your own channels. The page *TV listings* is this skill's.
 
-- **A provider** says for each channel who sends it and why it may be shown. A channel that doesn't is left out.
-- **What you add yourself** is yours to judge. You need to have the right to watch it that way – the page asks you to say so.
-  Not everything with an address is free to use: many lists on the net hold channels that were never meant to be passed
-  on. We don't link to such lists.
-- **Ordinary television** is in the TV guide. It can only be watched here when there is a provider for it, or on a screen that has it.
-
-## Providers
-
-| | |
-|---|---|
-| [ovos-tv-provider-archive](https://github.com/emkay-voice/ovos-tv-provider-archive) | old films and cartoons from the Internet Archive, chosen by hand and free to show |
-| [ovos-tv-provider-public](https://github.com/emkay-voice/ovos-tv-provider-public) | the United Nations' and the European Union's own television |
-| [ovos-tv-provider-dr](https://github.com/emkay-voice/ovos-tv-provider-dr) | DR1, DR2 and DR Ramasjang, live, in Denmark; you turn it on yourself |
-| [ovos-tv-provider-dk-regions](https://github.com/emkay-voice/ovos-tv-provider-dk-regions) | TV 2 Fyn, TV2 Bornholm, Kosmopol, tvSyd and TV2 Østjylland, live, in Denmark; you turn it on yourself |
-| [ovos-tv-provider-youtube](https://github.com/emkay-voice/ovos-tv-provider-youtube) | YouTube channels you follow, in YouTube's own player |
-| [ovos-tv-provider-peertube](https://github.com/emkay-voice/ovos-tv-provider-peertube) | channels and playlists you follow on any PeerTube server, in the server's own player |
-| [ovos-tv-provider-twitch](https://github.com/emkay-voice/ovos-tv-provider-twitch) | Twitch channels you follow, live, in Twitch's own player; you turn it on yourself |
-
-Each source has its own terms, and that is why each is a package of its own. One with something to accept is **off until you turn it
-on**: the control panel shows its terms first, and you judge yourself whether it is all right for you.
-
-Install one of the others, and its channels are there at once. Turn a provider off again in the control panel. To make one:
-[docs/providers.md](https://github.com/emkay-voice/ovos-skill-tv/blob/main/docs/providers.md).
-
-## Your own channels
-
-In the control panel (Television → your own channels): the address of one stream (HLS, `https://….m3u8`) and a name, or
-the address of a list (M3U) from your own television provider. A browser can only play a stream whose station allows
-other pages to read it; if one stays black, that is mostly why. The addresses stay in the skill's settings on the device.
+This skill does not come with any streams: [the list of providers, and what you must judge
+yourself](https://github.com/emkay-voice/ovos-media-provider-tv#copyright). Ordinary television is in the TV guide. It can only be watched here when
+there is a provider for it, or on a screen that has it.
 
 ## The screen
 
@@ -140,10 +117,6 @@ The settings are in `~/.config/mycroft/skills/ovos-skill-tv.emkay-voice/settings
 | `xmltv` | `""` | The address of your own TV guide (XMLTV), starting with `https://`. It is then used instead |
 | `announcer` | `true` | Say what a film is when it starts |
 | `subtitles` | `true` | Show subtitles when a film has them |
-| `own` | `[]` | Your own channels: `{"id": …, "name": …, "url": …}`. `id` is a short name of your own, different for each, `name` is what you say, and `url` starts with `https://` and is a stream (`.m3u8`) |
-| `off` | `[]` | Providers that are turned off, by name |
-| `accepted` | `[]` | Providers with terms that you have read and accept, by name. They are off until they stand here |
-| `providers` | `{}` | Each provider's own settings, by its name |
 
 For example, the Swedish TV guide, and no words before a film:
 
@@ -156,25 +129,15 @@ For example, the Swedish TV guide, and no words before a film:
 
 OpenVoiceOS makes the file the first time the skill runs: add your lines inside its `{ }` and keep the rest. Restart OpenVoiceOS afterwards.
 
-**Providers.** Their names are `archive`, `public`, `youtube`, `peertube`, `twitch`, `dr` and `dk-regions`. Those without terms
-are on when they are installed: write the name in `off` to turn one off. The others have something to accept first, so how to
-turn them on stands in their own READMEs, next to the terms:
-[dr](https://github.com/emkay-voice/ovos-tv-provider-dr#without-the-control-panel),
-[dk-regions](https://github.com/emkay-voice/ovos-tv-provider-dk-regions#without-the-control-panel) and
-[twitch](https://github.com/emkay-voice/ovos-tv-provider-twitch#without-the-control-panel). The settings that go in `providers`
-are in [archive](https://github.com/emkay-voice/ovos-tv-provider-archive#without-the-control-panel),
-[youtube](https://github.com/emkay-voice/ovos-tv-provider-youtube#without-the-control-panel),
-[peertube](https://github.com/emkay-voice/ovos-tv-provider-peertube#without-the-control-panel) and
-[twitch](https://github.com/emkay-voice/ovos-tv-provider-twitch#without-the-control-panel).
-
-Your own channels are yours to judge: see [Copyright](#copyright).
+The channels, the providers you have accepted and your own channels are in `~/.config/mycroft/media_providers/tv.json`:
+[how to write it](https://github.com/emkay-voice/ovos-media-provider-tv#without-the-control-panel).
 
 ## How it works
 
 **Through the media player.** Everything plays through OVOS' own media player (OCP), so "pause", "next" and "stop" work as
-they do for music, and only one thing plays at a time. "Play …" is found by a small media provider in this package (`media.py`). OCP
-gets a video at an address of ours, such as `webplayer//tv/archive/space`, and the screen asks this skill what to show there. "Next" is
-the next channel.
+they do for music, and only one thing plays at a time. "Play …" is found by
+ovos-media-provider-tv, which knows when this skill is here to show it. OCP gets a video at an address of ours, such as
+`webplayer//tv/archive/space`, and the screen asks this skill what to show there. "Next" is the next channel.
 
 **It steps aside when you talk.** The picture leaves the screen and goes quiet, so you can hear and be heard, and comes back
 afterwards – after another skill's page too, when that has been there its time. A channel has gone on meanwhile; a film you asked for

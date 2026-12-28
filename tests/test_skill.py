@@ -4,8 +4,8 @@ import json
 import pytest
 from conftest import NOON
 from ovos_bus_client.message import Message
-from ovos_skill_tv import LOADS, media
-from ovos_skill_tv.provider import Channel, fits
+from ovos_media_provider_tv import TVMediaProvider
+from ovos_skill_tv import LOADS
 from ovos_utils.ocp import PlaybackType
 
 
@@ -53,9 +53,9 @@ def test_a_stations_own_player_is_shown_as_it_is(skill):
 
 
 def queue(skill, *pages):
-    un = skill._providers["live"].channels("en-US", "US")[0]
+    un = skill._tv.providers["live"].channels("en-US", "US")[0]
     un.queue = pages
-    skill._providers["live"].channels = lambda lang, country: [un]
+    skill._tv.providers["live"].channels = lambda lang, country: [un]
     skill.handle_watch(say("show un tv"))
 
 
@@ -79,12 +79,6 @@ def test_a_queue_of_one_begins_again_itself(skill):
     assert "seconds" not in skill.player.answer
     skill.player.get(LOADS + 230)
     assert skill.pages[-1] == "https://v.example.org/a?loop=1&start=30"
-
-
-def test_a_queue_is_only_for_players():
-    ok = dict(id="a", name="A", sender="Somebody", why="It is their own player", url="https://v.example.org")
-    assert not fits(Channel(kind="player", queue=(("https://v.example.org/a", 5),), **ok))
-    assert fits(Channel(kind="stream", queue=(("https://v.example.org/a", 5),), **ok)) and fits(Channel(kind="player", queue=(("http://x", 5),), **ok))
 
 
 @pytest.mark.parametrize("text, channel", [("show the space channel", "films/space"), ("switch to EU TV", "live/eu"),
@@ -130,7 +124,7 @@ def test_changed_on_the_screen(skill):
 
 
 def search(skill, words):
-    return [(e["uri"], e["sure"]) for e in skill.find(Message("x", {"phrase": words}))]
+    return [(e["uri"], e["sure"]) for e in skill._tv.find(words, "en-US")]
 
 
 def test_what_the_media_player_finds(skill):
@@ -143,8 +137,7 @@ def test_what_the_media_player_finds(skill):
 
 def releases(skill, words, **more):
     from mediavocab import Signals
-    media.running(skill)
-    return media.TVMediaProvider().search(Signals.as_query(title=words), "en-US", **more)
+    return TVMediaProvider().search(Signals.as_query(title=words), "en-US", **more)
 
 
 def test_in_mediavocab(skill):
@@ -153,14 +146,6 @@ def test_in_mediavocab(skill):
     film, = releases(skill, "big buck bunny")
     assert film.work.runtime == 610 and film.work.extra["artist"] == "Blender" and film.work.media_type.value == "movie"
     assert releases(skill, "un tv", supported_playback_types={"audio"}) == [] and releases(skill, "") == []
-
-
-def test_ocp_in_another_process(skill, monkeypatch):
-    """It is asked over the bus."""
-    media.running(None)
-    monkeypatch.setattr(media, "_bus", skill.bus)
-    from mediavocab import Signals
-    assert [r.uri for r in media.TVMediaProvider().search(Signals.as_query(title="un tv"), "en-US")] == ["webplayer//tv/live/un"]
 
 
 def test_a_film_by_name_plays_once_from_the_start(skill):
@@ -201,10 +186,10 @@ def test_other_channels_while_it_is_on(skill):
     changed = []
     skill.bus.on("ovos.webplayer.changed", lambda m: changed.append(m.data["address"]))
     skill.handle_start(say("x"))
-    skill._changed()
+    skill._tv.changed()
     assert changed == ["tv/films/cartoons"]
     skill.handle_watch(say("show un tv"))
-    skill._changed()
+    skill._tv.changed()
     assert len(changed) == 1                                       # a player would begin again
 
 
@@ -242,7 +227,7 @@ def test_a_provider_installed_later(skill):
 
 
 def test_a_provider_that_fails_takes_only_itself(skill):
-    skill._providers["films"].channels = lambda *a: 1 / 0
+    skill._tv.providers["films"].channels = lambda *a: 1 / 0
     assert list(skill._lineup()) == ["live/un", "live/eu"]
 
 
@@ -251,37 +236,16 @@ def test_the_sentences_have_the_channels_names(skill):
     assert "un tv" in lines and "the space channel" in lines and "{N}" not in lines
 
 
-# -- the user's own channels
-
-def test_one_stream(skill):
-    link = "https://example.org/a.m3u8"
-    assert ask(skill, "own.add", link=link, name="My Town", sure=False) == {"error": "tv.own_must"}
-    assert skill._add_own({"link": "http://x.y/a.m3u8", "sure": True}) == {"error": "tv.own_bad"}
-    assert skill._add_own({"link": link, "name": "My Town", "sure": True}) == {"added": 1}
-    skill.handle_watch(say("show my town"))
-    assert skill._channel == "own/my-town" and params(skill.pages[0])["channels"][-1]["url"] == link
-    ask(skill, "own.remove", id="my-town")
-    assert "own/my-town" not in skill._lineup() and not skill.can_stop()
-
-
-def test_a_list(skill):
-    skill._fetch = lambda a: (b"#EXTM3U\n#EXTINF:-1 tvg-name=\"A\",A One\nhttps://example.org/1.m3u8\n"
-                              b"#EXTINF:-1,Old\nrtmp://example.org/2\n#EXTINF:-1,B Two\nhttps://example.org/2.m3u8\n")
-    assert skill._add_own({"link": "https://example.org/list.m3u", "sure": True}) == {"added": 2}
-    assert [o["name"] for o in ask(skill, "own.list")["items"]] == ["A One", "B Two"]
-    assert skill._add_own({"link": "https://example.org/list.m3u", "sure": True}) == {"added": 0}
-
-
 def test_the_control_panel(skill):
     items = ask(skill, "channels")["items"]
-    assert items[3]["now"] == "A debate" and items[3]["sender"] == "The EU"
+    assert items[3]["now"] == "Now: A debate" and items[2]["now"] == "" and items[3]["sender"] == "The EU"
     assert ask(skill, "show", id="live/eu") == {"shown": "live/eu"} and skill.asked[-1]["uri"].endswith("//tv/live/eu")
     assert ask(skill, "hide") == {"hidden": True}
     assert [p["on"] for p in ask(skill, "providers")["items"]] == [True, True]
 
 
 def test_a_provider_with_terms_is_off_until_they_are_read(skill):
-    skill._providers["live"].terms = {"en-US": "Read this"}
+    skill._tv.providers["live"].terms = {"en-US": "Read this"}
     assert "live/eu" not in skill._lineup()
     item = next(i for i in ask(skill, "providers")["items"] if i["id"] == "live")
     assert item["about"] == "Read this" and item["ask"] and not item["on"] and not item["can"]
@@ -291,7 +255,7 @@ def test_a_provider_with_terms_is_off_until_they_are_read(skill):
 
 
 def test_the_guide_lends_a_channel_its_programmes(skill, monkeypatch):
-    skill._providers["live"].programmes = lambda *a: []
+    skill._tv.providers["live"].programmes = lambda *a: []
     monkeypatch.setattr(skill, "_listing", lambda ask=True: {"EU TV": [[NOON - 60, NOON + 60, "The news", "", "news", 0, ""]]})
     assert [p.title for p in skill._programmes("live/eu", NOON, NOON + 1)] == ["The news"] and skill._programmes("live/un", NOON, NOON + 1) == []
 
@@ -299,7 +263,7 @@ def test_the_guide_lends_a_channel_its_programmes(skill, monkeypatch):
 def test_another_countrys_guide_knows_the_channel(skill, monkeypatch):
     """France 24 is in France's guide, wherever the device is. It is fetched when somebody asks, once, and not else."""
     from ovos_skill_tv import listings
-    live, calls = skill._providers["live"], []
+    live, calls = skill._tv.providers["live"], []
     channels = live.channels
     live.programmes = lambda *a: []
     live.channels = lambda *a: [c for c in channels(*a) if setattr(c, "listing", ("FR", "EU by satellite")) is None]

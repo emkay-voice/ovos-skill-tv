@@ -36,10 +36,8 @@
   "no_screens": "Jag känner inte till någon skärm i huset som kan visa det.",
   "which_of": "I vilket rum: {list}?",
   "or": "eller",
-  "lent_name": "Husets kanaler",
-  "lent_about": "Kanaler och program som ditt hus lånar ut till den här Emkay.",
-  "lends": "Det gäller även det som huset lånar ut till dina Emkay-enheter.",
-  "list_many": "Jag har {count} kanaler. Bland andra {list}."
+  "list_many": "Jag har {count} kanaler. Bland andra {list}.",
+  "on_now": "Nu: {now}"
  },
  "screen": {
   "next": "Nästa kanal",
@@ -51,7 +49,6 @@
   "listen": "Prata med mig",
   "cant": "Kanalen kan inte hämtas just nu.",
   "upnext": "Sedan",
-  "own": "Tillagd av dig",
   "now": "Just nu",
   "best": "Värt att se",
   "channels": "Kanaler"
@@ -102,12 +99,5 @@
    "på",
    "på tv"
   ]
- },
- "film_words": [
-  "filmen",
-  "film",
-  "den tecknade filmen",
-  "kanalen",
-  "på tv"
- ]
+ }
 }

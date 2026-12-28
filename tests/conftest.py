@@ -95,7 +95,7 @@ class Player:
 
 
 def make_providers():
-    from ovos_skill_tv.provider import FILMS, PLAYER, STREAM, Channel, Programme, TVProvider
+    from ovos_media_provider_tv.provider import FILMS, PLAYER, STREAM, Channel, Programme, TVProvider
 
     class Films(TVProvider):
         name = title = "films"
@@ -127,14 +127,21 @@ def make_providers():
 
 
 @pytest.fixture
-def skill(monkeypatch):
+def skill(monkeypatch, tmp_path):
+    import ovos_media_provider_tv as package
     import ovos_skill_tv
+    from ovos_media_provider_tv import channels
     from ovos_utils.fakebus import FakeBus
     providers = make_providers()
-    monkeypatch.setattr(ovos_skill_tv, "installed_providers", lambda: dict(providers))
+    monkeypatch.setattr(channels, "installed_providers", lambda: dict(providers))
+    monkeypatch.setattr(channels, "get_xdg_config_save_path", lambda: str(tmp_path))
+    monkeypatch.setattr(channels, "_here", None)
+    channels.here().now = lambda: NOON
     TVSkill = ovos_skill_tv.TVSkill
     TVSkill.__del__ = lambda self: None
-    s = TVSkill(bus=FakeBus(), skill_id=f"ovos-skill-tv.test{next(_ids)}")
+    bus = FakeBus()
+    package.attach(bus)
+    s = TVSkill(bus=bus, skill_id=f"ovos-skill-tv.test{next(_ids)}")
     s.providers_here = providers
     s.said, s.pages, s.asked, s.timers, s.addresses = [], [], [], [], []
     s.speak = lambda text, *a, **k: s.said.append(text)

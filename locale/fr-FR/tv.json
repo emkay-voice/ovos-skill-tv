@@ -39,10 +39,8 @@
   "no_screens": "Je ne connais aucun écran dans la maison qui puisse montrer ça.",
   "which_of": "Dans quelle pièce : {list} ?",
   "or": "ou",
-  "lent_name": "Les chaînes de la maison",
-  "lent_about": "Les chaînes et les programmes que ta maison prête à cet Emkay.",
-  "lends": "Cela vaut aussi pour ce que la maison prête à tes Emkay.",
-  "list_many": "J'ai {count} chaînes. Entre autres : {list}."
+  "list_many": "J'ai {count} chaînes. Entre autres : {list}.",
+  "on_now": "Maintenant : {now}"
  },
  "screen": {
   "next": "Chaîne suivante",
@@ -54,7 +52,6 @@
   "listen": "Parle-moi",
   "cant": "Cette chaîne n'est pas accessible pour le moment.",
   "upnext": "Ensuite",
-  "own": "Ajouté par toi",
   "now": "En ce moment",
   "best": "À ne pas manquer",
   "channels": "Chaînes"
@@ -102,12 +99,5 @@
   "trailing": [
    "à la télé"
   ]
- },
- "film_words": [
-  "le film",
-  "film",
-  "le dessin animé",
-  "la chaîne",
-  "à la télé"
- ]
+ }
 }

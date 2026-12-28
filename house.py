@@ -16,9 +16,10 @@ from ovos_broadcast_guide import norm
 from ovos_bus_client.message import Message
 from ovos_bus_client.session import SessionManager
 from ovos_bus_names import add_event_both
+from ovos_media_provider_tv.channels import LENT, MARK, read_tail
+from ovos_media_provider_tv.provider import FILMS, PLAYER, Programme
 
 from . import listings
-from .provider import FILMS, PLAYER, Channel, Programme, fits
 
 BROWSER = sys.platform == "emscripten"
 #: the house's screens and speakers: ovos-PHAL-plugin-media-output, on the device or lent by the house
@@ -41,13 +42,9 @@ PORTION = 4
 FILMS_AHEAD, REST_AHEAD = 24 * 3600, 7 * 24 * 3600
 #: they are asked for again when they are older than this (seconds)
 LENT_STALE = 4 * 3600
-#: "off" in the settings: this Emkay doesn't show the house's channels
-LENT = "@house"
 #: the skill's own channels that aren't lent: an address the user added may hold a password, and a screen's own come another way
 NOT_LENT = ("own/", "house/")
 PRIVATE = "tv_ours"
-#: our own address, behind one the player takes (see __init__.py)
-MARK = "#tv="
 #: a player told to stop before it has begun may begin afterwards (seconds)
 BEGUN = 0.3
 #: ... and OCP says "stop" once more, as its own, when it hears ours (seconds)
@@ -71,7 +68,7 @@ class HouseMixin:
 
     def _listen_to_house(self):
         self.add_event("gui.status.request.response", self.handle_screen_status)
-        self.add_event("mycroft.gui.connected", lambda m: setattr(self, "_screenless", False))
+        self.add_event("mycroft.gui.connected", lambda m: self._is_screenless(False))
         self.add_event(ROOM + ".response", lambda m: self._answered_by_house(ROOM, m))
         for kind in ("get", "play", "state", "stop", "pause", "resume", "power", "source", "channels", "library"):
             self.add_event(SCREENS + kind + ".response", lambda m, k=kind: self._answered_by_house(k, m))
@@ -108,7 +105,11 @@ class HouseMixin:
 
     def handle_screen_status(self, message):
         if not BROWSER and "connected" in (message.data or {}):
-            self._screenless = message.data["connected"] is False
+            self._is_screenless(message.data["connected"] is False)
+
+    def _is_screenless(self, so):
+        self._screenless = so
+        self._tell()
 
     # -- who is asking ---------------------------------------------------------------------------
 
@@ -232,7 +233,7 @@ class HouseMixin:
 
     def _play_there(self, message, uri):
         self._for(message)
-        channel, film, room = self._read(uri.rpartition(MARK)[2])
+        channel, film, room = read_tail(uri.rpartition(MARK)[2])
         self._elsewhere(channel, film, room or "")
 
     # -- asking the house ------------------------------------------------------------------------
@@ -321,7 +322,7 @@ class HouseMixin:
     # -- lending, in the house ---------------------------------------------------------------------
 
     def _lendable(self, lang):
-        return {id_: c for id_, c in self._own_lineup(lang).items() if not id_.startswith(NOT_LENT)}
+        return {id_: c for id_, c in self._tv.lineup(lang).items() if not id_.startswith(NOT_LENT)}
 
     def handle_lend_channels(self, message):
         """An Emkay asks which channels there are (or peers, whether anybody answers). In a browser nobody does, so there
@@ -371,7 +372,7 @@ class HouseMixin:
         return Path(self.file_system.path) / "lent.json"
 
     def _ask_lender(self):
-        if BROWSER and not self._local_only and LENT not in self._get("off"):
+        if BROWSER and not self._tv.local_only and LENT not in self._tv.get("off"):
             self.bus.emit(Message(GUIDE + "channels", {"lang": self.lang}, {"skill_id": self.skill_id}))
 
     def handle_lent_channels(self, message):
@@ -391,6 +392,7 @@ class HouseMixin:
         self._to_ask = [("programmes", {"channels": [i], "lang": self.lang}) for i in films] \
             + [("programmes", {"channels": rest[i:i + PORTION], "lang": self.lang}) for i in range(0, len(rest), PORTION)] \
             + [("listed", {"name": n}) for n in listed if listings.key(n) in wanted]
+        self._tell()
         self._ask_more()
         if ids != before:
             self._teach_soon()
@@ -411,6 +413,7 @@ class HouseMixin:
         told = (message.data or {}).get("programmes") or {}      # none, or an error: on with the next
         new = [i for i, rows in told.items() if isinstance(rows, dict) and i not in self._lent["programmes"]]
         self._lent["programmes"].update(told)
+        self._tell()
         self._ask_more()
         if new:                                  # a channel of films is there once we know its films
             self._teach_soon()
@@ -421,20 +424,21 @@ class HouseMixin:
                 self._lent["listed"][message.data["name"]] = message.data["rows"]
             self._ask_more()
 
-    def _lent_lineup(self, have):
-        """The house's channels that aren't here already, by id or by name. One of films needs its films."""
-        if not BROWSER or LENT in self._get("off"):
-            return {}
-        out, names = {}, {norm(c.name) for c in have.values()}
+    def _borrowable(self):
+        """What the house lends, for ovos-media-provider-tv. A channel of films needs its films, and is there while they last."""
+        channels, films = [], {}
         for c in self._lent["channels"]:
-            if c["id"] in have or norm(c["name"]) in names or c["id"].partition("/")[0] in self._get("off") or c["kind"] == FILMS and not self._has_films(c["id"]):
-                continue
-            channel = Channel(**{k: v for k, v in c.items() if k in Channel.__dataclass_fields__ and k != "queue"},
-                              queue=tuple((a, s) for a, s in c.get("queue") or []))
-            channel.id = c["id"].partition("/")[2]
-            if not fits(channel):
-                out[c["id"]] = channel
-        return out
+            rows = self._lent["programmes"].get(c["id"])
+            if c["kind"] != FILMS:
+                channels.append(c)
+            elif isinstance(rows, dict) and rows["plan"]:
+                channels.append({**c, "until": max(end for _, end, _ in rows["plan"])})
+                provider = c["id"].partition("/")[0]
+                for start, end, film in rows["plan"]:
+                    about = rows["films"][film]
+                    films.setdefault((provider, film), {"provider": provider, "id": film, "title": about["title"], "url": about["url"],
+                                                        "by": about.get("by") or about.get("licence") or "", "seconds": end - start})
+        return {"borrowed": channels, "films": list(films.values())}
 
     def _lent_programmes(self, id_, start, end):
         rows = self._lent["programmes"].get(id_) or []
@@ -442,20 +446,13 @@ class HouseMixin:
             return [Programme(start=s, end=e, id=f, **rows["films"][f]) for s, e, f in rows["plan"] if s < end and e > start]
         return [Programme(s, t, e) for s, e, t in rows if s < end and (e or s + 1) > start]
 
-    def _has_films(self, id_):
-        rows = self._lent["programmes"].get(id_)
-        return isinstance(rows, dict) and any(end > self._now() for _, end, _ in reversed(rows["plan"]))
-
-    def _lent_films(self, words="", name="", id_=""):
-        """[(channel, film)]: the house's films by their name, or the one with this id. Only those found are made."""
-        found = {}
-        for channel, rows in self._lent["programmes"].items() if BROWSER and LENT not in self._get("off") else []:
-            if isinstance(rows, dict) and (not name or channel.startswith(f"{name}/")):
-                for film, about in rows["films"].items():
-                    if film not in found and (film == id_ or words and words in norm(about["title"])):
-                        start, end = next(((s, e) for s, e, f in rows["plan"] if f == film), (0, 0))
-                        found[film] = (channel, Programme(start=start, end=end, id=film, **about))
-        return sorted(found.values(), key=lambda f: norm(f[1].title) != words)
+    def _lent_film(self, provider, id_):
+        """The house's film with this id, or None."""
+        for channel, rows in self._lent["programmes"].items():
+            if channel.startswith(f"{provider}/") and isinstance(rows, dict) and id_ in rows["films"]:
+                start, end = next(((s, e) for s, e, f in rows["plan"] if f == id_), (0, 0))
+                return Programme(start=start, end=end, id=id_, **rows["films"][id_])
+        return None
 
     def _refresh_lent(self):
         """Nobody waits for it: the next question has it."""
@@ -465,7 +462,7 @@ class HouseMixin:
 
     def _lent_listing(self, wanted):
         """{channel: rows} of the TV guide, when the house has all of those wanted here."""
-        if not BROWSER or LENT in self._get("off") or not self._lent["listed"]:
+        if not BROWSER or LENT in self._tv.get("off") or not self._lent["listed"]:
             return None
         by_key = {listings.key(n): r for n, r in self._lent["listed"].items()}
         return {n: by_key[listings.key(n)] for n in wanted} if all(listings.key(n) in by_key for n in wanted) else None

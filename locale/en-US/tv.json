@@ -38,10 +38,8 @@
   "no_screens": "I don't know of a screen in the house that can show it.",
   "which_of": "In which room: {list}?",
   "or": "or",
-  "lent_name": "The house's channels",
-  "lent_about": "Channels and programmes your house lends to this Emkay.",
-  "lends": "This also covers what the house lends to your Emkays.",
-  "list_many": "I have {count} channels. Among them {list}."
+  "list_many": "I have {count} channels. Among them {list}.",
+  "on_now": "Now: {now}"
  },
  "screen": {
   "next": "Next channel",
@@ -53,7 +51,6 @@
   "listen": "Talk to me",
   "cant": "This channel can't be fetched right now.",
   "upnext": "Next",
-  "own": "Added by you",
   "now": "On now",
   "best": "Worth watching",
   "channels": "Channels"
@@ -102,15 +99,5 @@
   "trailing": [
    "on"
   ]
- },
- "film_words": [
-  "the film",
-  "film",
-  "the movie",
-  "movie",
-  "the cartoon",
-  "cartoon",
-  "the channel",
-  "on tv"
- ]
+ }
 }

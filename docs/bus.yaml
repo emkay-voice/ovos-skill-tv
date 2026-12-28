@@ -20,9 +20,9 @@ emits:
   ovos.webplayer.changed:
     when: there are other channels than before while the television is on – the screen asks for the page again
     data: address
-  ovos.tv.find:
-    when: OCP looks for something to play and runs in another process than the skill – what is called so?
-    data: phrase, lang
+  ovos.tv.told:
+    when: 'the skill starts or stops, and when what it knows of the house is something else – ovos-media-provider-tv finds "play …" with it, also in another process'
+    data: screenless, rooms, house, library, borrowed, films – nothing when it stops
   ovos.local_only.status:
     when: the skill starts – asks whether the device keeps to itself
   ovos.media.output.play:
@@ -79,13 +79,10 @@ listens:
     data: address
   ovos.common_play.SEI.get.response:
     does: learns whether the media player here can show it
-  ovos.tv.find:
-    does: 'finds channels and films by name, for the media provider in OCP''s process'
-    group: read
-    data:
-      phrase: what is to be played
-      lang: as da-DK
-    reply: '{found: [{uri, name, sender, sure, sound, film, seconds}]}'
+  ovos.tv.changed:
+    does: 'from ovos-media-provider-tv: there are other channels – learns their names'
+  ovos.tv.told.get:
+    does: tells it again, to a provider that has started since
   ovos.tv.guide.channels:
     does: 'not in a browser: tells the channels of the providers turned on here, to an Emkay that borrows them. The user''s own channels and those of a screen are not in it'
     group: read
@@ -122,7 +119,7 @@ listens:
   ovos.tv.channels:
     does: 'control panel: the channels, who sends each, and what is on now'
     group: read
-    reply: '{items: [{id, name, now, sender}], shown: the channel on, or null}'
+    reply: '{items: [{id, name, now, sender}]}'
   ovos.tv.show:
     does: 'control panel: turns the television on at a channel, through the media player'
     group: control
@@ -133,34 +130,6 @@ listens:
     does: 'control panel: turns the television off'
     group: control
     reply: '{hidden}'
-  ovos.tv.providers:
-    does: 'control panel: the providers installed, and the terms of those not turned on yet'
-    group: read
-    reply: '{items: [{id, name, about, on, ask, can}]}'
-  ovos.tv.provider.turn:
-    does: 'control panel: turns a provider on or off. For one with terms, on means the user has read them'
-    group: admin
-    data:
-      id: the provider
-    reply: '{on}'
-  ovos.tv.own.list:
-    does: 'control panel: the channels the user has added'
-    group: read
-    reply: '{items: [{id, name, url}]}'
-  ovos.tv.own.add:
-    does: 'control panel: adds a stream, or a list of channels (M3U), once the user says they may watch it this way'
-    group: admin
-    data:
-      link: an https address
-      name: 'for one stream: what to call it'
-      sure: true – the user has checked
-    reply: '{added: how many} or {error: a label of the page}'
-  ovos.tv.own.remove:
-    does: 'control panel: takes a channel of the user''s out again'
-    group: admin
-    data:
-      id: the channel
-    reply: '{removed}'
   ovos.tv.listed:
     does: 'control panel: the channels of the TV listings, those chosen first'
     group: read
@@ -208,11 +177,3 @@ listens:
     does: the same, as the answer when the skill starts
     data:
       enabled: true or false
-  mycroft.skills.install.complete:
-    does: looks for providers that were installed or removed
-  ovos.skills.install.complete:
-    does: looks for providers that were installed or removed
-  ovos.pip.install.complete:
-    does: looks for providers that were installed or removed
-  ovos.pip.uninstall.complete:
-    does: looks for providers that were installed or removed

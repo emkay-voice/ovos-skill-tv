@@ -118,8 +118,8 @@ def test_turned_off_there_it_does_not_come_back(house):
 def test_what_cannot_be_sent(house):
     house.handle_watch(say("show un tv in the living room", place="in the living room"))
     assert not house.sent and "only be seen in its own player" in house.said[0]
-    programmes = house._providers["films"].programmes
-    house._providers["films"].programmes = lambda *a: [type(p)(**{**p.__dict__, "mute": True}) for p in programmes(*a)]
+    programmes = house._tv.providers["films"].programmes
+    house._tv.providers["films"].programmes = lambda *a: [type(p)(**{**p.__dict__, "mute": True}) for p in programmes(*a)]
     house.handle_watch(say("show cartoons in the living room", place="in the living room"))    # it would have its sound there
     assert not house.sent and len(house.said) == 2
 

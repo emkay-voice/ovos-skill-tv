@@ -37,10 +37,8 @@
   "no_screens": "No conec cap pantalla a la casa que ho pugui mostrar.",
   "which_of": "A quina habitació: {list}?",
   "or": "o",
-  "lent_name": "Els canals de la casa",
-  "lent_about": "Canals i programació que la teva casa deixa a aquest Emkay.",
-  "lends": "Això val també per al que la casa deixa als teus Emkay.",
-  "list_many": "Tinc {count} canals. Entre altres: {list}."
+  "list_many": "Tinc {count} canals. Entre altres: {list}.",
+  "on_now": "Ara: {now}"
  },
  "screen": {
   "next": "Canal següent",
@@ -52,7 +50,6 @@
   "listen": "Parla'm",
   "cant": "Aquest canal no està disponible ara mateix.",
   "upnext": "Després",
-  "own": "Afegida per tu",
   "now": "Ara",
   "best": "El més destacat",
   "channels": "Canals"
@@ -102,12 +99,5 @@
   "trailing": [
    "a la tele"
   ]
- },
- "film_words": [
-  "la pel·lícula",
-  "pel·lícula",
-  "els dibuixos",
-  "el canal",
-  "a la tele"
- ]
+ }
 }

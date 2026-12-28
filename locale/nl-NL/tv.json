@@ -39,10 +39,8 @@
   "no_screens": "Ik ken geen scherm in huis dat dit kan tonen.",
   "which_of": "In welke kamer: {list}?",
   "or": "of",
-  "lent_name": "De zenders van het huis",
-  "lent_about": "Zenders en programma's die je huis aan deze Emkay uitleent.",
-  "lends": "Dit geldt ook voor wat het huis aan je Emkays uitleent.",
-  "list_many": "Ik heb {count} zenders. Onder andere {list}."
+  "list_many": "Ik heb {count} zenders. Onder andere {list}.",
+  "on_now": "Nu: {now}"
  },
  "screen": {
   "next": "Volgende zender",
@@ -54,7 +52,6 @@
   "listen": "Praat met mij",
   "cant": "Deze zender is nu niet te bereiken.",
   "upnext": "Daarna",
-  "own": "Door jou toegevoegd",
   "now": "Nu te zien",
   "best": "De moeite waard",
   "channels": "Zenders"
@@ -103,12 +100,5 @@
    "op tv",
    "op"
   ]
- },
- "film_words": [
-  "de film",
-  "film",
-  "de tekenfilm",
-  "de zender",
-  "op tv"
- ]
+ }
 }

@@ -143,6 +143,9 @@ ovos-media-provider-tv, which knows when this skill is here to show it. OCP gets
 afterwards – after another skill's page too, when that has been there its time. A channel has gone on meanwhile; a film you asked for
 has waited.
 
+**The name first.** When you change channel its number and name stand on a black screen for three seconds, and then the picture comes.
+Nothing of ours is written on top of it: some senders, such as Folketinget, don't want that. It is the same for every channel.
+
 **Three kinds of channel**: *films* that follow each other by the clock, a *stream*, and a station's *own player*, which is shown
 exactly as the station made it, with nothing on top. On that one, change channel by voice. A player that has one page for
 each video gets them one after the other, and goes on where it was when you have spoken.

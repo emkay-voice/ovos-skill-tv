@@ -2,10 +2,10 @@
 import json
 
 import pytest
-from conftest import NOON
+from conftest import NOON, ROOT
 from ovos_bus_client.message import Message
 from ovos_media_provider_tv import TVMediaProvider
-from ovos_skill_tv import LOADS
+from ovos_skill_tv import LOADS, NAME
 from ovos_utils.ocp import PlaybackType
 
 
@@ -48,28 +48,47 @@ def test_a_device_that_cannot_show_it_says_so(skill, schemes):
 
 
 def test_a_stations_own_player_is_shown_as_it_is(skill):
+    """Its name first, on a page of ours, as for every channel: nothing may stand on top of the picture."""
     skill.handle_watch(say("show un tv"))
-    assert skill.pages == ["https://player.example.org/?x=1"] and "seconds" not in skill.player.answer
+    p = params(skill.pages[0])
+    assert p["only"] and [(c["name"], c["number"]) for c in p["channels"]] == [("UN TV", 3)] and skill.player.answer["seconds"] == NAME
+    skill.player.get(1)                                            # somebody spoke meanwhile
+    assert skill.player.answer["seconds"] == NAME - 1
+    skill.player.get(NAME)
+    assert skill.pages[-1] == "https://player.example.org/?x=1" and "seconds" not in skill.player.answer
+
+
+def test_every_channel_has_its_name_first(skill):
+    skill.handle_watch(say("show eu tv"))
+    p = params(skill.pages[0])
+    assert p["name"] == NAME and not p["only"] and len(p["channels"]) == 4
+    text = (ROOT / "tv.html").read_text(encoding="utf-8")
+    assert 'id="name"' not in text and "PARAMS.name" in text
 
 
 def queue(skill, *pages):
     un = skill._tv.providers["live"].channels("en-US", "US")[0]
     un.queue = pages
     skill._tv.providers["live"].channels = lambda lang, country: [un]
+    watch_un(skill)
+
+
+def watch_un(skill):
     skill.handle_watch(say("show un tv"))
+    skill.player.get(NAME)                                         # its name has been there
 
 
 def test_a_players_queue(skill):
     """One video's page after the other, by the clock; after a break it goes on where it was."""
     queue(skill, ("https://v.example.org/a?start={at}", 100), ("https://v.example.org/b?start={at}", 200))
     assert skill.pages[-1] == "https://v.example.org/a?start=0" and skill.player.answer["seconds"] == 100 + LOADS
-    skill.player.get(LOADS + 40)                                   # it was paused, and loads once more
+    skill.player.get(NAME + LOADS + 40)                            # it was paused, and loads once more
     assert skill.pages[-1] == "https://v.example.org/a?start=40" and skill.player.answer["seconds"] == 60 + LOADS
-    skill.player.get(LOADS + 40 + 60 + LOADS)
+    skill.player.get(NAME + LOADS + 40 + 60 + LOADS)
     assert skill.pages[-1] == "https://v.example.org/b?start=0" and skill.player.answer["seconds"] == 200 + LOADS
-    skill.player.get(3 * LOADS + 299)                              # whole seconds: a little less
+    skill.player.get(NAME + 3 * LOADS + 299)                       # whole seconds: a little less
     assert skill.pages[-1] == "https://v.example.org/a?start=0"    # round again
-    skill.handle_watch(say("show un tv"))
+    watch_un(skill)
     assert skill.pages[-1] == "https://v.example.org/a?start=0"
 
 
@@ -77,7 +96,7 @@ def test_a_queue_of_one_begins_again_itself(skill):
     """The screen doesn't load the same address twice."""
     queue(skill, ("https://v.example.org/a?loop=1&start={at}", 100))
     assert "seconds" not in skill.player.answer
-    skill.player.get(LOADS + 230)
+    skill.player.get(NAME + LOADS + 230)
     assert skill.pages[-1] == "https://v.example.org/a?loop=1&start=30"
 
 
@@ -116,6 +135,7 @@ def test_changed_on_the_screen(skill):
     skill.player.get(30)                                           # it stepped aside, and is back
     assert params(skill.pages[-1])["channel"] == "films/space"
     skill.handle_screen_channel(Message("x", {"channel": "live/un"}))
+    skill.player.get(NAME)
     assert skill.pages[-1] == "https://player.example.org/?x=1" and skill.asked[-1]["uri"] == "webplayer//tv/live/un"
     skill.handle_start(say("x"))
     skill.handle_screen_channel(Message("x", {"channel": "live/eu"}))
@@ -236,6 +256,37 @@ def test_the_sentences_have_the_channels_names(skill):
     assert "un tv" in lines and "the space channel" in lines and "{N}" not in lines
 
 
+def lines(skill, name):
+    return open(f"{skill.file_system.path}/en-US.{name}.intent").read()
+
+
+def test_two_changes_at_once(skill):
+    """Learning lets others run. The next change came in the middle, and the older sentences were learned last."""
+    register, seen = skill.intent_service.register_padatious_intent, []
+
+    def slow(topic, file, lang):
+        seen.append(topic)
+        if len(seen) == 1:
+            skill._tv.set("off", ["films", "live"])
+            skill._teach()                                         # what the timer does
+        register(topic, file, lang)
+    skill.intent_service.register_padatious_intent = slow
+    skill._tv.set("off", ["films"])
+    skill._teach()
+    assert lines(skill, "watch") == "" and "un tv" not in lines(skill, "on") and not skill._learning
+
+
+def test_no_channels_any_more(skill):
+    gone = []
+    skill.intent_service.remove_intent = gone.append
+    skill._tv.set("off", ["films", "live"])
+    skill._teach()
+    assert "watch.intent" in gone and lines(skill, "watch") == ""
+    skill._tv.set("off", [])
+    skill._teach()
+    assert "un tv" in lines(skill, "watch") and gone.count("watch.intent") == 1
+
+
 def test_the_control_panel(skill):
     items = ask(skill, "channels")["items"]
     assert items[3]["now"] == "Now: A debate" and items[2]["now"] == "" and items[3]["sender"] == "The EU"
@@ -310,3 +361,37 @@ def test_a_channel_turned_off_leaves_the_screen(skill):
     skill.handle_watch(say("show eu tv"))
     ask(skill, "provider.turn", id="live")
     assert not skill.can_stop() and not skill.player.address
+
+
+def test_some_channels_are_in_another_file():
+    """Folketinget is in the list of seven days."""
+    import datetime
+    from ovos_skill_tv import listings
+    def xmltv(name, title):
+        return (f'<tv><channel id="{name}"><display-name>{name}</display-name><icon src="https://l.example.org/{name}.png"/></channel>'
+                f'<programme start="20261227110000 +0000" stop="20261227130000 +0000" channel="{name}"><title>{title}</title></programme></tv>').encode()
+    asked = []
+
+    def get(address):
+        asked.append(address.rpartition("/")[2])
+        return xmltv("DR1", "Matador") if address.endswith("/14.gz") else xmltv("Folketinget", "The chamber")
+    got = listings.fetch("DK", "", ["DR1", "Folketinget"], datetime.date(2026, 12, 27), get)
+    assert asked == ["14.gz", "7.gz"] and [r[2] for r in got["programmes"]["Folketinget"]] == ["The chamber"] and set(got["logos"]) == {"dr1", "folketinget"}
+
+
+def test_a_channel_in_this_countrys_guide_is_read_with_the_rest(skill, monkeypatch):
+    """Not once more on its own: the list is twenty megabytes."""
+    from ovos_skill_tv import listings
+    live, calls = skill._tv.providers["live"], []
+    channels = live.channels
+    live.programmes = lambda *a: []
+    live.channels = lambda *a: [c for c in channels(*a) if setattr(c, "listing", ("DK", "The house")) is None]
+    monkeypatch.setattr(type(skill._tv), "country", staticmethod(lambda lang: "DK"))
+
+    def fetch(country, own, wanted, today, get, **k):
+        calls.append((country, wanted))
+        return {"names": [], "programmes": {"The House": [[NOON - 60, NOON + 60, "The chamber", "", "news", 0, ""]]}}
+    monkeypatch.setattr(listings, "fetch", fetch)
+    skill._teach()
+    assert [p.title for p in skill._programmes("live/eu", NOON, NOON + 1, ask=True)] == ["The chamber"]
+    assert len(calls) == 1 and "The house" in calls[0][1] and "DR1" in calls[0][1]

@@ -51,6 +51,8 @@ DEFAULTS = {
 AHEAD, RENEW = 12 * 3600, 11 * 3600
 #: every film has its title card first (seconds). Providers leave room for it.
 CARD = 10
+#: a channel's name stands alone on the screen before the picture, never on top of it (seconds)
+NAME = 3
 #: the media player may take so long to say what it can play (seconds)
 NO_PLAYER = 3
 #: the answer goes out before the TV guide is fetched for the logos, as a browser does one thing at a time (seconds)
@@ -68,7 +70,7 @@ HOUSE_STALE = 900
 #: seconds before new channels' names are learned
 LEARN = 1
 #: the rows of listings.py as they are now; older ones on the device are read again
-ROWS = 3
+ROWS = 4
 #: the screen asks for a page, and says what becomes of it
 PAGE = "ovos.webplayer."
 SEI = "ovos.common_play.SEI.get"
@@ -104,6 +106,8 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         self._library = []                       # films and series there: {"id", "title", "kind", "year"}
         self._house_asked = (None, 0)            # for which screens, and when
         self._learn = None                       # timer: the sentences with the channels' names
+        self._learning, self._learn_again = False, False
+        self._guided = []                        # the channels here whose programmes this country's TV guide has: their names there
         self._lock = threading.RLock()
         self._listed = None                      # what the listings said last
         self._guides = None                      # other countries' TV guides, for the channels here that are in them
@@ -208,8 +212,10 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         c = self._lineup().get(channel)
         if not c or c.kind == FILMS:
             return []
-        for name, rows in (self._listing(ask=False) or {}).items():
-            if listings.key(name) == listings.key(c.name):
+        ours = bool(c.listing) and c.listing[0] == self._listing_country()
+        names = {listings.key(n) for n in (c.name, *(c.listing[1:] if ours else ()))}
+        for name, rows in (self._listing(ask=ask and ours) or {}).items():
+            if listings.key(name) in names:
                 return [Programme(r[0], r[2], r[1]) for r in listings.on_between(rows, start, end)]
         if not c.listing:
             return []
@@ -263,9 +269,31 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         self.speak(self._texts()["say"][key].format(**values))
 
     def _teach(self):
+        """Learning takes a while, and the next change may come meanwhile: then once more afterwards, never two at once. The
+        older of them would have the last word."""
+        with self._lock:
+            self._learn_again = True
+            if self._learning:
+                return
+            self._learning = True
+        try:
+            while self._more_to_learn():
+                self._learn_names()
+        except Exception:
+            self._learning = False
+            raise
+
+    def _more_to_learn(self):
+        with self._lock:
+            self._learning, self._learn_again = self._learn_again, False
+            return self._learning
+
+    def _learn_names(self):
         """The sentences with a channel's name in them. The names come from the providers and the listings, so these
         can't stand in a file of the skill's: they are written when the channels are known."""
-        watch = [n for n in self._tv.names(self._lineup()) if n]
+        lineup = self._lineup()
+        self._guided = [c.listing[1] for c in lineup.values() if c.listing and c.listing[0] == self._listing_country()]
+        watch = [n for n in self._tv.names(lineup) if n]
         listed = [norm(n) for n in self._wanted()]
         lang, folder = self.lang, Path(self.file_system.path)
         try:
@@ -278,12 +306,16 @@ class TVSkill(house.HouseMixin, OVOSSkill):
             told = lines[name] + ([f"{lines[name][0]} {{place}}"] if name == "watch" else [])
             text = "\n".join(line.replace("{N}", "(" + "|".join(names) + ")") for line in told) if names else ""
             file = folder / f"{lang}.{name}.intent"
-            if not names or file.is_file() and file.read_text(encoding="utf-8") == text and name in self._taught:
+            before = file.read_text(encoding="utf-8") if name in self._taught and file.is_file() else ""
+            text = text and text + "\n"
+            if before == text:
                 continue
-            file.write_text(text + "\n", encoding="utf-8")
+            file.write_text(text, encoding="utf-8")
             topic = self._topic(f"{name}.intent")
-            if name in self._taught:
+            if before:
                 self.intent_service.remove_intent(f"{name}.intent")
+            if not text:                         # the last channel is gone
+                continue
             self.intent_service.register_padatious_intent(topic, str(file), lang)
             if name not in self._taught:
                 self._taught.add(name)
@@ -405,8 +437,10 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         c = lineup[channel]
         if c.kind != PLAYER:
             return {"html": page("tv.html", self._params(lineup)), "seconds": RENEW}
+        if at < NAME:
+            return {"html": page("tv.html", self._params(lineup, channel)), "seconds": NAME - at}
         # the station's own player, as it is: nothing of ours in it or on top of it
-        return self._from_queue(channel, c.queue, at) if c.queue else {"url": c.url}
+        return self._from_queue(channel, c.queue, at - NAME) if c.queue else {"url": c.url}
 
     def _from_queue(self, channel, queue, at):
         """One of the player's pages after the other. Each time it is loaded takes a while, that isn't seen of it."""
@@ -475,8 +509,8 @@ class TVSkill(house.HouseMixin, OVOSSkill):
             return True
         return False
 
-    def _params(self, lineup):
-        """Everything the page needs to run by itself for AHEAD seconds."""
+    def _params(self, lineup, only=None):
+        """Everything the page needs to run by itself for AHEAD seconds. `only`: just the name of this one."""
         texts, films, number, channels, now = self._texts(), [], {}, [], self._now()
 
         def film(f):
@@ -491,11 +525,14 @@ class TVSkill(house.HouseMixin, OVOSSkill):
             channels = [{"id": "", "number": "", "name": "", "kind": FILMS, "sender": "", "plan": [[self._film["start"], film(f)]]}]
         else:
             for place, (id_, c) in enumerate(((i, c) for i, c in lineup.items() if c.kind != HOUSE), 1):
+                if only and id_ != only:
+                    continue
                 rows = self._programmes(id_, now, now + AHEAD)
                 plan = [[p.start, film(p)] for p in rows] if c.kind == FILMS else [[p.start, p.end, p.title] for p in rows]
                 channels.append({"id": id_, "number": place, "name": c.name, "kind": c.kind, "sender": c.sender, "plan": plan,
                                  "url": c.url if c.kind == STREAM else "", "languages": c.any_language})
-        return {"channels": channels, "films": films, "channel": self._channel, "one": bool(self._film), "card": CARD,
+        return {"channels": channels, "films": films, "channel": self._channel, "one": bool(self._film), "card": CARD, "name": NAME,
+                "only": bool(only),
                 "text": texts["screen"], "lang": self.lang, "subtitles": bool(self.settings.get("subtitles", True)),
                 "hour12": self._hour12()}
 
@@ -938,7 +975,7 @@ class TVSkill(house.HouseMixin, OVOSSkill):
     def _listing(self, ask=True):
         """{channel: programmes}, read again when it is old or for other channels; None: not to be had. `ask` False: only
         what is on the device."""
-        asked = [ROWS, self._listing_country(), self._get("xmltv"), self._wanted()]
+        asked = [ROWS, self._listing_country(), self._get("xmltv"), list(dict.fromkeys([*self._wanted(), *self._guided]))]
         file = Path(self.file_system.path) / "listings.json"
         if self._listed is None and file.is_file():
             try:
@@ -948,7 +985,7 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         have = self._listed if self._listed and self._listed["asked"] == asked else None
         if have and (not ask or self._now() - have["made"] < STALE):
             return have["programmes"]
-        lent = None if asked[2] else self._lent_listing(asked[3])
+        lent = None if asked[2] else self._lent_listing(self._wanted())
         if lent:                                  # the house has it: 20 megabytes need not come here too
             return lent
         if ask and not self._tv.local_only and listings.addresses(asked[1], asked[2], datetime.date.today()):

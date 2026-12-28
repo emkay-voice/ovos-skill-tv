@@ -12,13 +12,11 @@
   video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
   [hidden] { display: none !important; }
   #card { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: calc(var(--u) * 2); padding: 6vmin; text-align: center; background: radial-gradient(circle at 50% 40%, #1b2f45, #05070a 75%); }
+    gap: calc(var(--u) * 2); padding: 6vmin; text-align: center; background: #000; }
   #card .number { font-size: calc(var(--u) * 4); color: #22a7f0; letter-spacing: .08em; }
   #card .title { font-size: calc(var(--u) * 7); font-weight: 700; line-height: 1.1; }
   #card .by, #card .note { font-size: calc(var(--u) * 3.2); color: #c7d0dc; min-height: 1.3em; }
   #card .source { font-size: max(12px, calc(var(--u) * 2)); color: #8b98a8; }
-  #name { position: fixed; top: 4vmin; left: 4vmin; font-size: calc(var(--u) * 4.5); font-weight: 700; color: #7dff9a;
-    text-shadow: 0 0 6px #000, 0 2px 3px #000; transition: opacity .5s; }
   #words { position: fixed; left: 6%; right: 6%; bottom: 6vmin; text-align: center; pointer-events: none;
     font-size: max(18px, calc(var(--u) * 4)); line-height: 1.3; transition: bottom .2s; }
   #words span { background: rgba(0,0,0,.72); padding: .12em .4em; border-radius: .2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
@@ -46,7 +44,6 @@
 <body>
 <video id="v" playsinline preload="auto" disablepictureinpicture></video>
 <div id="card"><div class="number"></div><div class="title"></div><div class="by"></div><div class="note"></div><div class="source"></div></div>
-<div id="name"></div>
 <div id="words" aria-live="off"></div>
 <button id="sound" hidden></button>
 <div id="bar" role="toolbar">
@@ -72,6 +69,7 @@ const now = () => Date.now() / 1000;
 const tell = (message) => { if (parent !== window) parent.postMessage(message, "*"); };
 let at = Math.max(0, channels.findIndex((c) => c.id === PARAMS.channel));
 let on = null;                    // the entry on now: { when, film, next }
+let since = 0;                    // the card with the channel's name came up
 const HLS = { src: "https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js", integrity: "sha384-OYXwUsBNRex9vwWB4Qxhv5BJQXmysScivKT6Q/AC3xiCOcczxtUcVMrTZ4DbM7M2" };
 let hls = null;                   // plays a stream where the browser can't pick its sound track by itself
 let subs = PARAMS.subtitles, mutedByUser = false, blocked = false, seeks = 0, retryAt = 0;
@@ -96,20 +94,29 @@ const clock = (t) => new Date(t * 1000).toLocaleTimeString(lang, { hour: "numeri
 
 function showCard(note = "") {
   const f = on.film, c = channels[at];
-  card.querySelector(".number").textContent = c.name ? `${c.number} · ${c.name}` : "";
+  // the name stands here, on black, and never on the picture: some senders won't have anything on top of it
+  card.querySelector(".number").textContent = f.title === c.name ? c.number : c.name ? `${c.number} · ${c.name}` : "";
   card.querySelector(".title").textContent = f.title;
-  card.querySelector(".by").textContent = [f.by, f.year].filter(Boolean).join(", ") || (on.live && on.row ? channels[at].name : "");
+  card.querySelector(".by").textContent = [f.by, f.year].filter(Boolean).join(", ");
   card.querySelector(".note").textContent = note;
   card.querySelector(".source").textContent = [channels[at].sender, f.licence].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ");
+  if (card.hidden || !since) since = performance.now();
   card.hidden = false;
+}
+
+/** The picture is there: the card goes, when the name has had its time. */
+function uncover() {
+  const film = on;
+  setTimeout(() => { if (film === on && !retryAt && !v.paused) card.hidden = true; }, Math.max(0, since + PARAMS.name * 1000 - performance.now()));
 }
 
 function load() {
   on = entry(channels[at], now());
   if (hls) { hls.destroy(); hls = null; }
   if (!on) return;
-  seeks = 0; retryAt = 0;
+  seeks = 0; retryAt = 0; since = 0;
   showCard();
+  if (PARAMS.only) return;          // the skill puts up the station's own player afterwards
   if (on.live) { v.muted = mutedByUser || blocked; loadWords(); buttons(); stream(on); return; }
   // from the start: there is time to say what it is
   if (place() < -CARD / 2) tell({ type: "ovos.gui.event", event: "starts", data: { title: on.film.title, year: on.film.year } });
@@ -161,11 +168,11 @@ async function play() {
 }
 
 v.addEventListener("playing", () => {
-  if (on.live) { card.hidden = true; return; }
+  if (on.live) return uncover();
   // fetching took a while: catch up with the clock, but only twice
   const late = place() - v.currentTime;
   if (Math.abs(late) > 4 && seeks < 2 && place() < v.duration) { seeks++; v.currentTime = place() + (seeks === 2 ? 2 : 0); return; }
-  card.hidden = true;
+  uncover();
 });
 v.addEventListener("error", () => {
   if (!v.getAttribute("src")) return;
@@ -177,7 +184,7 @@ v.addEventListener("error", () => {
 v.addEventListener("ended", () => { if (PARAMS.one) tell({ type: "ovos.gui.event", event: "ended", data: {} }); });
 
 setInterval(() => {
-  if (!channels.length) return;
+  if (!channels.length || PARAMS.only) return;
   const e = entry(channels[at], now());
   if (!on || !e || e.when !== on.when) return load();
   if (retryAt && now() > retryAt) return load();
@@ -188,12 +195,8 @@ setInterval(() => {
 function tune(i, say = true) {
   at = (i + channels.length) % channels.length;
   // a station's own player: the skill puts it up instead of this page
-  if (channels[at].kind === "player") { v.pause(); if (hls) { hls.destroy(); hls = null; } return tell({ type: "ovos.gui.event", event: "channel", data: { channel: channels[at].id } }); }
+  if (channels[at].kind === "player" && !PARAMS.only) { v.pause(); if (hls) { hls.destroy(); hls = null; } return tell({ type: "ovos.gui.event", event: "channel", data: { channel: channels[at].id } }); }
   $("guide").hidden = true;
-  $("name").textContent = PARAMS.one ? "" : `${channels[at].number}  ${channels[at].name}`;
-  $("name").style.opacity = 1;
-  clearTimeout(tune.t);
-  tune.t = setTimeout(() => { $("name").style.opacity = 0; }, 5000);
   load();
   if (say) tell({ type: "ovos.gui.event", event: "channel", data: { channel: channels[at].id } });
 }

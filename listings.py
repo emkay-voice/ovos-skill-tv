@@ -12,10 +12,10 @@ from ovos_broadcast_guide import key, on_between, search, unpack  # noqa: F401 -
 from . import highlights
 
 WORLD = "https://cdn.worldwide-tv.dev/epg/{country}/{day}.json"
-#: country -> (kind, address). Where no list is known, the user can give one.
-SOURCES = {"DK": ("xmltv", "https://smartstream-app.github.io/tv/14.gz"),
-           "NO": ("xmltv", "https://smartstream-app.github.io/tv/14.gz"),
-           "SE": ("xmltv", "https://smartstream-app.github.io/tv/14.gz")}
+#: some channels are known for 14 days, and others, as Folketinget, for 7
+NORDIC = ("xmltv", "https://smartstream-app.github.io/tv/14.gz", "https://smartstream-app.github.io/tv/7.gz")
+#: country -> (kind, address, more addresses). Where no list is known, the user can give one.
+SOURCES = {"DK": NORDIC, "NO": NORDIC, "SE": NORDIC}
 SOURCES.update({c: ("world", WORLD.replace("{country}", c.lower())) for c in
                 ("AR", "AT", "AU", "BE", "BR", "CA", "CH", "CL", "CO", "DE", "EC", "ES", "FR", "IE", "IT", "LU", "MX", "NL",
                  "NZ", "PE", "PL", "PT", "QA", "US", "UY")})
@@ -83,9 +83,9 @@ def addresses(country, own, today, days=DAYS, before=1):
         return [("xmltv", own)]
     if country not in SOURCES:
         return []
-    kind, address = SOURCES[country]
+    kind, address, *more = SOURCES[country]
     if "{day}" not in address:
-        return [(kind, address)]
+        return [(kind, a) for a in (address, *more)]
     # the day before too: a day is a UTC day, and what is on may have begun before it
     return [(kind, address.replace("{day}", (today + datetime.timedelta(days=d)).isoformat())) for d in range(-before, days)]
 
@@ -97,8 +97,9 @@ def fetch(country, own, wanted, today, get, days=DAYS, before=1):
         try:
             blob = get(address)
             more, found = (read_xmltv if kind == "xmltv" else read_world)(blob, wanted)
-            pictures = pictures or logos(blob, kind)
-        except Exception as e:  # noqa: BLE001 - one day missing is not all of them
+            if kind == "xmltv" or not pictures:   # each day has the same ones, but not each XMLTV file
+                pictures = {**logos(blob, kind), **pictures}
+        except Exception as e:  # noqa: BLE001 - one file missing is not all of them
             failed = e
             continue
         names += more

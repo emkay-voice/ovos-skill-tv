@@ -50,6 +50,8 @@ PRIVATE = "tv_ours"
 MARK = "#tv="
 #: a player told to stop before it has begun may begin afterwards (seconds)
 BEGUN = 0.3
+#: ... and OCP says "stop" once more, as its own, when it hears ours (seconds)
+LEFT = 1
 
 
 class HouseMixin:
@@ -64,6 +66,7 @@ class HouseMixin:
         self._lent = {"made": 0, "channels": [], "programmes": {}, "listed": {}, "names": []}     # what the house told
         self._to_ask = []
         self._lending = threading.Lock()
+        self._left = 0                           # when a player was told to leave ours
         self._played = (None, 0)                 # what OCP gave us last, and when: with a player of its own it comes twice
 
     def _listen_to_house(self):
@@ -174,6 +177,8 @@ class HouseMixin:
 
     def _from_player(self, message, handler):
         """"Pause" to the media player, for somebody whose picture is on one of the house's screens."""
+        if message.msg_type.endswith(".stop") and self._now() - self._left < LEFT:
+            return                                # OCP's own echo of it
         if self._screenless and not message.context.get(PRIVATE) and self._has_there(message) and not self._away.get("other"):
             handler()
 
@@ -189,11 +194,15 @@ class HouseMixin:
             return
         media = message.data.get("media") or {}
         if MARK in (media.get("uri") or ""):
-            self._later(BEGUN, lambda: self.bus.emit(Message("ovos.common_play.stop", {}, {**message.context, PRIVATE: True})))
+            self._later(BEGUN, lambda: self._leave_it(message))
             self._played = (media.get("uri"), self._now())
             self._when_handled(message, lambda: self._play_there(message, media.get("uri")))
         elif self._has_there(message):           # "pause" is about what they hear now
             self._away["other"] = True
+
+    def _leave_it(self, message):
+        self._left = self._now()
+        self.bus.emit(Message("ovos.common_play.stop", {}, {**message.context, PRIVATE: True}))
 
     def handle_nobody_plays(self, message):
         """OCP knows no player where one is talking, and gives the address to the audio service."""

@@ -120,7 +120,7 @@ def test_the_film_there_goes_on_for_the_one_who_asked(home):
 def test_from_the_houses_ocp(home):
     """OCP sends what it found to the Emkay that asked: that one is told to leave it."""
     stops = []
-    home.bus.on("ovos.common_play.stop", lambda m: stops.append(m.context["destination"]))
+    home.bus.on("ovos.common_play.stop", lambda m: stops.append(m.context.get("destination")))
     m = says("emkay-1", "play eu tv").forward("ovos.common_play.play", {"media": {
         "uri": "https://live.example.org/a.m3u8#tv=live/eu", "title": "EU TV", "skill_id": home.skill_id}})
     m.context["destination"] = "HiveMind"
@@ -131,7 +131,10 @@ def test_from_the_houses_ocp(home):
     home.bus.emit(says("emkay-2", "x").forward("ovos.utterance.handled"))
     assert not home.sent
     home.bus.emit(m.forward("ovos.utterance.handled"))
-    assert stops == ["HiveMind"] and home.sent[0]["room"] == "Living room" and home.said == ["EU TV is on Kodi in the living room."]
+    home.bus.emit(says("emkay-1", "x").forward("ovos.common_play.stop"))     # OCP hears our stop, and says it once more
+    stops.pop()
+    home._now = lambda: NOON + 5
+    assert stops == ["HiveMind"] and home._aways and home.sent[0]["room"] == "Living room" and home.said == ["EU TV is on Kodi in the living room."]
     for name, kind in (("pause", "pause"), ("resume", "resume")):
         heard = []
         home.bus.once(f"ovos.media.output.{kind}", lambda m, h=heard: h.append(m.data))

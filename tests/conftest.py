@@ -47,7 +47,7 @@ class Entry:
 
 
 class Player:
-    """The media player and its screen, as ovos-media and ovos-audio-plugin-browser are: it plays an address of ours, and
+    """The media player and its screen, as ovos-media and ovos-video-plugin-browser are: it plays an address of ours, and
     asks what to show. `skill.pages`: what came up; `skill.asked`: what it was given."""
 
     def __init__(self, skill):

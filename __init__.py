@@ -105,7 +105,7 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         self._now = time.time                    # the tests use their own
         self._on = False                         # the television is on, on the screen here
         self._address = None                     # what the media player has of ours: "tv/archive/space"
-        self._given = None                       # ... and what we gave it, with the channels beside it
+        self._given = None                       # ... and the one whose neighbours are in its playlist
         self._tuned = (None, None)               # (address, channel): changed on the screen, so it isn't the address' own
         self._channel = None                     # the channel on, or last on: "provider/channel"
         self._film = None                        # one film by its name: {"film": Programme, "start": when}
@@ -497,8 +497,8 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         if away:
             self._elsewhere(channel, film, room or "")
         elif not film and self._given != address:      # "next", or found by OCP: what is beside it now?
+            self._given = address
             self._new_neighbours(channel)
-        self._given = None
 
     def _new_neighbours(self, channel):
         entry = {**self._entry(channel), "uri": f"{SCHEME}//{self._address}"}
@@ -565,6 +565,8 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         if message.data.get("address") != self._address:
             return
         self._address, self._tuned = None, (None, None)
+        if self._given == message.data["address"]:
+            self._given = None
         if self._away:
             self._closing = self._later(CLOSED, self._come_home)
         else:

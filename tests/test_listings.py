@@ -146,3 +146,10 @@ def test_the_lists_logos():
     assert listings.logos(xml, "xmltv") == {"dr1": "https://a.b/1.png?x=1&y=2"}
     world = json.dumps({"channels": [{"name": "TF1", "logo": "https://a.b/tf1.png"}, {"name": "X"}]}).encode()
     assert listings.logos(world, "world") == {"tf1": "https://a.b/tf1.png"}
+
+
+def test_the_answer_comes_before_the_logos(tv):
+    tv.handle_list(say("which channels do you know"))
+    assert len(tv.pages) == 1 and tv.said and "eu.png" not in tv.pages[0] and not tv.calls
+    tv.timers[-1].fn()
+    assert "eu.png" in tv.pages[1]

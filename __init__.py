@@ -56,6 +56,8 @@ AHEAD, RENEW = 12 * 3600, 11 * 3600
 CARD = 10
 #: the media player may take so long to say what it can play (seconds)
 NO_PLAYER = 3
+#: the answer goes out before the TV guide is fetched for the logos, as a browser does one thing at a time (seconds)
+LOGOS = 2
 #: more channels than this aren't all said
 SAY_MOST = 6
 #: the listings are read again when they are older than this (seconds)
@@ -1006,7 +1008,12 @@ class TVSkill(house.HouseMixin, OVOSSkill):
             self._say("list_many", count=len(names), list=self._and(names[:SAY_MOST], texts))
         else:
             self._say("list", list=self._and(names, texts))
-        if not self._on and self._listing(ask=False) is None and self._listing():     # their logos and what is on, from now
+        if not self._on and self._listing(ask=False) is None:
+            self._later(LOGOS, lambda: self._show_logos(lineup, texts))
+
+    def _show_logos(self, lineup, texts):
+        """The TV guide wasn't here: the page again, with the logos and what is on now."""
+        if not self._on and self._listing():
             self._show_channels(lineup, texts)
 
     def _show_channels(self, lineup, texts):

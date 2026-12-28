@@ -149,6 +149,11 @@ Nothing of ours is written on top of it: some senders, such as Folketinget, don'
 **A channel that only sends now and then,** as a parliament during its meetings, says so when there is no picture: "It isn't on right now."
 The television tries again twice a minute. A live picture that stands still for twenty seconds is fetched again too.
 
+**"Who is behind Al Jazeera?"** Who owns a channel and who pays for it, told the same way for all of them, when its provider has looked it
+up, with the page it is from on the screen.
+
+**RT and Sputnik** can't be shown: the EU has banned broadcasting them, or helping to. Ask for them, and it is said why.
+
 **Three kinds of channel**: *films* that follow each other by the clock, a *stream*, and a station's *own player*, which is shown
 exactly as the station made it, with nothing on top. On that one, change channel by voice. A player that has one page for
 each video gets them one after the other, and goes on where it was when you have spoken.

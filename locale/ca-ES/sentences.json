@@ -13,5 +13,10 @@
  "asked": [
   "quan (emeten|fan|és) (el proper episodi de |){programme}",
   "a quina hora (fan|és) {programme}"
+ ],
+ "behind": [
+  "qui hi ha darrere de {N}",
+  "de qui és {N}",
+  "qui (paga|finança) {N}"
  ]
 }

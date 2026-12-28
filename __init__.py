@@ -27,6 +27,7 @@ from pathlib import Path
 
 from ovos_broadcast_guide import asked, clock, day_said, named, norm, strip_days, sure, window
 from ovos_bus_client.message import Message, dig_for_message
+from ovos_media_provider_tv.behind import about, behind, not_shown
 from ovos_media_provider_tv.channels import HOUSE, OURS, OWN, SCHEME, here, read_tail
 from ovos_media_provider_tv.own import slug
 from ovos_media_provider_tv.panel import entry, play_message
@@ -301,7 +302,9 @@ class TVSkill(house.HouseMixin, OVOSSkill):
             lines = json.loads((Path(__file__).parent / "locale" / lang / "sentences.json").read_text(encoding="utf-8"))
         except OSError:
             return
-        for name, names, handler in (("watch", watch, self.handle_watch), ("on", listed + watch, self.handle_on)):
+        # those we may not show are asked for too, and it is said why
+        for name, names, handler in (("watch", watch + list(not_shown(lang)), self.handle_watch), ("on", listed + watch, self.handle_on),
+                                     ("behind", watch, self.handle_behind)):
             names = list(dict.fromkeys(names))
             # with a room only in one way of saying it: the device has to learn every sentence with every name
             told = lines[name] + ([f"{lines[name][0]} {{place}}"] if name == "watch" else [])
@@ -818,10 +821,39 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         """"Show UN TV"."""
         self._answering(message)
         names = self._tv.names(lineup := self._lineup())
-        name = self._named(message, names)
-        if self._ready(lineup):
+        banned = not_shown(self.lang)
+        name = self._named(message, [*names, *banned])
+        if name in banned:
+            self._may_not(banned[name])
+        elif self._ready(lineup):
             room = self._place(message.data.get("place"))
             self._ask_player(names[name] if name else self._first(lineup), room)
+
+    def _may_not(self, channel):
+        """A channel the law doesn't let us show. What is said also stands on the screen, with the law, and nothing of the channel."""
+        if not self._on:
+            self._card(channel["title"], channel["say"], channel["law"], channel["link"])
+        self.speak(channel["say"])
+
+    def _card(self, heading, *lines):
+        self.gui.show_html(page("guide.html", None).replace("<!--HEADING-->", html.escape(heading)).replace(
+            "<!--ROWS-->", "<section class=best>" + "".join(f"<p>{html.escape(x)}</p>" for x in lines if x) + "</section>"), override_idle=30)
+
+    def handle_behind(self, message):
+        """"Who is behind Al Jazeera?": who owns it and who pays for it, as its provider has looked it up."""
+        self._answering(message)
+        names = self._tv.names(lineup := self._lineup())
+        name = self._named(message, names)
+        if not name:
+            return
+        c = lineup[names[name]]
+        told = behind(c, self.lang)
+        if not told:
+            self._say("behind_unknown", channel=c.name)
+            return
+        if not self._on:
+            self._card(c.name, *re.split(r"(?<=\.) (?=\S+: )", told), c.behind_source)
+        self._say("behind", channel=c.name, told=told)
 
     def _first(self, lineup):
         """The channel that was on last, else the first."""
@@ -1154,7 +1186,7 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         items, now, says = [], self._now(), self._texts()["say"]["on_now"]
         for id_, c in self._lineup().items():
             on = next((p for p in self._programmes(id_, now, now + 1) if p.start <= now), None)
-            items.append({"id": id_, "name": c.name, "now": says.format(now=on.title) if on else "", "sender": c.sender})
+            items.append({"id": id_, "name": c.name, "now": says.format(now=on.title) if on else "", "about": about(c, self.lang)})
         self.bus.emit(message.response({"items": items}))
 
     def panel_show(self, message):

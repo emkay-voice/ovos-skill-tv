@@ -12,5 +12,10 @@
  "asked": [
   "wann (läuft|kommt|ist) (die nächste folge von |){programme}",
   "um wie viel uhr (läuft|kommt) {programme}"
+ ],
+ "behind": [
+  "wer (steht|steckt) hinter {N}",
+  "wem gehört {N}",
+  "wer (bezahlt|finanziert) {N}"
  ]
 }

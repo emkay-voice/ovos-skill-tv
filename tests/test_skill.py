@@ -278,6 +278,31 @@ def test_a_channel_that_sends_now_and_then(skill):
     assert len(skill.said) == said + 2
 
 
+def test_who_is_behind_it(skill):
+    live = skill._tv.providers["live"]
+    channels = live.channels
+
+    def known(*a):
+        out = channels(*a)
+        for c in out:
+            if c.id == "un":
+                c.owner, c.paid_by, c.paid_from, c.behind_source = "The UN", ("international",), "UN", "https://www.un.org/budget"
+        return out
+    live.channels = known
+    skill.handle_behind(say("who is behind un tv"))
+    assert skill.said[-1] == "UN TV. Owner: The UN. Funding: United Nations." and "https://www.un.org/budget" in skill.pages[-1]
+    skill.handle_behind(say("who owns eu tv"))
+    assert skill.said[-1] == "I don't know who is behind EU TV." and "(who is behind" not in lines(skill, "behind") and "who is behind (" in lines(skill, "behind")
+
+
+def test_a_channel_we_may_not_show(skill):
+    skill.handle_watch(say("play rt"))
+    assert "RT and Sputnik can't be shown here" in skill.said[-1] and "833/2014" in skill.pages[-1] and not skill.asked
+    for name in ("un tv", "eu tv"):
+        skill.handle_watch(say(f"show {name}"))
+    assert len(skill.said) == 1 and len(skill.asked) == 2
+
+
 def test_two_changes_at_once(skill):
     """Learning lets others run. The next change came in the middle, and the older sentences were learned last."""
     register, seen = skill.intent_service.register_padatious_intent, []
@@ -291,7 +316,7 @@ def test_two_changes_at_once(skill):
     skill.intent_service.register_padatious_intent = slow
     skill._tv.set("off", ["films"])
     skill._teach()
-    assert lines(skill, "watch") == "" and "un tv" not in lines(skill, "on") and not skill._learning
+    assert "un tv" not in lines(skill, "watch") +  lines(skill, "on") and not skill._learning
 
 
 def test_no_channels_any_more(skill):
@@ -299,15 +324,16 @@ def test_no_channels_any_more(skill):
     skill.intent_service.remove_intent = gone.append
     skill._tv.set("off", ["films", "live"])
     skill._teach()
-    assert "watch.intent" in gone and lines(skill, "watch") == ""
+    assert "behind.intent" in gone and lines(skill, "behind") == "" and "un tv" not in lines(skill, "watch")
+    assert "|sputnik|" in lines(skill, "watch")                    # still answered: why they can't be shown
     skill._tv.set("off", [])
     skill._teach()
-    assert "un tv" in lines(skill, "watch") and gone.count("watch.intent") == 1
+    assert "un tv" in lines(skill, "watch") and gone.count("behind.intent") == 1
 
 
 def test_the_control_panel(skill):
     items = ask(skill, "channels")["items"]
-    assert items[3]["now"] == "Now: A debate" and items[2]["now"] == "" and items[3]["sender"] == "The EU"
+    assert items[3]["now"] == "Now: A debate" and items[2]["now"] == "" and items[3]["about"] == "The EU"
     assert ask(skill, "show", id="live/eu") == {"shown": "live/eu"} and skill.asked[-1]["uri"].endswith("//tv/live/eu")
     assert ask(skill, "hide") == {"hidden": True}
     assert [p["on"] for p in ask(skill, "providers")["items"]] == [True, True]

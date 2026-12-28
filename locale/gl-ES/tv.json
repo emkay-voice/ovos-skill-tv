@@ -39,7 +39,9 @@
   "or": "ou",
   "list_many": "Teño {count} canles. Entre outras, {list}.",
   "on_now": "Agora: {now}",
-  "off": "{channel} non está emitindo agora mesmo."
+  "off": "{channel} non está emitindo agora mesmo.",
+  "behind": "{channel}. {told}",
+  "behind_unknown": "Non sei quen está detrás de {channel}."
  },
  "screen": {
   "next": "Canle seguinte",

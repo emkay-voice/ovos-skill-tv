@@ -12,5 +12,10 @@
  "asked": [
   "(what time|when) is (the next |){programme}",
   "when is (the next |){programme} on"
+ ],
+ "behind": [
+  "who is behind {N}",
+  "who (owns|funds) {N}",
+  "who pays for {N}"
  ]
 }

@@ -13,5 +13,10 @@
  "asked": [
   "cuándo (ponen|echan|es) (el próximo episodio de |){programme}",
   "a qué hora (ponen|es) {programme}"
+ ],
+ "behind": [
+  "quién está detrás de {N}",
+  "de quién es {N}",
+  "quién (paga|financia) {N}"
  ]
 }

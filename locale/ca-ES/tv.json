@@ -39,7 +39,9 @@
   "or": "o",
   "list_many": "Tinc {count} canals. Entre altres: {list}.",
   "on_now": "Ara: {now}",
-  "off": "{channel} no emet ara mateix."
+  "off": "{channel} no emet ara mateix.",
+  "behind": "{channel}. {told}",
+  "behind_unknown": "No sé qui hi ha darrere de {channel}."
  },
  "screen": {
   "next": "Canal següent",

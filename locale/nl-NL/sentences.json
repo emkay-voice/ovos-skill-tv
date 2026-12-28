@@ -12,5 +12,10 @@
  ],
  "asked": [
   "(hoe laat|wanneer) (begint|komt|is) (de volgende aflevering van |){programme}"
+ ],
+ "behind": [
+  "wie (zit|staat) er achter {N}",
+  "van wie is {N}",
+  "wie (betaalt|financiert) {N}"
  ]
 }

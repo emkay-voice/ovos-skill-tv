@@ -41,7 +41,9 @@
   "or": "of",
   "list_many": "Ik heb {count} zenders. Onder andere {list}.",
   "on_now": "Nu: {now}",
-  "off": "{channel} zendt nu niet uit."
+  "off": "{channel} zendt nu niet uit.",
+  "behind": "{channel}. {told}",
+  "behind_unknown": "Ik weet niet wie er achter {channel} zit."
  },
  "screen": {
   "next": "Volgende zender",

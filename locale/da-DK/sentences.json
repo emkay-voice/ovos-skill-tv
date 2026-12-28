@@ -14,5 +14,10 @@
  "asked": [
   "hvornår (kommer|sendes|vises|er) (den næste udgave af |det næste afsnit af |næste udgave af |næste |der |){programme}",
   "på hvilken (station|kanal) (kommer|sendes|er) {programme}"
+ ],
+ "behind": [
+  "hvem (står|er) bag {N}",
+  "hvem (ejer|finansierer) {N}",
+  "hvem betaler for {N}"
  ]
 }

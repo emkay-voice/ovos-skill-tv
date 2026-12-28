@@ -38,7 +38,9 @@
   "or": "eller",
   "list_many": "Jag har {count} kanaler. Bland andra {list}.",
   "on_now": "Nu: {now}",
-  "off": "{channel} sänder inte just nu."
+  "off": "{channel} sänder inte just nu.",
+  "behind": "{channel}. {told}",
+  "behind_unknown": "Jag vet inte vem som står bakom {channel}."
  },
  "screen": {
   "next": "Nästa kanal",

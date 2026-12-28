@@ -33,7 +33,9 @@
   "or": "edo",
   "list_many": "{count} kate ditut. Besteak beste: {list}.",
   "on_now": "Orain: {now}",
-  "off": "{channel} ez da orain emititzen ari."
+  "off": "{channel} ez da orain emititzen ari.",
+  "behind": "{channel}. {told}",
+  "behind_unknown": "Ez dakit nor dagoen {channel} atzean."
  },
  "screen": {
   "next": "Hurrengo kanala",

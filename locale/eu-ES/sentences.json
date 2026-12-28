@@ -13,5 +13,10 @@
  "asked": [
   "noiz (ematen dute|da) {programme}",
   "zer ordutan (ematen dute|da) {programme}"
+ ],
+ "behind": [
+  "nor dago {N} atzean",
+  "norena da {N}",
+  "nork (ordaintzen|finantzatzen) du {N}"
  ]
 }

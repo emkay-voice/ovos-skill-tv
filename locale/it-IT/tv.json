@@ -41,7 +41,9 @@
   "or": "o",
   "list_many": "Ho {count} canali. Tra gli altri, {list}.",
   "on_now": "Ora: {now}",
-  "off": "{channel} non trasmette in questo momento."
+  "off": "{channel} non trasmette in questo momento.",
+  "behind": "{channel}. {told}",
+  "behind_unknown": "Non so chi c'è dietro {channel}."
  },
  "screen": {
   "next": "Canale successivo",

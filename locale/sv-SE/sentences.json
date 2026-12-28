@@ -13,5 +13,10 @@
  ],
  "asked": [
   "när (kommer|sänds|går|är) (nästa avsnitt av |nästa |){programme}"
+ ],
+ "behind": [
+  "vem (står|ligger) bakom {N}",
+  "vem (äger|finansierar) {N}",
+  "vem betalar för {N}"
  ]
 }

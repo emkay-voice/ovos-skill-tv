@@ -19,7 +19,7 @@ def tv(skill, monkeypatch):
 
     def fetch(country, own, wanted, today, get, days=7):
         calls.append(country)
-        return {"programmes": ROWS, "names": ["DR1", "DR2", "TV 2"]}
+        return {"programmes": ROWS, "names": ["DR1", "DR2", "TV 2"], "logos": {"dr1": "https://logos.example/1.png", "tv2": "javascript:x", "eutv": "https://logos.example/eu.png"}}
     monkeypatch.setattr(listings, "fetch", fetch)
     skill.settings["listed"] = ["DR1", "TV 2"]
     skill.calls = calls
@@ -113,3 +113,36 @@ def test_a_question_that_names_no_television_is_common_querys(tv):
     for other in ("when is christmas", "when is the meeting on friday", "who is barnaby"):
         assert tv.answer_when(other, "en-US") == (None, 0)
     assert len(tv.calls) == 1
+
+
+def test_logos(tv):
+    """In the guide and among the channels; a tap shows the channel."""
+    tv.handle_now(say("what is on tv"))
+    assert '<img src="https://logos.example/1.png"' in tv.pages[0] and "javascript" not in tv.pages[0] and 'data-letter="T"></span>TV 2' in tv.pages[0]
+    assert "data-channel=" not in tv.pages[0].split("<script>")[0].split("</style>")[1]      # neither can be seen here
+    tv.handle_list(say("which channels do you know"))
+    page = tv.pages[1]
+    assert 'data-channel="live/eu"' in page and "https://logos.example/eu.png" in page and "A debate" in page and 'data-letter="U"></span>UN TV' in page
+    from ovos_bus_client.message import Message
+    tv.handle_screen_channel(Message("x", {"channel": "live/eu"}))
+    assert tv._channel == "live/eu" and tv.asked[-1]["uri"] == "webplayer//tv/live/eu"
+    shown = len(tv.pages)
+    tv.handle_list(say("which channels do you know"))
+    assert len(tv.pages) == shown and len(tv.said) == 3                  # the television is on: words are enough
+
+
+def test_no_logos_when_it_keeps_to_the_device(tv):
+    tv._listing()
+    assert tv._logo("DR1")
+    tv._local_only = True
+    assert not tv._logo("DR1")
+
+
+def test_the_lists_logos():
+    import json
+    xml = (b'<tv><channel id="a"><display-name>DR1</display-name><icon src="https://a.b/1.png?x=1&amp;y=2" /></channel>'
+           b'<channel id="b"><display-name>TV 2</display-name></channel><channel id="c"><display-name>Q</display-name><icon src="http://a.b/q.png"/></channel>'
+           b'<programme channel="a"><icon src="https://a.b/film.png"/></programme></tv>')
+    assert listings.logos(xml, "xmltv") == {"dr1": "https://a.b/1.png?x=1&y=2"}
+    world = json.dumps({"channels": [{"name": "TF1", "logo": "https://a.b/tf1.png"}, {"name": "X"}]}).encode()
+    assert listings.logos(world, "world") == {"tf1": "https://a.b/tf1.png"}

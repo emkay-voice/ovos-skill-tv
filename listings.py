@@ -2,6 +2,7 @@
 lists on the internet, one for the country, or from an XMLTV file of the user's own. Only the channels the user has
 chosen are kept, for some days, on the device. Nothing is sent but the question for the file."""
 import datetime
+import html
 import json
 import re
 
@@ -46,6 +47,23 @@ def read_xmltv(blob, wanted=None):
                                                          d.date, d.live, d.premiere, d.repeat))
 
 
+def logos(blob, kind):
+    """{key of a channel's name: the address of its logo}, as the list has them. In XMLTV the channels come first."""
+    if kind == "world":
+        return {key(c["name"]): c["logo"] for c in json.loads(unpack(blob))["channels"] if good_logo(c.get("logo"))}
+    head, found = bytes(unpack(blob)).partition(b"<programme")[0].decode("utf-8", "replace"), {}
+    for channel in re.findall(r"<channel\b.*?</channel>", head, re.S):
+        logo = re.search(r"""<icon[^>]*\bsrc=["']([^"']+)""", channel)
+        if logo and good_logo(html.unescape(logo[1])):
+            for name in re.findall(r"<display-name[^>]*>([^<]+)<", channel):
+                found.setdefault(key(html.unescape(name)), html.unescape(logo[1]))
+    return found
+
+
+def good_logo(address):
+    return bool(re.match(r"https://[^\s\"'<>]+$", str(address or "")))
+
+
 def read_world(blob, wanted=None):
     names, found = [], {}
     stamp = lambda t: int(datetime.datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp())  # noqa: E731
@@ -73,11 +91,13 @@ def addresses(country, own, today, days=DAYS, before=1):
 
 
 def fetch(country, own, wanted, today, get, days=DAYS, before=1):
-    """{"names": [...], "programmes": {name: [...]}}. `get(address)` gives the bytes; a day that isn't there yet is skipped."""
-    wanted, names, programmes, failed = {key(w) for w in wanted}, [], {}, None
+    """{"names": [...], "programmes": {name: [...]}, "logos": {key of a name: address}}. `get(address)` gives the bytes; a day that isn't there yet is skipped."""
+    wanted, names, programmes, pictures, failed = {key(w) for w in wanted}, [], {}, {}, None
     for kind, address in addresses(country, own, today, days, before):
         try:
-            more, found = (read_xmltv if kind == "xmltv" else read_world)(get(address), wanted)
+            blob = get(address)
+            more, found = (read_xmltv if kind == "xmltv" else read_world)(blob, wanted)
+            pictures = pictures or logos(blob, kind)
         except Exception as e:  # noqa: BLE001 - one day missing is not all of them
             failed = e
             continue
@@ -90,5 +110,5 @@ def fetch(country, own, wanted, today, get, days=DAYS, before=1):
     for name, rows in programmes.items():
         rows = sorted({(r[0], r[2]): r for r in rows}.values())
         programmes[name] = [r for r in rows if now - 86400 < r[0] < now + (days + 1) * 86400]
-    return {"names": list(dict.fromkeys(names)), "programmes": programmes}
+    return {"names": list(dict.fromkeys(names)), "programmes": programmes, "logos": pictures}
 

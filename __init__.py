@@ -56,6 +56,8 @@ AHEAD, RENEW = 12 * 3600, 11 * 3600
 CARD = 10
 #: the media player may take so long to say what it can play (seconds)
 NO_PLAYER = 3
+#: more channels than this aren't all said
+SAY_MOST = 6
 #: the listings are read again when they are older than this (seconds)
 STALE = 20 * 3600
 #: a film is announced once within this time (seconds)
@@ -72,7 +74,7 @@ HOUSE_STALE = 900
 #: seconds before new channels' names are learned
 LEARN = 1
 #: the rows of listings.py as they are now; older ones on the device are read again
-ROWS = 2
+ROWS = 3
 #: our addresses, for the screen: "webplayer//tv/archive/space", "webplayer//tv/archive#film#title", and "@room" after them.
 #: The screen takes the first part off, and asks us for the page
 SCHEME, OURS = "webplayer", "tv/"
@@ -294,13 +296,27 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         if ask and not fresh:
             try:
                 today = datetime.datetime.fromtimestamp(self._now(), datetime.timezone.utc).date()
-                found = listings.fetch(country, "", wanted, today, self._fetch, days=2, before=0)["programmes"]
-                have = {"asked": wanted, "made": self._now(), "programmes": {listings.key(n): r for n, r in found.items()}}
+                got = listings.fetch(country, "", wanted, today, self._fetch, days=2, before=0)
+                found = got["programmes"]
+                have = {"asked": wanted, "made": self._now(), "logos": got.get("logos") or {}, "programmes": {listings.key(n): r for n, r in found.items()}}
                 self._guides[country] = have
                 file.write_text(json.dumps(self._guides, ensure_ascii=False), encoding="utf-8")
             except Exception as e:  # noqa: BLE001 - offline, or no answer
                 self.log.warning(f"no TV guide for {country}: {e}")
         return have.get("programmes") or {}
+
+    def _logo(self, name, channel=None):
+        """The address of a channel's logo: its provider's, the TV guide's, or that of another country's guide on the device."""
+        if self._local_only:                      # it comes from the net
+            return ""
+        if channel and listings.good_logo(channel.logo):
+            return channel.logo
+        self._listing(ask=False)
+        found = {**self._lent.get("logos", {}), **((self._listed or {}).get("logos") or {})}.get(listings.key(name)) or ""
+        if not found and channel and channel.listing:
+            self._abroad(channel.listing[0], False)
+            found = ((self._guides.get(channel.listing[0]) or {}).get("logos") or {}).get(listings.key(channel.listing[1])) or ""
+        return found if listings.good_logo(found) else ""
 
     # -- texts -----------------------------------------------------------------------
 
@@ -854,7 +870,10 @@ class TVSkill(house.HouseMixin, OVOSSkill):
         if lineup[channel].kind == PLAYER:
             self._for(message)
             self._ask_player(channel)
-        elif self._on:
+        elif not self._on:                       # tapped in the TV guide, or among the channels
+            self._for(message)
+            self._ask_player(channel)
+        else:
             self._channel, self._tuned = channel, (self._address, channel)
             self._new_neighbours(channel)
 
@@ -977,11 +996,36 @@ class TVSkill(house.HouseMixin, OVOSSkill):
     @intent_handler("list.intent")
     def handle_list(self, message):
         self._answering(message)
-        names, texts = [c.name for c in self._lineup().values()], self._texts()
+        lineup, texts = self._lineup(), self._texts()
+        names = [c.name for c in lineup.values()]
         if not names:
             self._say("no_channels")
             return
-        self._say("list", list=self._and(names, texts))
+        self._show_channels(lineup, texts)
+        if len(names) > SAY_MOST:
+            self._say("list_many", count=len(names), list=self._and(names[:SAY_MOST], texts))
+        else:
+            self._say("list", list=self._and(names, texts))
+        if not self._on and self._listing(ask=False) is None and self._listing():     # their logos and what is on, from now
+            self._show_channels(lineup, texts)
+
+    def _show_channels(self, lineup, texts):
+        """All of them on the screen: tap one to see it."""
+        if self._on:                              # the television is on: words are enough
+            return
+        now, rows = self._now(), []
+        for id_, c in lineup.items():
+            on = next((p for p in self._programmes(id_, now, now + 1) if p.start <= now), None)
+            rows.append(f"<section data-channel=\"{html.escape(id_)}\">{self._head(c.name, c)}"
+                        + (f"<p class=on>{html.escape(on.title)}</p>" if on else "") + f"<p><i>{html.escape(c.sender)}</i></p></section>")
+        self.gui.show_html(page("guide.html", None).replace("<!--HEADING-->", html.escape(texts["screen"]["channels"]))
+                           .replace("<!--ROWS-->", "".join(rows)), override_idle=60)
+
+    def _head(self, name, channel=None):
+        """A channel's name with its logo, or its first letter."""
+        logo = self._logo(name, channel)
+        picture = f'<img src="{html.escape(logo)}" alt="" onerror="this.remove()">' if logo else ""
+        return f"<h2><span class=logo data-letter=\"{html.escape(name[:1].upper())}\">{picture}</span>{html.escape(name)}</h2>"
 
     @staticmethod
     def _and(names, texts):
@@ -1105,7 +1149,12 @@ class TVSkill(house.HouseMixin, OVOSSkill):
             style = "on" if r[0] <= now else "news" if r[4] == highlights.NEWS else ""
             return (f"<p{f' class={style}' if style and not channel else ''}><b>{self._clock(r[0])}</b> {html.escape(r[2])}"
                     + (f" <i>{html.escape(more)}</i>" if more else "") + "</p>")
-        body = "".join(f"<section><h2>{html.escape(n)}</h2>" + "".join(line(r) for r in found[:7]) + "</section>" for n, found in rows)
+        here = {listings.key(c.name): (id_, c) for id_, c in reversed(self._lineup().items())}      # those one can see: tap them
+
+        def section(name):
+            id_, channel = here.get(listings.key(name)) or (None, None)
+            return "<section" + (f" data-channel=\"{html.escape(id_)}\"" if id_ else "") + ">" + self._head(name, channel)
+        body = "".join(section(n) + "".join(line(r) for r in found[:7]) + "</section>" for n, found in rows)
         best = f"<section class=best><h2>{html.escape(texts['screen']['best'])}</h2>" + "".join(line(r, n) for n, r in told) + "</section>" if told else ""
         source = "" if self._get("xmltv") else listings.CREDIT[listings.SOURCES[self._listing_country()][0]]
         self.gui.show_html(page("guide.html", None).replace("<!--HEADING-->", html.escape(heading)).replace("<!--ROWS-->", best + body)

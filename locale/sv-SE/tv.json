@@ -38,7 +38,8 @@
   "or": "eller",
   "lent_name": "Husets kanaler",
   "lent_about": "Kanaler och program som ditt hus lånar ut till den här Emkay.",
-  "lends": "Det gäller även det som huset lånar ut till dina Emkay-enheter."
+  "lends": "Det gäller även det som huset lånar ut till dina Emkay-enheter.",
+  "list_many": "Jag har {count} kanaler. Bland andra {list}."
  },
  "screen": {
   "next": "Nästa kanal",
@@ -52,7 +53,8 @@
   "upnext": "Sedan",
   "own": "Tillagd av dig",
   "now": "Just nu",
-  "best": "Värt att se"
+  "best": "Värt att se",
+  "channels": "Kanaler"
  },
  "kinds": {
   "film": "film",

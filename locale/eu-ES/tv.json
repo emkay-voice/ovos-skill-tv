@@ -33,7 +33,8 @@
   "or": "edo",
   "lent_name": "Etxeko kanalak",
   "lent_about": "Zure etxeak Emkay honi uzten dizkion kanalak eta programazioa.",
-  "lends": "Hau etxeak zure Emkay-ei uzten dienerako ere balio du."
+  "lends": "Hau etxeak zure Emkay-ei uzten dienerako ere balio du.",
+  "list_many": "{count} kate ditut. Besteak beste: {list}."
  },
  "screen": {
   "next": "Hurrengo kanala",
@@ -47,7 +48,8 @@
   "upnext": "Gero",
   "own": "Zuk gehitua",
   "now": "Orain",
-  "best": "Ikustekoak"
+  "best": "Ikustekoak",
+  "channels": "Kateak"
  },
  "kinds": {
   "film": "filma",

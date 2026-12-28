@@ -38,7 +38,8 @@
   "or": "ou",
   "lent_name": "Os canais da casa",
   "lent_about": "Canais e programação que a tua casa empresta a este Emkay.",
-  "lends": "Isto também vale para o que a casa empresta aos teus Emkays."
+  "lends": "Isto também vale para o que a casa empresta aos teus Emkays.",
+  "list_many": "Tenho {count} canais. Entre outros, {list}."
  },
  "screen": {
   "next": "Canal seguinte",
@@ -52,7 +53,8 @@
   "upnext": "A seguir",
   "own": "Adicionado por ti",
   "now": "Agora",
-  "best": "A não perder"
+  "best": "A não perder",
+  "channels": "Canais"
  },
  "kinds": {
   "film": "filme",

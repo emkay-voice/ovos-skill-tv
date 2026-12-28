@@ -44,6 +44,9 @@ No programmes of your own? Give back `[]`, and a channel of the same name in the
 other countries can say whose guide it is in: `listing=("FR", "France 24 English")`. That guide is fetched when somebody asks what is
 on the channel, at most once a day.
 
+**A logo.** The TV guide has those of ordinary channels, found by the channel's name (or by `listing`). Another channel can give its own:
+`logo="https://…/logo.png"`, best one that is seen on a dark ground. Without one its first letter is shown.
+
 **A player with one page for each video,** as PeerTube has: give the channel a `queue`, and they are shown one after the other and round
 again. Each is the address and how many seconds it lasts; `{at}` in the address becomes the second to go on from, after somebody
 has spoken: `queue=(("https://videos.example.org/embed/abc?start={at}", 634), …)`. `url` is needed too, as for every player. The

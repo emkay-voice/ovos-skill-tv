@@ -25,3 +25,5 @@
 {"utterance": "engega la tele", "lang": "ca-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "engega la televisió", "lang": "ca-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "engega el televisor", "lang": "ca-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "quins canals de televisió coneixes", "lang": "ca-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "quins canals coneixes", "lang": "ca-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}

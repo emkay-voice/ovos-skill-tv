@@ -40,7 +40,8 @@
   "or": "or",
   "lent_name": "The house's channels",
   "lent_about": "Channels and programmes your house lends to this Emkay.",
-  "lends": "This also covers what the house lends to your Emkays."
+  "lends": "This also covers what the house lends to your Emkays.",
+  "list_many": "I have {count} channels. Among them {list}."
  },
  "screen": {
   "next": "Next channel",
@@ -54,7 +55,8 @@
   "upnext": "Next",
   "own": "Added by you",
   "now": "On now",
-  "best": "Worth watching"
+  "best": "Worth watching",
+  "channels": "Channels"
  },
  "kinds": {
   "film": "film",

@@ -23,3 +23,5 @@
 {"utterance": "desliga a televisão", "lang": "pt-PT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
 {"utterance": "liga a tv", "lang": "pt-PT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "liga a televisão", "lang": "pt-PT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "que canais de televisão conheces", "lang": "pt-PT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "que canais conheces", "lang": "pt-PT", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}

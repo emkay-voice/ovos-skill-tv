@@ -31,6 +31,7 @@ class Channel:
     any_language: bool = True     # sound in several languages, or none: the television picks the user's
     listing: Tuple[str, str] = ()  # where its programmes are when the provider hasn't got them: (the country whose TV guide
     #                                has them, its name there), as ("FR", "France 24 English")
+    logo: str = ""                # the address of its logo, https; best on a dark ground. Else the TV guide's, else its first letter
     queue: Tuple[Tuple[str, int], ...] = ()    # a "player" with one page for each video: (its address, how many seconds it lasts),
     #                                shown one after the other and round again; "{at}" in it: where to go on after a break
 

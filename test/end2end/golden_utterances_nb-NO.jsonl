@@ -26,3 +26,5 @@
 {"utterance": "slå på tven", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "slå på fjernsynet", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "når går dagsrevyen på tv", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}
+{"utterance": "hvilke tv kanaler kjenner du", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "hvilke kanaler kjenner du", "lang": "nb-NO", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}

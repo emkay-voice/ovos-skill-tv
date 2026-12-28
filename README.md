@@ -190,7 +190,7 @@ each video gets them one after the other, and goes on where it was when you have
 
 The picture comes straight from the station to the screen, so the station sees the device's internet address. The TV
 guide's list is fetched from its own site, which sees that a device in your country asks, but not for which channels. When you ask about a channel from abroad, it sees
-which country's list is fetched. Nothing is fetched until you ask. When Emkay keeps to the device ("local only"), the television stays off.
+which country's list is fetched. The channels' logos are fetched from where the list says they are, when they are shown. Nothing is fetched until you ask. When Emkay keeps to the device ("local only"), the television stays off.
 
 ## Languages
 

@@ -41,7 +41,8 @@
   "or": "of",
   "lent_name": "De zenders van het huis",
   "lent_about": "Zenders en programma's die je huis aan deze Emkay uitleent.",
-  "lends": "Dit geldt ook voor wat het huis aan je Emkays uitleent."
+  "lends": "Dit geldt ook voor wat het huis aan je Emkays uitleent.",
+  "list_many": "Ik heb {count} zenders. Onder andere {list}."
  },
  "screen": {
   "next": "Volgende zender",
@@ -55,7 +56,8 @@
   "upnext": "Daarna",
   "own": "Door jou toegevoegd",
   "now": "Nu te zien",
-  "best": "De moeite waard"
+  "best": "De moeite waard",
+  "channels": "Zenders"
  },
  "kinds": {
   "film": "film",

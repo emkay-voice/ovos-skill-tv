@@ -91,7 +91,7 @@ listens:
     group: read
     data:
       lang: the language to name them in, as da-DK
-    reply: '{channels: [{id, name, kind, sender, why, says, url, site, any_language, queue}], listed: [name], names: [name]}'
+    reply: '{channels: [{id, name, kind, sender, why, says, url, site, any_language, queue, logo}], listed: [name], names: [name], logos: {name: address}}'
   ovos.tv.guide.programmes:
     does: 'not in a browser: tells what is on up to four of them: films for a day, others for a week'
     group: read
@@ -184,7 +184,7 @@ listens:
       announcer: true or false
     reply: '{saved} or {error: a label of the page}'
   ovos-skill-tv.emkay-voice.channel:
-    does: somebody changed the channel on the screen
+    does: somebody changed the channel on the screen, or tapped one in the TV guide or among the channels
     data:
       channel: provider/channel
   ovos-skill-tv.emkay-voice.subtitles:

@@ -41,7 +41,8 @@
   "or": "ou",
   "lent_name": "Les chaînes de la maison",
   "lent_about": "Les chaînes et les programmes que ta maison prête à cet Emkay.",
-  "lends": "Cela vaut aussi pour ce que la maison prête à tes Emkay."
+  "lends": "Cela vaut aussi pour ce que la maison prête à tes Emkay.",
+  "list_many": "J'ai {count} chaînes. Entre autres : {list}."
  },
  "screen": {
   "next": "Chaîne suivante",
@@ -55,7 +56,8 @@
   "upnext": "Ensuite",
   "own": "Ajouté par toi",
   "now": "En ce moment",
-  "best": "À ne pas manquer"
+  "best": "À ne pas manquer",
+  "channels": "Chaînes"
  },
  "kinds": {
   "film": "film",

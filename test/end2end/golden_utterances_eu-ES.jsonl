@@ -21,3 +21,5 @@
 {"utterance": "erakutsi telebista kateak", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "start.intent", "machine_generated": true}
 {"utterance": "itzali telebista", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_off.intent", "machine_generated": true}
 {"utterance": "piztu telebista", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "zein telebista kate ezagutzen dituzu", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "zein kate ezagutzen dituzu", "lang": "eu-ES", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}

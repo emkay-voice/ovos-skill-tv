@@ -24,3 +24,5 @@
 {"utterance": "schalte den fernseher an", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "schalte den fernseher ein", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "mach den fernseher an", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
+{"utterance": "welche fernsehkanäle kennst du", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "welche kanäle kennst du", "lang": "de-DE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}

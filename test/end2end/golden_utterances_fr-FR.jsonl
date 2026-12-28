@@ -25,3 +25,5 @@
 {"utterance": "allume la télé", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "allume le téléviseur", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "quand passe le journal à la télé", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}
+{"utterance": "quelles chaînes de télé connais-tu", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "quelles chaînes connais-tu", "lang": "fr-FR", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}

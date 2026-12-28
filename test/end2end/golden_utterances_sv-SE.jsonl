@@ -26,3 +26,5 @@
 {"utterance": "sätt på tvn", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "sätt på teven", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "tv_on.intent", "machine_generated": true}
 {"utterance": "när går rapport på tv", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "when.intent", "machine_generated": true}
+{"utterance": "vilka tv kanaler känner du till", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}
+{"utterance": "vilka kanaler känner du till", "lang": "sv-SE", "skill_id": "ovos-skill-tv.emkay-voice", "intent_label": "list.intent", "machine_generated": true}

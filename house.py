@@ -63,7 +63,7 @@ class HouseMixin:
         self._aways = {}                         # what is on other screens: {who asked: {"output", "name", "channel", "until", "timer", …}}
         self._asks = {}                          # questions to the house, still open: {number: (kind, then, timer, who asked)}
         self._numbers = itertools.count(1)
-        self._lent = {"made": 0, "channels": [], "programmes": {}, "listed": {}, "names": []}     # what the house told
+        self._lent = {"made": 0, "channels": [], "programmes": {}, "listed": {}, "names": [], "logos": {}}     # what the house told
         self._to_ask = []
         self._lending = threading.Lock()
         self._left = 0                           # when a player was told to leave ours
@@ -330,8 +330,9 @@ class HouseMixin:
             return
         lang = str((message.data or {}).get("lang") or self.lang)
         self.bus.emit(message.response({"channels": [
-            {"id": id_, "name": c.name, "kind": c.kind, "sender": c.sender, "why": c.why, "says": c.says, "url": c.url, "site": c.site,
+            {"id": id_, "name": c.name, "logo": self._logo(c.name, c), "kind": c.kind, "sender": c.sender, "why": c.why, "says": c.says, "url": c.url, "site": c.site,
              "any_language": c.any_language, "queue": [list(q) for q in c.queue]} for id_, c in self._lendable(lang).items()],
+            "logos": {listings.key(n): logo for n in self._wanted() if (logo := self._logo(n))},
             "listed": list(self._wanted()), "names": (self._listed or {}).get("names") or []}))
 
     def handle_lend_programmes(self, message):
@@ -381,6 +382,7 @@ class HouseMixin:
         before = [c["id"] for c in self._lent["channels"]]
         ids, listed = [c["id"] for c in channels], message.data.get("listed") or []
         self._lent = {"made": self._now(), "channels": channels, "names": message.data.get("names") or [],
+                      "logos": message.data.get("logos") or {},
                       "programmes": {i: r for i, r in self._lent["programmes"].items() if i in ids},
                       "listed": {n: r for n, r in self._lent["listed"].items() if n in listed}}
         films = [c["id"] for c in channels if c["kind"] == FILMS]

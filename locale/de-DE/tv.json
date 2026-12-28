@@ -40,7 +40,8 @@
   "or": "oder",
   "lent_name": "Die Sender des Hauses",
   "lent_about": "Sender und Programm, die dein Haus diesem Emkay leiht.",
-  "lends": "Das gilt auch für das, was das Haus deinen Emkays leiht."
+  "lends": "Das gilt auch für das, was das Haus deinen Emkays leiht.",
+  "list_many": "Ich habe {count} Kanäle. Unter anderem {list}."
  },
  "screen": {
   "next": "Nächster Kanal",
@@ -54,7 +55,8 @@
   "upnext": "Danach",
   "own": "Von dir hinzugefügt",
   "now": "Jetzt",
-  "best": "Sehenswert"
+  "best": "Sehenswert",
+  "channels": "Kanäle"
  },
  "kinds": {
   "film": "Film",

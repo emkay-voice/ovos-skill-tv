@@ -39,7 +39,8 @@
   "or": "o",
   "lent_name": "Els canals de la casa",
   "lent_about": "Canals i programació que la teva casa deixa a aquest Emkay.",
-  "lends": "Això val també per al que la casa deixa als teus Emkay."
+  "lends": "Això val també per al que la casa deixa als teus Emkay.",
+  "list_many": "Tinc {count} canals. Entre altres: {list}."
  },
  "screen": {
   "next": "Canal següent",
@@ -53,7 +54,8 @@
   "upnext": "Després",
   "own": "Afegida per tu",
   "now": "Ara",
-  "best": "El més destacat"
+  "best": "El més destacat",
+  "channels": "Canals"
  },
  "kinds": {
   "film": "pel·lícula",

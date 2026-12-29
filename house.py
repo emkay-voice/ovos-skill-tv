@@ -72,11 +72,12 @@ class HouseMixin:
         self.add_event(ROOM + ".response", lambda m: self._answered_by_house(ROOM, m))
         for kind in ("get", "play", "state", "stop", "pause", "resume", "power", "source", "channels", "library"):
             self.add_event(SCREENS + kind + ".response", lambda m, k=kind: self._answered_by_house(k, m))
-        for kind, handler in (("pause", self._pause_there), ("resume", self._resume_there), ("stop", self._come_home),
-                              ("next", lambda: self._zap(1)), ("previous", lambda: self._zap(-1))):
+        for kind, audio, handler in (("pause", "pause", self._pause_there), ("resume", "resume", self._resume_there),
+                                     ("stop", "stop", self._come_home), ("next", "next", lambda: self._zap(1)),
+                                     ("previous", "prev", lambda: self._zap(-1))):
             self.add_event(f"ovos.common_play.{kind}", lambda m, h=handler: self._from_player(m, h))
             # what OCP says to one it knows no player of
-            add_event_both(self, f"mycroft.audio.service.{'prev' if kind == 'previous' else kind}", lambda m, h=handler: self._from_player(m, h))
+            add_event_both(self, f"mycroft.audio.service.{audio}", lambda m, h=handler: self._from_player(m, h))
         for kind, handler, told in (("channels", self.handle_lend_channels, self.handle_lent_channels),
                                     ("programmes", self.handle_lend_programmes, self.handle_lent_programmes),
                                     ("listed", self.handle_lend_listed, self.handle_lent_listed)):

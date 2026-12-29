@@ -109,7 +109,25 @@ listens:
   mycroft.audio.service.play:
     does: 'in a house without a screen: OCP knows no player where one talks from. A channel of ours goes to one of the house''s screens'
   ovos.common_play.pause:
-    does: 'in a house without a screen: pauses what the one asking has on a screen. The same with resume, next, previous and stop, and with mycroft.audio.service.*'
+    does: 'in a house without a screen: pauses what the one asking has on a screen'
+  ovos.common_play.resume:
+    does: 'the same: goes on with what the one asking has on a screen'
+  ovos.common_play.stop:
+    does: 'the same: stops what the one asking has on a screen'
+  ovos.common_play.next:
+    does: 'the same: changes to the next channel on what the one asking has on a screen'
+  ovos.common_play.previous:
+    does: 'the same: changes to the channel before on what the one asking has on a screen'
+  mycroft.audio.service.pause:
+    does: 'the same, when OCP knows no player where one talks from and tells the audio service: pauses it'
+  mycroft.audio.service.resume:
+    does: 'the same, when OCP knows no player where one talks from and tells the audio service: goes on with it'
+  mycroft.audio.service.stop:
+    does: 'the same, when OCP knows no player where one talks from and tells the audio service: stops it'
+  mycroft.audio.service.next:
+    does: 'the same, when OCP knows no player where one talks from and tells the audio service: changes to the next channel'
+  mycroft.audio.service.prev:
+    does: 'the same, when OCP knows no player where one talks from and tells the audio service: changes to the channel before'
   ovos.utterance.handled:
     does: OCP is done with a sentence that found a channel of ours – now the picture is sent, or the room asked for
   ovos.peers.changed:
